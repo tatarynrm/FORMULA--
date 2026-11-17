@@ -40,8 +40,8 @@ const envSchema = z.object({
   // Where to send the browser after a Google sign-in; the first CORS origin when not set.
   WEB_URL: z.string().url().optional(),
   // Both or none: Google sign-in is off until both are set.
-  GOOGLE_CLIENT_ID: z.string().min(1).optional(),
-  GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
+  GOOGLE_CLIENT_ID: optionalText(),
+  GOOGLE_CLIENT_SECRET: optionalText(),
   // Telegram bot "Formula". Everything about it is off until a token is set.
   TELEGRAM_BOT_TOKEN: optionalText(),
   // The bot name without @ (for the "open the bot" link); looked up with getMe when not set.
