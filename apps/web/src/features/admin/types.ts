@@ -38,6 +38,8 @@ export interface TestSettingsDraft {
   category: string;
   year: string;
   specialty: string;
+  topic: string;
+  examDay: string;
 }
 
 /** One thing to fix before a test can be published. */

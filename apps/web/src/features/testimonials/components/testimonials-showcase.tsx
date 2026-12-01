@@ -1,5 +1,7 @@
 'use client';
 
+import type { PublicTestimonial } from '@formula/shared';
+
 import { ScrollCarousel } from '@/components/common/scroll-carousel';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -24,13 +26,15 @@ export function TestimonialsShowcase({
   title,
   emptyTitle,
   emptyHint,
+  initialItems,
 }: {
   title: string;
   emptyTitle: string;
   emptyHint: string;
+  initialItems?: PublicTestimonial[];
 }) {
   const copy = t.testimonials.section;
-  const query = usePublicTestimonials();
+  const query = usePublicTestimonials(initialItems);
 
   if (query.isPending) {
     return (

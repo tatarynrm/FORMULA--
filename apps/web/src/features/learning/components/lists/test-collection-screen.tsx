@@ -9,6 +9,8 @@ import { SearchField } from '@/components/common/search-field';
 import { Button } from '@/components/ui/button';
 import { t } from '@/locales';
 
+import { SaveTopicButton } from '@/features/study/components/save-buttons';
+
 import { SEARCH_DEBOUNCE_MS } from '../../constants';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useCollectionTests, useTestFilters } from '../../hooks/use-tests';
@@ -20,16 +22,23 @@ import { TestFilters } from './test-filters';
  * A list of tests of one collection (bases, booklets or AMPS): search, filters from the published tests,
  * and cards that start, continue or retake a test.
  */
-export function TestCollectionScreen({ collection }: { collection: ListedCollection }) {
+export function TestCollectionScreen({
+  collection,
+  initialFilters = {},
+}: {
+  collection: ListedCollection;
+  /** From the address, e.g. a saved topic opens the bases already filtered. */
+  initialFilters?: TestFilterValues;
+}) {
   const copy = t.learning.collections;
   const text = copy[collection];
   const pathname = usePathname();
 
   const [search, setSearch] = useState('');
-  const [filters, setFilters] = useState<TestFilterValues>({});
+  const [filters, setFilters] = useState<TestFilterValues>(initialFilters);
   const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS).trim();
 
-  const options = useTestFilters(collection);
+  const options = useTestFilters(collection, collection === 'base' ? filters.category : undefined);
   const tests = useCollectionTests({
     collection,
     ...filters,
@@ -40,7 +49,9 @@ export function TestCollectionScreen({ collection }: { collection: ListedCollect
     debouncedSearch !== '' ||
     filters.category !== undefined ||
     filters.year !== undefined ||
-    filters.specialty !== undefined;
+    filters.specialty !== undefined ||
+    filters.topic !== undefined ||
+    filters.day !== undefined;
 
   function resetFilters() {
     setSearch('');
@@ -67,6 +78,10 @@ export function TestCollectionScreen({ collection }: { collection: ListedCollect
         values={filters}
         onChange={setFilters}
       />
+
+      {collection === 'base' && filters.category && filters.topic ? (
+        <SaveTopicButton subject={filters.category} topic={filters.topic} />
+      ) : null}
 
       <TestList
         tests={tests.data}

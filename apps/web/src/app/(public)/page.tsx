@@ -17,31 +17,48 @@ import {
   SocialBlock,
   TrialLessons,
 } from '@/features/landing/sections';
+import { getPublicTestimonials } from '@/features/testimonials/server';
+import { SITE_NAME } from '@/lib/site';
+import { t } from '@/locales';
 
 // The texts are edited in the admin panel («Керування сайтом»), so the page is rebuilt in the
 // background at most this often (and at once after a save). Must be a literal for Next.js and
 // match SITE_CONTENT_REVALIDATE_SECONDS.
 export const revalidate = 30;
 
-// The home page inherits description, Open Graph and Twitter card (with the preview picture
-// app/opengraph-image.png) from the root layout. A page that defines its own `openGraph` would
-// lose that picture, because Next.js replaces the object as a whole, so only title,
-// description and canonical are set here.
+// Title, description and link previews follow the texts edited in «Керування сайтом».
 export async function generateMetadata(): Promise<Metadata> {
   const { seo } = await getSiteContent();
+  // A page with its own `openGraph` loses the picture of the root layout, so it is named here.
+  const image = { url: '/opengraph-image.png', width: 1200, height: 630, alt: t.meta.ogAlt };
   return {
     title: { absolute: seo.title },
     description: seo.description,
     alternates: { canonical: '/' },
+    openGraph: {
+      type: 'website',
+      locale: 'uk_UA',
+      siteName: SITE_NAME,
+      url: '/',
+      title: seo.title,
+      description: seo.description,
+      images: [image],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: seo.title,
+      description: seo.description,
+      images: [{ ...image, url: '/twitter-image.png' }],
+    },
   };
 }
 
 export default async function LandingPage() {
-  const content = await getLandingContent();
+  const [content, testimonials] = await Promise.all([getLandingContent(), getPublicTestimonials()]);
 
   return (
     <>
-      <JsonLd data={getLandingStructuredData(content.faq.items)} />
+      <JsonLd data={getLandingStructuredData(content)} />
       <SmoothScroll />
       <SiteHeader />
       <main className="flex flex-col gap-20 pt-10 pb-6 md:gap-30">
@@ -51,9 +68,9 @@ export default async function LandingPage() {
         </div>
         <Advantages content={content.advantages} />
         <LearningFormats content={content.learningFormats} />
-        <AboutAuthor content={content.aboutAuthor} numbers={content.keyNumbers} />
+        <AboutAuthor content={content.aboutAuthor} />
         <TrialLessons content={content.trialLessons} />
-        <ResultsReviews content={content.resultsReviews} />
+        <ResultsReviews content={content.resultsReviews} testimonials={testimonials} />
         <div className="flex flex-col gap-20">
           <Faq content={content.faq} />
           <SocialBlock content={content.social} />

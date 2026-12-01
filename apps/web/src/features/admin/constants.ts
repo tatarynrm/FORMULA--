@@ -18,6 +18,7 @@ const ROUTE_SECTIONS: ReadonlyArray<{ prefix: string; sections: readonly string[
   { prefix: '/admin/news', sections: ['news'] },
   { prefix: '/admin/testimonials', sections: ['testimonials'] },
   { prefix: '/admin/site', sections: ['site'] },
+  { prefix: '/admin/catalogs', sections: ['catalogs'] },
   // The admin's own notification feed (the bell): any admin.
   { prefix: '/admin/inbox', sections: [] },
   { prefix: '/admin/staff', sections: ['staff'] },

@@ -6,6 +6,8 @@ import {
   type TestCollection,
   type TestKind,
   TESTS,
+  EXAM_DAY_MAX,
+  TOPIC_MAX_LENGTH,
 } from '@formula/shared';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
@@ -80,6 +82,21 @@ export class CreateTestDto {
   @MaxLength(100)
   specialty?: string | null;
 
+  @ApiPropertyOptional({ nullable: true, description: 'Bases: the topic inside the subject' })
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @IsString()
+  @MaxLength(TOPIC_MAX_LENGTH)
+  topic?: string | null;
+
+  @ApiPropertyOptional({ nullable: true, description: 'Booklets and AMPS: the exam day' })
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @IsInt()
+  @Min(1)
+  @Max(EXAM_DAY_MAX)
+  examDay?: number | null;
+
   @ApiPropertyOptional({ nullable: true, description: 'Total time for the whole test, in seconds' })
   @IsOptional()
   @ValidateIf((_, value) => value !== null)
@@ -134,6 +151,21 @@ export class UpdateTestDto {
   @IsString()
   @MaxLength(100)
   specialty?: string | null;
+
+  @ApiPropertyOptional({ nullable: true, description: 'Bases: the topic inside the subject' })
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @IsString()
+  @MaxLength(TOPIC_MAX_LENGTH)
+  topic?: string | null;
+
+  @ApiPropertyOptional({ nullable: true, description: 'Booklets and AMPS: the exam day' })
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @IsInt()
+  @Min(1)
+  @Max(EXAM_DAY_MAX)
+  examDay?: number | null;
 
   @ApiPropertyOptional({ enum: CONTENT_STATUSES })
   @IsOptional()

@@ -3,7 +3,6 @@
 import type { TestFilterOptions } from '@formula/shared';
 import { useId } from 'react';
 
-import { SegmentedControl } from '@/components/common/segmented-control';
 import {
   Select,
   SelectContent,
@@ -11,18 +10,24 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { format } from '@/lib/format';
 import { t } from '@/locales';
 
-import { COLLECTION_FILTERS, MAX_CATEGORY_TABS } from '../../constants';
-import type { ListedCollection, TestFilterValues } from '../../types';
+import { COLLECTION_FILTERS } from '../../constants';
+import type { ListedCollection, TestFilterField, TestFilterValues } from '../../types';
 
 const ALL = '__all__';
+
+interface FilterOption {
+  value: string;
+  label: string;
+}
 
 interface FilterFieldProps {
   id: string;
   label: string;
   value: string | undefined;
-  options: readonly string[];
+  options: readonly FilterOption[];
   onChange: (value: string | undefined) => void;
 }
 
@@ -46,8 +51,8 @@ function FilterField({ id, label, value, options, onChange }: FilterFieldProps) 
         <SelectContent>
           <SelectItem value={ALL}>{t.learning.collections.filters.all}</SelectItem>
           {options.map((option) => (
-            <SelectItem key={option} value={option}>
-              {option}
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
             </SelectItem>
           ))}
         </SelectContent>
@@ -63,72 +68,79 @@ interface TestFiltersProps {
   onChange: (values: TestFilterValues) => void;
 }
 
+const asOptions = (values: readonly string[]): FilterOption[] =>
+  values.map((value) => ({ value, label: value }));
+
+const toNumber = (value: string | undefined) => (value === undefined ? undefined : Number(value));
+
 /**
- * Filters of a test list, built from the values the published tests really have. Bases are filtered by
- * category only (as tabs while there are few); booklets and AMPS by category, year and specialty.
+ * Filters of a test list, built from the values the published tests really have. Bases: subject,
+ * then its topic. Booklets and AMPS: category, year, specialty and day.
  */
 export function TestFilters({ collection, options, values, onChange }: TestFiltersProps) {
   const copy = t.learning.collections.filters;
   const idPrefix = useId();
-  const fields = COLLECTION_FILTERS[collection];
 
   if (!options) return null;
 
-  const categories = fields.includes('category') ? options.categories : [];
-  const years = fields.includes('year') ? options.years.map(String) : [];
-  const specialties = fields.includes('specialty') ? options.specialties : [];
+  const definitions: Record<
+    TestFilterField,
+    { label: string; value: string | undefined; options: FilterOption[]; set: (v?: string) => void }
+  > = {
+    category: {
+      label: collection === 'base' ? copy.subject : copy.category,
+      value: values.category,
+      options: asOptions(options.categories),
+      // A topic belongs to its subject, so it does not survive a change of subject.
+      set: (category) =>
+        onChange({ ...values, category, ...(collection === 'base' ? { topic: undefined } : {}) }),
+    },
+    topic: {
+      label: copy.topic,
+      value: values.topic,
+      options: asOptions(options.topics),
+      set: (topic) => onChange({ ...values, topic }),
+    },
+    year: {
+      label: copy.year,
+      value: values.year === undefined ? undefined : String(values.year),
+      options: asOptions(options.years.map(String)),
+      set: (year) => onChange({ ...values, year: toNumber(year) }),
+    },
+    specialty: {
+      label: copy.specialty,
+      value: values.specialty,
+      options: asOptions(options.specialties),
+      set: (specialty) => onChange({ ...values, specialty }),
+    },
+    day: {
+      label: copy.day,
+      value: values.day === undefined ? undefined : String(values.day),
+      options: options.days.map((day) => ({
+        value: String(day),
+        label: format(copy.dayValue, { n: day }),
+      })),
+      set: (day) => onChange({ ...values, day: toNumber(day) }),
+    },
+  };
 
-  if (categories.length === 0 && years.length === 0 && specialties.length === 0) return null;
-
-  // A handful of categories reads best as tabs ("Крок 1 | Крок 2"), many need a dropdown.
-  const categoryAsTabs =
-    fields.length === 1 && categories.length > 0 && categories.length <= MAX_CATEGORY_TABS;
-
-  if (categoryAsTabs) {
-    return (
-      <SegmentedControl
-        label={copy.category}
-        value={values.category ?? ALL}
-        onValueChange={(next) => onChange({ ...values, category: next === ALL ? undefined : next })}
-        items={[
-          { id: ALL, label: copy.all },
-          ...categories.map((category) => ({ id: category, label: category })),
-        ]}
-      />
-    );
-  }
+  const fields = COLLECTION_FILTERS[collection].filter(
+    (field) => definitions[field].options.length > 0,
+  );
+  if (fields.length === 0) return null;
 
   return (
-    <div role="group" aria-label={copy.label} className="flex flex-col gap-4 md:flex-row md:gap-6">
-      {categories.length > 0 ? (
+    <div role="group" aria-label={copy.label} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {fields.map((field) => (
         <FilterField
-          id={`${idPrefix}-category`}
-          label={copy.category}
-          value={values.category}
-          options={categories}
-          onChange={(category) => onChange({ ...values, category })}
+          key={field}
+          id={`${idPrefix}-${field}`}
+          label={definitions[field].label}
+          value={definitions[field].value}
+          options={definitions[field].options}
+          onChange={definitions[field].set}
         />
-      ) : null}
-      {years.length > 0 ? (
-        <FilterField
-          id={`${idPrefix}-year`}
-          label={copy.year}
-          value={values.year === undefined ? undefined : String(values.year)}
-          options={years}
-          onChange={(year) =>
-            onChange({ ...values, year: year === undefined ? undefined : Number(year) })
-          }
-        />
-      ) : null}
-      {specialties.length > 0 ? (
-        <FilterField
-          id={`${idPrefix}-specialty`}
-          label={copy.specialty}
-          value={values.specialty}
-          options={specialties}
-          onChange={(specialty) => onChange({ ...values, specialty })}
-        />
-      ) : null}
+      ))}
     </div>
   );
 }

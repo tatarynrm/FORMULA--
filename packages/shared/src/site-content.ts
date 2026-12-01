@@ -37,7 +37,11 @@ export interface SiteContent {
     detailsCta: string;
     items: { name: string; badge: string; description: string; features: string[] }[];
   };
-  aboutAuthor: { title: string; paragraphs: string[] };
+  aboutAuthor: {
+    title: string;
+    paragraphs: string[];
+    stats: { value: string; label: string }[];
+  };
   trialLessons: {
     title: string;
     cta: string;
@@ -169,7 +173,7 @@ export const SITE_SECTIONS: readonly SiteSection[] = [
   {
     key: 'keyNumbers',
     title: 'Цифри',
-    description: 'Три числа під першим екраном. Вони ж показані в блоці «Про автора».',
+    description: 'Три числа під першим екраном.',
     fields: [
       {
         kind: 'list',
@@ -257,6 +261,21 @@ export const SITE_SECTIONS: readonly SiteSection[] = [
         maxLength: 800,
         multiline: true,
       },
+      {
+        kind: 'list',
+        key: 'stats',
+        label: 'Цифри під розповіддю',
+        itemLabel: 'Цифра',
+        min: 3,
+        max: 3,
+        fields: [
+          text('value', 'Число', 12, {
+            pattern: /^\d{1,7}\D{0,5}$/,
+            patternMessage: 'Почніть з числа, наприклад 5+ або 100%',
+          }),
+          text('label', 'Підпис', 60),
+        ],
+      },
     ],
   },
   {
@@ -322,7 +341,7 @@ export const SITE_SECTIONS: readonly SiteSection[] = [
     description: 'Блок із посиланнями на Instagram і Telegram.',
     fields: [
       text('title', 'Заголовок', 80),
-      multiline('subtitle', 'Підзаголовок', 200),
+      multiline('subtitle', 'Підзаголовок', 200, { optional: true }),
       text('open', 'Кнопка переходу', 30),
       {
         kind: 'list',

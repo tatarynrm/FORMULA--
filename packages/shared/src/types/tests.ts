@@ -4,6 +4,7 @@ import type {
   TestCollection,
   TestKind,
 } from '../constants/content.js';
+import type { AttemptMode } from '../constants/study.js';
 
 // ---- Admin side ----
 
@@ -17,6 +18,10 @@ export interface TestSummary {
   category: string | null;
   year: number | null;
   specialty: string | null;
+  /** Bases: the topic inside the subject (`category`). */
+  topic: string | null;
+  /** Booklets and AMPS: "day 1", "day 2". */
+  examDay: number | null;
   status: ContentStatus;
   timeLimitSeconds: number | null;
   questionCount: number;
@@ -71,6 +76,7 @@ export interface AttemptSummary {
   id: string;
   testId: string;
   status: AttemptStatus;
+  mode: AttemptMode;
   startedAt: string;
   finishedAt: string | null;
   timed: boolean;
@@ -95,6 +101,8 @@ export interface StudentTestSummary {
   category: string | null;
   year: number | null;
   specialty: string | null;
+  topic: string | null;
+  examDay: number | null;
   timeLimitSeconds: number | null;
   questionCount: number;
   isFavorite: boolean;
@@ -107,6 +115,9 @@ export interface TestFilterOptions {
   categories: string[];
   years: number[];
   specialties: string[];
+  /** Topics of the base tests (of the chosen subject, when one is chosen). */
+  topics: string[];
+  days: number[];
 }
 
 export interface StudentOption {
@@ -154,6 +165,8 @@ export interface AttemptSession {
   serverNow: string;
   questions: StudentQuestion[];
   answers: SavedAnswer[];
+  /** Questions marked with a flag in this attempt. */
+  flaggedIds: string[];
 }
 
 /** Returned right after an answer when the student turned explanations on. */

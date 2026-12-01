@@ -1,4 +1,4 @@
-import { AUTH, TEST_KINDS, TESTS } from '@formula/shared';
+import { AUTH, TEST_KINDS, TESTS, TOPIC_MAX_LENGTH } from '@formula/shared';
 import { z } from 'zod';
 
 import { format } from '@/lib/format';
@@ -46,6 +46,11 @@ export const createTestFormSchema = z.object({
     .string()
     .trim()
     .max(TEST_TEXT_LIMITS.specialty, format(copy.textMax, { max: TEST_TEXT_LIMITS.specialty })),
+  topic: z
+    .string()
+    .trim()
+    .max(TOPIC_MAX_LENGTH, format(copy.textMax, { max: TOPIC_MAX_LENGTH })),
+  examDay: z.string(),
 });
 
 const personName = (min: number, max: number) =>

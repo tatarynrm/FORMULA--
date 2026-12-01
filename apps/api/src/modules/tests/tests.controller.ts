@@ -124,6 +124,8 @@ export class TestsController {
     @Query('year') year?: string,
     @Query('specialty') specialty?: string,
     @Query('q') q?: string,
+    @Query('topic') topic?: string,
+    @Query('day') day?: string,
   ): Promise<StudentTestSummary[]> {
     const parsed = parseCollection(collection);
     if (parsed === 'subtopic')
@@ -134,14 +136,19 @@ export class TestsController {
       ...(category ? { category } : {}),
       ...(year ? { year: Number(year) || undefined } : {}),
       ...(specialty ? { specialty } : {}),
+      ...(topic ? { topic } : {}),
+      ...(day ? { examDay: Number(day) || undefined } : {}),
       ...(q ? { q: q.slice(0, 100) } : {}),
     });
   }
 
   @Get('tests/filters')
   @ApiQuery({ name: 'collection', enum: ['base', 'booklet', 'amps'] })
-  filters(@Query('collection') collection: string): Promise<TestFilterOptions> {
-    return this.tests.filterOptions(parseCollection(collection));
+  filters(
+    @Query('collection') collection: string,
+    @Query('category') category?: string,
+  ): Promise<TestFilterOptions> {
+    return this.tests.filterOptions(parseCollection(collection), category || undefined);
   }
 
   @Get('tests/:id')

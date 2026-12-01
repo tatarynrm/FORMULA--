@@ -6,6 +6,8 @@ import {
   type AttemptSummary,
   type AttemptTestInfo,
   ERROR_CODES,
+  EXAM_COLLECTIONS,
+  EXAM_SECONDS,
   type ResultQuestion,
   type ReviewDetail,
   type ReviewListItem,
@@ -46,6 +48,7 @@ function toSummary(attempt: AttemptRecord): AttemptSummary {
     id: attempt.id,
     testId: attempt.testId,
     status: attempt.status,
+    mode: attempt.mode,
     startedAt: attempt.startedAt.toISOString(),
     finishedAt: attempt.finishedAt?.toISOString() ?? null,
     timed: attempt.timed,
@@ -113,12 +116,25 @@ export class AttemptsService {
       await this.closeAttempt(existing);
     }
 
+    const mode = dto.mode ?? 'practice';
+    const examCapable = EXAM_COLLECTIONS.includes(test.collection);
+    if (mode === 'exam' && (!examCapable || test.kind !== 'choice')) {
+      throw new BadRequestException('Only booklet and AMPS tests with options have an exam mode');
+    }
+    // An exam is always 150 minutes. A booklet or AMPS test without its own limit can still be
+    // practised against the clock with the same time.
+    const timeLimitSeconds =
+      mode === 'exam'
+        ? EXAM_SECONDS
+        : (test.timeLimitSeconds ?? (examCapable ? EXAM_SECONDS : null));
+
     const attemptId = await this.repository.create({
       userId,
       testId,
-      timed: dto.timed && test.timeLimitSeconds !== null,
-      timeLimitSeconds: test.timeLimitSeconds,
-      explanationsEnabled: dto.explanationsEnabled,
+      mode,
+      timed: mode === 'exam' || (dto.timed && timeLimitSeconds !== null),
+      timeLimitSeconds,
+      explanationsEnabled: mode === 'practice' && dto.explanationsEnabled,
     });
     return this.buildSession(await this.requireAttempt(userId, attemptId));
   }
@@ -207,6 +223,31 @@ export class AttemptsService {
     });
 
     return { saved: true, feedback: attempt.explanationsEnabled ? feedback : null };
+  }
+
+  /** Marks a question of a running attempt to come back to. */
+  async setFlag(
+    userId: string,
+    attemptId: string,
+    questionId: string,
+    flagged: boolean,
+  ): Promise<void> {
+    const attempt = await this.requireRunningAttempt(userId, attemptId);
+    if (!(await this.repository.setFlag(attempt.id, attempt.testId, questionId, flagged))) {
+      throw new NotFoundException('Question not found in this test');
+    }
+  }
+
+  /** "Back" during an exam: the attempt disappears, as if it had not been started. */
+  async discardExam(userId: string, attemptId: string): Promise<void> {
+    const attempt = await this.requireRunningAttempt(userId, attemptId);
+    if (attempt.mode !== 'exam') {
+      throw new ConflictException({
+        code: ERROR_CODES.CONFLICT,
+        message: 'Only a running exam can be discarded; a practice keeps its progress',
+      });
+    }
+    await this.repository.remove(attempt.id);
   }
 
   /** Grades a choice attempt at once; a situational one waits for an admin. Safe to call twice. */
@@ -349,6 +390,18 @@ export class AttemptsService {
 
   // ---- helpers ----
 
+  private async requireRunningAttempt(userId: string, attemptId: string): Promise<AttemptRecord> {
+    const attempt = await this.requireAttempt(userId, attemptId);
+    if (attempt.status !== 'in_progress') {
+      throw new ConflictException({
+        code: ERROR_CODES.ATTEMPT_FINISHED,
+        message: 'This attempt is already finished',
+      });
+    }
+    await this.assertStillAllowed(userId, attempt);
+    return attempt;
+  }
+
   private async requireAttempt(userId: string, attemptId: string): Promise<AttemptRecord> {
     const attempt = await this.repository.findById(attemptId);
     // Someone else's attempt looks the same as a missing one.
@@ -370,9 +423,10 @@ export class AttemptsService {
   }
 
   private async buildSession(attempt: AttemptRecord): Promise<AttemptSession> {
-    const [questions, answers] = await Promise.all([
+    const [questions, answers, flaggedIds] = await Promise.all([
       this.repository.loadQuestions(attempt.testId),
       this.repository.getAnswers(attempt.id),
+      this.repository.getFlags(attempt.id),
     ]);
 
     const studentQuestions: StudentQuestion[] = questions.map((question) => ({
@@ -409,6 +463,7 @@ export class AttemptsService {
       serverNow: new Date().toISOString(),
       questions: studentQuestions,
       answers: savedAnswers,
+      flaggedIds,
     };
   }
 

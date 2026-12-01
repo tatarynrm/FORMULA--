@@ -15,13 +15,15 @@ export type ListedCollection = Exclude<TestCollection, 'subtopic'>;
 export type SubtopicTab = 'materials' | 'tests';
 
 /** The filters a collection list can offer. */
-export type TestFilterField = 'category' | 'year' | 'specialty';
+export type TestFilterField = 'category' | 'topic' | 'year' | 'specialty' | 'day';
 
 /** Selected filter values of a list. `undefined` means "all". */
 export interface TestFilterValues {
   category?: string;
   year?: number;
   specialty?: string;
+  topic?: string;
+  day?: number;
 }
 
 /** Visual state of one question in the answer map. */

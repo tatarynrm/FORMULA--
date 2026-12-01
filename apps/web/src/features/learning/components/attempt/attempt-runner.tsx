@@ -18,12 +18,14 @@ import { attemptsApi } from '../../api/attempts-api';
 import { TEXT_SAVE_DEBOUNCE_MS } from '../../constants';
 import { hasErrorCode } from '../../hooks/query-keys';
 import { useAnswerSaver } from '../../hooks/use-answer-saver';
-import { useFinishAttempt } from '../../hooks/use-attempts';
+import { useDiscardAttempt, useFinishAttempt } from '../../hooks/use-attempts';
 import { useBeforeUnload } from '../../hooks/use-before-unload';
 import { LEARNING_ROUTES, resolveBackTarget } from '../../utils/paths';
 import { clockOffsetMs } from '../../utils/time';
 import { PageBackHeader } from '../page-back-header';
-import { LeaveDialog, SkippedDialog, TimeOverDialog } from './attempt-dialogs';
+import { SaveQuestionButton } from '@/features/study/components/save-buttons';
+
+import { DiscardExamDialog, LeaveDialog, SkippedDialog, TimeOverDialog } from './attempt-dialogs';
 import { AttemptTimer } from './attempt-timer';
 import { type ChipState, QuestionNavigator } from './question-navigator';
 import { QuestionView } from './question-view';
@@ -83,8 +85,9 @@ interface AttemptRunnerProps {
 }
 
 /**
- * Taking a test, question by question. Exam mode saves every change silently and lets the student
- * change answers until the end; explanation mode makes an answer final and shows its feedback at once.
+ * Taking a test, question by question. Without explanations every change is saved silently and may be
+ * changed until the end; with explanations the student confirms an answer, which then is final and
+ * shows its feedback. An exam (booklets, AMPS) can only be finished or thrown away.
  * A timed attempt counts down by the server clock and finishes by itself at zero. Finishing with
  * unanswered questions asks first.
  */
@@ -94,6 +97,7 @@ export function AttemptRunner({ session, receivedAt, from, onResync }: AttemptRu
   const { attempt, test, questions, deadlineAt } = session;
   const situational = test.kind === 'situational';
   const explanationMode = attempt.explanationsEnabled && !situational;
+  const exam = attempt.mode === 'exam';
   // The countdown must not depend on the device clock, which may be minutes off.
   const serverClockOffset = clockOffsetMs(session.serverNow, receivedAt);
 
@@ -109,6 +113,10 @@ export function AttemptRunner({ session, receivedAt, from, onResync }: AttemptRu
   const [skippedNumbers, setSkippedNumbers] = useState<number[]>([]);
   const [skippedOpen, setSkippedOpen] = useState(false);
   const [leaveOpen, setLeaveOpen] = useState(false);
+  const [flagged, setFlagged] = useState<ReadonlySet<string>>(() => new Set(session.flaggedIds));
+  const [flagFailed, setFlagFailed] = useState(false);
+  const [discarding, setDiscarding] = useState(false);
+  const [discardFailed, setDiscardFailed] = useState(false);
   const [finishing, setFinishing] = useState(false);
   const [finishError, setFinishError] = useState<'save' | 'finish' | null>(null);
   const [timeOver, setTimeOver] = useState(false);
@@ -119,6 +127,7 @@ export function AttemptRunner({ session, receivedAt, from, onResync }: AttemptRu
   const firstRenderRef = useRef(true);
 
   const finishAttempt = useFinishAttempt();
+  const discardAttempt = useDiscardAttempt();
   const submitAnswer = useMutation({
     mutationFn: ({ questionId, optionIds }: { questionId: string; optionIds: string[] }) =>
       attemptsApi.saveAnswer(attempt.id, questionId, { optionIds }),
@@ -129,7 +138,7 @@ export function AttemptRunner({ session, receivedAt, from, onResync }: AttemptRu
     onRefused: onResync,
   });
 
-  useBeforeUnload(!finishing);
+  useBeforeUnload(!finishing && !discarding);
 
   // After moving to another question the screen reader should start at its text.
   useEffect(() => {
@@ -219,12 +228,6 @@ export function AttemptRunner({ session, receivedAt, from, onResync }: AttemptRu
         : [...current, optionId]
       : [optionId];
 
-    // A single choice in explanation mode is final the moment it is clicked.
-    if (explanationMode && !target.multiple) {
-      void submitExplained(target, next);
-      return;
-    }
-
     setSelections((previous) => ({ ...previous, [target.id]: next }));
     if (!explanationMode) saver.enqueue(target.id, { optionIds: next });
   }
@@ -232,6 +235,25 @@ export function AttemptRunner({ session, receivedAt, from, onResync }: AttemptRu
   function clearAnswer(target: StudentQuestion) {
     setSelections((previous) => ({ ...previous, [target.id]: [] }));
     saver.enqueue(target.id, { optionIds: [] });
+  }
+
+  // ---- Flags ----
+
+  function toggleFlag(questionId: string) {
+    const on = !flagged.has(questionId);
+    const apply = (value: boolean) =>
+      setFlagged((current) => {
+        const result = new Set(current);
+        if (value) result.add(questionId);
+        else result.delete(questionId);
+        return result;
+      });
+    apply(on);
+    setFlagFailed(false);
+    attemptsApi.flag(attempt.id, questionId, on).catch(() => {
+      apply(!on);
+      setFlagFailed(true);
+    });
   }
 
   function changeText(target: StudentQuestion, value: string) {
@@ -296,6 +318,22 @@ export function AttemptRunner({ session, receivedAt, from, onResync }: AttemptRu
     void finish({ force: true, auto: true });
   }
 
+  /** "Назад" of an exam: nothing is kept. */
+  async function discard() {
+    // Stops the timer and late saves from finishing the attempt that is being deleted.
+    finishingRef.current = true;
+    setDiscarding(true);
+    setDiscardFailed(false);
+    try {
+      await discardAttempt.mutateAsync({ attemptId: attempt.id, testId: test.id });
+      router.replace(resolveBackTarget(from, test).href);
+    } catch {
+      finishingRef.current = false;
+      setDiscarding(false);
+      setDiscardFailed(true);
+    }
+  }
+
   async function leave() {
     await saver.flush();
     router.push(resolveBackTarget(from, test).href);
@@ -303,6 +341,15 @@ export function AttemptRunner({ session, receivedAt, from, onResync }: AttemptRu
 
   const states = questions.map(chipStateOf);
   const isLast = index === questions.length - 1;
+  const selection = selections[question.id] ?? [];
+  /** With explanations a chosen answer counts only after it is confirmed. */
+  const awaitsConfirmation =
+    explanationMode && feedbacks[question.id] === undefined && selection.length > 0;
+  const confirmsOnNext = !exam && !explanationMode && !situational && selection.length > 0;
+
+  function firstMissing(): number {
+    return (skippedNumbers[0] ?? 1) - 1;
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -322,7 +369,12 @@ export function AttemptRunner({ session, receivedAt, from, onResync }: AttemptRu
         }
       />
 
-      <QuestionNavigator states={states} current={index} onSelect={goTo} />
+      <QuestionNavigator
+        states={states}
+        flagged={questions.map((item) => flagged.has(item.id))}
+        current={index}
+        onSelect={goTo}
+      />
 
       {deadlineAt ? (
         <div className="bg-secondary rounded-2xl px-4 py-3">
@@ -341,7 +393,11 @@ export function AttemptRunner({ session, receivedAt, from, onResync }: AttemptRu
         total={questions.length}
         situational={situational}
         explanationMode={explanationMode}
-        selection={selections[question.id] ?? []}
+        exam={exam}
+        flagged={flagged.has(question.id)}
+        onToggleFlag={() => toggleFlag(question.id)}
+        saveButton={<SaveQuestionButton questionId={question.id} />}
+        selection={selection}
         text={texts[question.id] ?? ''}
         feedback={feedbacks[question.id] ?? null}
         submitting={submitAnswer.isPending}
@@ -349,7 +405,6 @@ export function AttemptRunner({ session, receivedAt, from, onResync }: AttemptRu
         saveStatus={saver.statuses[question.id]}
         headingRef={headingRef}
         onToggleOption={(optionId) => toggleOption(question, optionId)}
-        onSubmit={() => void submitExplained(question, selections[question.id] ?? [])}
         onClear={() => clearAnswer(question)}
         onTextChange={(value) => changeText(question, value)}
         onTextBlur={() => void saver.flush()}
@@ -357,24 +412,39 @@ export function AttemptRunner({ session, receivedAt, from, onResync }: AttemptRu
       />
 
       <div className="flex items-center justify-between gap-3">
+        {/* In an exam "Назад" leaves it; earlier questions are reached through the strip above. */}
         <Button
           type="button"
           variant="secondary"
-          onClick={() => goTo(index - 1)}
-          disabled={index === 0}
+          onClick={() => (exam ? setLeaveOpen(true) : goTo(index - 1))}
+          disabled={!exam && index === 0}
         >
           {copy.previous}
         </Button>
-        {isLast ? (
+        {awaitsConfirmation ? (
+          <Button
+            type="button"
+            onClick={() => void submitExplained(question, selection)}
+            disabled={submitAnswer.isPending || finishing}
+          >
+            {copy.confirmAnswer}
+          </Button>
+        ) : isLast ? (
           <Button type="button" onClick={requestFinish} disabled={finishing}>
             {finishing && !timeOver ? copy.finishing : copy.finishTest}
           </Button>
         ) : (
           <Button type="button" onClick={() => goTo(index + 1)}>
-            {copy.next}
+            {confirmsOnNext ? copy.confirmAndNext : copy.next}
           </Button>
         )}
       </div>
+
+      {flagFailed ? (
+        <p role="alert" className="text-body-sm text-input-error-text">
+          {copy.flagError}
+        </p>
+      ) : null}
 
       {finishError && !timeOver ? (
         <p role="alert" className="text-body-sm text-input-error-text">
@@ -390,14 +460,25 @@ export function AttemptRunner({ session, receivedAt, from, onResync }: AttemptRu
         open={skippedOpen}
         onOpenChange={setSkippedOpen}
         numbers={skippedNumbers}
+        onReturn={() => goTo(firstMissing())}
         onContinue={() => void finish()}
       />
-      <LeaveDialog
-        open={leaveOpen}
-        onOpenChange={setLeaveOpen}
-        timed={deadlineAt !== null}
-        onConfirm={() => void leave()}
-      />
+      {exam ? (
+        <DiscardExamDialog
+          open={leaveOpen}
+          onOpenChange={setLeaveOpen}
+          busy={discarding}
+          failed={discardFailed}
+          onConfirm={() => void discard()}
+        />
+      ) : (
+        <LeaveDialog
+          open={leaveOpen}
+          onOpenChange={setLeaveOpen}
+          timed={deadlineAt !== null}
+          onConfirm={() => void leave()}
+        />
+      )}
       <TimeOverDialog
         open={timeOver}
         ready={resultReady}

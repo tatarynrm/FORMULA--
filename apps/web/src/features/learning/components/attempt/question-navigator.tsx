@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Flag } from 'lucide-react';
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -25,6 +25,8 @@ const CHIP_STYLES: Record<ChipState, string> = {
 interface QuestionNavigatorProps {
   /** One state per question, in order. */
   states: readonly ChipState[];
+  /** One mark per question: the student flagged it. */
+  flagged: readonly boolean[];
   /** Index of the question on screen. */
   current: number;
   onSelect: (index: number) => void;
@@ -91,7 +93,7 @@ function JumpField({
  * Numbered chips for every question (Figma "question-nav"): the current one is pink, answered ones are
  * outlined, skipped ones dashed, and in explanation mode right and wrong answers are green and red.
  */
-export function QuestionNavigator({ states, current, onSelect }: QuestionNavigatorProps) {
+export function QuestionNavigator({ states, flagged, current, onSelect }: QuestionNavigatorProps) {
   const copy = t.learning.attempt;
   const currentRef = useRef<HTMLButtonElement>(null);
   const total = states.length;
@@ -133,16 +135,25 @@ export function QuestionNavigator({ states, current, onSelect }: QuestionNavigat
                 ref={isCurrent ? currentRef : undefined}
                 type="button"
                 aria-current={isCurrent ? 'step' : undefined}
-                aria-label={format(copy.chip, { n: index + 1, state: stateLabel })}
+                aria-label={format(copy.chip, {
+                  n: index + 1,
+                  state: flagged[index] ? `${stateLabel}, ${copy.flagged}` : stateLabel,
+                })}
                 onClick={() => onSelect(index)}
                 className={cn(
-                  'text-body-sm focus-visible:ring-ring size-9 rounded-xl border border-transparent font-medium transition-colors outline-none focus-visible:ring-[3px]',
+                  'text-body-sm focus-visible:ring-ring relative size-9 rounded-xl border border-transparent font-medium transition-colors outline-none focus-visible:ring-[3px]',
                   isCurrent
                     ? 'border-primary bg-primary text-primary-foreground'
                     : CHIP_STYLES[state],
                 )}
               >
                 {index + 1}
+                {flagged[index] ? (
+                  <Flag
+                    className="fill-accent-blue text-accent-blue absolute -top-1 -right-1 size-3.5"
+                    aria-hidden
+                  />
+                ) : null}
               </button>
             </li>
           );

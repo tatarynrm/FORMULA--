@@ -15,9 +15,13 @@ import { TestKindBadge } from './test-kind-badge';
 
 function TestMeta({ test }: { test: TestSummary }) {
   const copy = t.adminContent.tests;
-  const classification = [test.category, test.year, test.specialty].filter(
-    (value) => value !== null && value !== '',
-  );
+  const classification = [
+    test.category,
+    test.topic,
+    test.year,
+    test.specialty,
+    test.examDay,
+  ].filter((value) => value !== null && value !== '');
 
   return (
     <>

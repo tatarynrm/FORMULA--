@@ -1,10 +1,11 @@
-import { TESTS } from '@formula/shared';
+import { ATTEMPT_MODES, type AttemptMode, TESTS } from '@formula/shared';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   IsArray,
   IsBoolean,
+  IsIn,
   IsNumber,
   IsOptional,
   IsString,
@@ -28,6 +29,20 @@ export class StartAttemptDto {
   })
   @IsBoolean()
   explanationsEnabled!: boolean;
+
+  @ApiPropertyOptional({
+    enum: ATTEMPT_MODES,
+    description: '`exam` (booklets and AMPS only): 150 minutes, answers shown after the end',
+  })
+  @IsOptional()
+  @IsIn(ATTEMPT_MODES)
+  mode?: AttemptMode;
+}
+
+export class FlagQuestionDto {
+  @ApiProperty()
+  @IsBoolean()
+  flagged!: boolean;
 }
 
 export class SaveAnswerDto {

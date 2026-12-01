@@ -46,6 +46,7 @@ export const defaultSiteContent: SiteContent = {
   aboutAuthor: {
     title: landing.aboutAuthor.title,
     paragraphs: [...landing.aboutAuthor.paragraphs],
+    stats: landing.aboutAuthor.stats.map((stat) => ({ ...stat })),
   },
   trialLessons: {
     title: landing.trialLessons.title,
@@ -60,7 +61,13 @@ export const defaultSiteContent: SiteContent = {
     leaveReviewHint: landing.resultsReviews.leaveReviewHint,
     leaveReviewCta: landing.resultsReviews.leaveReviewCta,
   },
-  faq: { title: landing.faq.title, items: landing.faq.items.map((item) => ({ ...item })) },
+  faq: {
+    title: landing.faq.title,
+    items: landing.faq.questions.map((question) => ({
+      question,
+      answer: landing.faq.pendingAnswer,
+    })),
+  },
   social: {
     title: landing.social.title,
     subtitle: landing.social.subtitle,

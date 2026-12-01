@@ -1,16 +1,16 @@
 'use client';
 
 import { TESTS, type TestCollection, type TestKind } from '@formula/shared';
-import { useId, useMemo } from 'react';
+import { useId } from 'react';
 
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { t } from '@/locales';
 
-import { useAdminTests } from '../hooks/use-admin-tests';
 import type { TestSettingsDraft, ValidationProblem } from '../types';
 import { TEST_TEXT_LIMITS } from '../utils/test-settings';
 import { AdminTextarea } from './admin-textarea';
+import { ClassificationFields } from './classification-fields';
 import { Field, FieldError, FieldHint } from './field';
 import { SectionCard } from './section-card';
 import { TimeLimitFields } from './time-limit-fields';
@@ -24,89 +24,6 @@ interface TestSettingsFormProps {
   problems: ValidationProblem[];
   /** Element id, so a hint can scroll to the form. */
   id: string;
-}
-
-function sortedUnique(values: (string | null)[]): string[] {
-  return [...new Set(values.filter((value): value is string => Boolean(value)))].sort((a, b) =>
-    a.localeCompare(b, 'uk'),
-  );
-}
-
-/** Category, year and specialty of a base, booklet or AMPS test. Free text, with the used values suggested. */
-function CollectionFields({
-  collection,
-  settings,
-  onChange,
-  problems,
-}: Pick<TestSettingsFormProps, 'collection' | 'settings' | 'onChange' | 'problems'>) {
-  const copy = t.adminContent.testEditor.settings;
-  const id = useId();
-  const { data: tests } = useAdminTests(collection);
-  const categories = useMemo(
-    () => sortedUnique((tests ?? []).map((test) => test.category)),
-    [tests],
-  );
-  const specialties = useMemo(
-    () => sortedUnique((tests ?? []).map((test) => test.specialty)),
-    [tests],
-  );
-  const yearProblem = problems.find((problem) => problem.id === 'year');
-
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="grid gap-4 md:grid-cols-3">
-        <Field>
-          <Label htmlFor={`${id}-category`}>{copy.category}</Label>
-          <Input
-            id={`${id}-category`}
-            list={`${id}-categories`}
-            value={settings.category}
-            maxLength={TEST_TEXT_LIMITS.category}
-            autoComplete="off"
-            onChange={(event) => onChange({ category: event.target.value })}
-          />
-        </Field>
-        <Field>
-          <Label htmlFor={`${id}-year`}>{copy.year}</Label>
-          <Input
-            id={`${id}-year`}
-            inputMode="numeric"
-            value={settings.year}
-            maxLength={4}
-            autoComplete="off"
-            aria-invalid={Boolean(yearProblem)}
-            aria-describedby={yearProblem ? `${id}-year-error` : undefined}
-            onChange={(event) => onChange({ year: event.target.value })}
-          />
-          {yearProblem ? (
-            <FieldError id={`${id}-year-error`}>{yearProblem.message}</FieldError>
-          ) : null}
-        </Field>
-        <Field>
-          <Label htmlFor={`${id}-specialty`}>{copy.specialty}</Label>
-          <Input
-            id={`${id}-specialty`}
-            list={`${id}-specialties`}
-            value={settings.specialty}
-            maxLength={TEST_TEXT_LIMITS.specialty}
-            autoComplete="off"
-            onChange={(event) => onChange({ specialty: event.target.value })}
-          />
-        </Field>
-      </div>
-      <FieldHint>{copy.freeTextHint}</FieldHint>
-      <datalist id={`${id}-categories`}>
-        {categories.map((value) => (
-          <option key={value} value={value} />
-        ))}
-      </datalist>
-      <datalist id={`${id}-specialties`}>
-        {specialties.map((value) => (
-          <option key={value} value={value} />
-        ))}
-      </datalist>
-    </div>
-  );
 }
 
 /**
@@ -168,12 +85,7 @@ export function TestSettingsForm({
 
       <TimeLimitFields settings={settings} onChange={onChange} problem={timeProblem} />
 
-      <CollectionFields
-        collection={collection}
-        settings={settings}
-        onChange={onChange}
-        problems={problems}
-      />
+      <ClassificationFields collection={collection} value={settings} onChange={onChange} />
     </SectionCard>
   );
 }

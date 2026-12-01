@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import {
   type AdminOption,
+  type AttemptMode,
   type AdminQuestion,
   type AttemptStatus,
   type ContentStatus,
@@ -27,6 +28,8 @@ interface TestRow {
   category: string | null;
   year: number | null;
   specialty: string | null;
+  topic: string | null;
+  exam_day: number | null;
   status: ContentStatus;
   time_limit_seconds: number | null;
   sort_order: number;
@@ -64,6 +67,8 @@ interface StudentTestRow {
   category: string | null;
   year: number | null;
   specialty: string | null;
+  topic: string | null;
+  exam_day: number | null;
   time_limit_seconds: number | null;
   question_count: string;
   is_favorite: boolean;
@@ -71,6 +76,7 @@ interface StudentTestRow {
   best_percent: string | null;
   last_id: string | null;
   last_status: AttemptStatus | null;
+  last_mode: AttemptMode | null;
   last_started_at: Date | null;
   last_finished_at: Date | null;
   last_timed: boolean | null;
@@ -90,6 +96,8 @@ export interface TestInsert {
   category: string | null;
   year: number | null;
   specialty: string | null;
+  topic: string | null;
+  examDay: number | null;
   timeLimitSeconds: number | null;
   createdBy: string;
 }
@@ -101,6 +109,8 @@ export interface TestPatch {
   category?: string | null;
   year?: number | null;
   specialty?: string | null;
+  topic?: string | null;
+  examDay?: number | null;
   status?: ContentStatus;
   timeLimitSeconds?: number | null;
 }
@@ -113,6 +123,8 @@ export interface StudentTestFilter {
   category?: string;
   year?: number;
   specialty?: string;
+  topic?: string;
+  examDay?: number;
   query?: string;
   onlyFavorites?: boolean;
   testId?: string;
@@ -129,6 +141,8 @@ function toSummary(row: TestRow): TestSummary {
     category: row.category,
     year: row.year,
     specialty: row.specialty,
+    topic: row.topic,
+    examDay: row.exam_day,
     status: row.status,
     timeLimitSeconds: row.time_limit_seconds,
     questionCount: Number(row.question_count),
@@ -178,8 +192,8 @@ export class TestsRepository {
   async create(input: TestInsert): Promise<string | null> {
     const row = await this.database.queryOne<{ id: string }>(
       `INSERT INTO tests (kind, collection, subtopic_id, title, description, category, year, specialty,
-                          time_limit_seconds, created_by, sort_order)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
+                          time_limit_seconds, created_by, topic, exam_day, sort_order)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12,
          COALESCE((SELECT max(sort_order) FROM tests WHERE collection = $2 AND subtopic_id IS NOT DISTINCT FROM $3), 0) + 10)
        RETURNING id`,
       [
@@ -193,6 +207,8 @@ export class TestsRepository {
         input.specialty,
         input.timeLimitSeconds,
         input.createdBy,
+        input.topic,
+        input.examDay,
       ],
     );
     return row?.id ?? null;
@@ -208,6 +224,8 @@ export class TestsRepository {
          category = CASE WHEN $5::boolean THEN $6 ELSE category END,
          year = CASE WHEN $7::boolean THEN $8 ELSE year END,
          specialty = CASE WHEN $9::boolean THEN $10 ELSE specialty END,
+         topic = CASE WHEN $15::boolean THEN $16 ELSE topic END,
+         exam_day = CASE WHEN $17::boolean THEN $18 ELSE exam_day END,
          status = COALESCE($11, status),
          time_limit_seconds = CASE WHEN $12::boolean THEN $13 ELSE time_limit_seconds END
        WHERE id = $1 RETURNING id`,
@@ -226,6 +244,10 @@ export class TestsRepository {
         patch.timeLimitSeconds !== undefined,
         patch.timeLimitSeconds ?? null,
         patch.kind ?? null,
+        patch.topic !== undefined,
+        patch.topic ?? null,
+        patch.examDay !== undefined,
+        patch.examDay ?? null,
       ],
     );
     return rows.length > 0;
@@ -385,7 +407,7 @@ export class TestsRepository {
   async listForStudent(filter: StudentTestFilter): Promise<StudentTestSummary[]> {
     const rows = await this.database.query<StudentTestRow>(
       `SELECT t.id, t.kind, t.collection, t.title, t.description, t.category, t.year, t.specialty,
-              t.time_limit_seconds, t.subtopic_id,
+              t.topic, t.exam_day, t.time_limit_seconds, t.subtopic_id,
               (SELECT s.title FROM subtopics s WHERE s.id = t.subtopic_id) AS subtopic_title,
               (SELECT count(*) FROM questions q WHERE q.test_id = t.id) AS question_count,
               EXISTS (SELECT 1 FROM favorites f WHERE f.test_id = t.id AND f.user_id = $2) AS is_favorite,
@@ -394,7 +416,7 @@ export class TestsRepository {
               (SELECT max(round(a.score / a.max_score * 100)) FROM attempts a
                  WHERE a.test_id = t.id AND a.user_id = $2 AND a.status IN ('completed', 'reviewed')
                    AND a.max_score > 0) AS best_percent,
-              la.id AS last_id, la.status AS last_status, la.started_at AS last_started_at,
+              la.id AS last_id, la.status AS last_status, la.mode AS last_mode, la.started_at AS last_started_at,
               la.finished_at AS last_finished_at, la.timed AS last_timed,
               la.explanations_enabled AS last_explanations, la.score AS last_score,
               la.max_score AS last_max_score, la.correct_count AS last_correct, la.total_count AS last_total
@@ -413,6 +435,8 @@ export class TestsRepository {
          AND ($8::text IS NULL OR t.title ILIKE '%' || $8 || '%')
          AND (NOT $9::boolean OR EXISTS (SELECT 1 FROM favorites f WHERE f.test_id = t.id AND f.user_id = $2))
          AND ($10::uuid IS NULL OR t.id = $10)
+         AND ($11::text IS NULL OR t.topic = $11)
+         AND ($12::integer IS NULL OR t.exam_day = $12)
          AND (SELECT count(*) FROM questions q WHERE q.test_id = t.id) > 0
        ORDER BY t.sort_order, t.created_at`,
       [
@@ -426,6 +450,8 @@ export class TestsRepository {
         filter.query ?? null,
         filter.onlyFavorites ?? false,
         filter.testId ?? null,
+        filter.topic ?? null,
+        filter.examDay ?? null,
       ],
     );
 
@@ -440,6 +466,8 @@ export class TestsRepository {
       category: row.category,
       year: row.year,
       specialty: row.specialty,
+      topic: row.topic,
+      examDay: row.exam_day,
       timeLimitSeconds: row.time_limit_seconds,
       questionCount: Number(row.question_count),
       isFavorite: row.is_favorite,
@@ -450,6 +478,7 @@ export class TestsRepository {
             id: row.last_id,
             testId: row.id,
             status: row.last_status ?? 'in_progress',
+            mode: row.last_mode ?? 'practice',
             startedAt: (row.last_started_at ?? new Date()).toISOString(),
             finishedAt: row.last_finished_at?.toISOString() ?? null,
             timed: row.last_timed ?? false,
@@ -482,8 +511,8 @@ export class TestsRepository {
     return row ? toSummary(row) : null;
   }
 
-  async filterOptions(collection: TestCollection): Promise<TestFilterOptions> {
-    const [categories, years, specialties] = await Promise.all([
+  async filterOptions(collection: TestCollection, category?: string): Promise<TestFilterOptions> {
+    const [categories, years, specialties, topics, days] = await Promise.all([
       this.database.query<{ value: string }>(
         `SELECT DISTINCT category AS value FROM tests
          WHERE collection = $1 AND status = 'published' AND category IS NOT NULL ORDER BY 1`,
@@ -499,11 +528,24 @@ export class TestsRepository {
          WHERE collection = $1 AND status = 'published' AND specialty IS NOT NULL ORDER BY 1`,
         [collection],
       ),
+      this.database.query<{ value: string }>(
+        `SELECT DISTINCT topic AS value FROM tests
+         WHERE collection = $1 AND status = 'published' AND topic IS NOT NULL
+           AND ($2::text IS NULL OR category = $2) ORDER BY 1`,
+        [collection, category ?? null],
+      ),
+      this.database.query<{ value: number }>(
+        `SELECT DISTINCT exam_day AS value FROM tests
+         WHERE collection = $1 AND status = 'published' AND exam_day IS NOT NULL ORDER BY 1`,
+        [collection],
+      ),
     ]);
     return {
       categories: categories.map((row) => row.value),
       years: years.map((row) => row.value),
       specialties: specialties.map((row) => row.value),
+      topics: topics.map((row) => row.value),
+      days: days.map((row) => row.value),
     };
   }
 

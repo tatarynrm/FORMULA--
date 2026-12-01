@@ -8,11 +8,11 @@ export const LISTED_COLLECTIONS = [
 
 export const SUBTOPIC_TABS = ['materials', 'tests'] as const satisfies readonly SubtopicTab[];
 
-/** Filters each list offers. Bases are grouped by category only. */
+/** Filters each list offers. Bases: subject (the category) -> topic. */
 export const COLLECTION_FILTERS: Record<ListedCollection, readonly TestFilterField[]> = {
-  base: ['category'],
-  booklet: ['category', 'year', 'specialty'],
-  amps: ['category', 'year', 'specialty'],
+  base: ['category', 'topic'],
+  booklet: ['category', 'year', 'specialty', 'day'],
+  amps: ['category', 'year', 'specialty', 'day'],
 };
 
 /** Up to this many categories a base list shows them as tabs, more than that as a dropdown. */

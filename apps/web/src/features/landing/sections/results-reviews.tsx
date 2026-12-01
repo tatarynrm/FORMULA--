@@ -1,4 +1,4 @@
-import type { SiteContent } from '@formula/shared';
+import type { PublicTestimonial, SiteContent } from '@formula/shared';
 
 import { Container } from '@/components/common/container';
 import { Reveal } from '@/components/common/reveal';
@@ -7,7 +7,13 @@ import { LeaveTestimonialButton } from '@/features/testimonials/components/leave
 import { TestimonialsShowcase } from '@/features/testimonials/components/testimonials-showcase';
 
 /** Published testimonials and the way to leave one (guests and signed-in students alike). */
-export function ResultsReviews({ content }: { content: SiteContent['resultsReviews'] }) {
+export function ResultsReviews({
+  content,
+  testimonials,
+}: {
+  content: SiteContent['resultsReviews'];
+  testimonials?: PublicTestimonial[];
+}) {
   const { title, emptyTitle, emptyHint, leaveReviewTitle, leaveReviewHint, leaveReviewCta } =
     content;
 
@@ -15,7 +21,12 @@ export function ResultsReviews({ content }: { content: SiteContent['resultsRevie
     <section id={SECTION_IDS.reviews} className="scroll-mt-28">
       <Container className="flex flex-col gap-6">
         <Reveal>
-          <TestimonialsShowcase title={title} emptyTitle={emptyTitle} emptyHint={emptyHint} />
+          <TestimonialsShowcase
+            initialItems={testimonials}
+            title={title}
+            emptyTitle={emptyTitle}
+            emptyHint={emptyHint}
+          />
         </Reveal>
 
         <Reveal className="bg-card flex flex-col gap-4 rounded-[22px] p-6 md:flex-row md:items-start">

@@ -7,14 +7,8 @@ import { SECTION_IDS } from '@/features/site/constants';
 import { parseStat } from '@/lib/format';
 import { t } from '@/locales';
 
-interface AboutAuthorProps {
-  content: SiteContent['aboutAuthor'];
-  /** The same three numbers as under the first screen. */
-  numbers: SiteContent['keyNumbers'];
-}
-
-export function AboutAuthor({ content, numbers }: AboutAuthorProps) {
-  const { title, paragraphs } = content;
+export function AboutAuthor({ content }: { content: SiteContent['aboutAuthor'] }) {
+  const { title, paragraphs, stats } = content;
 
   return (
     <section id={SECTION_IDS.about} className="scroll-mt-28">
@@ -36,7 +30,7 @@ export function AboutAuthor({ content, numbers }: AboutAuthorProps) {
             ))}
           </div>
           <ul className="grid grid-cols-3 gap-4 pt-6">
-            {numbers.items.map((item, index) => {
+            {stats.map((item, index) => {
               const { to, suffix } = parseStat(item.value);
               return (
                 <li key={index} className="flex min-w-0 flex-col gap-2">

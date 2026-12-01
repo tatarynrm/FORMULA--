@@ -1,8 +1,8 @@
 'use client';
 
 import { type AnswerFeedback, type StudentQuestion, TESTS } from '@formula/shared';
-import { Check } from 'lucide-react';
-import { type Ref, useId } from 'react';
+import { Check, Flag } from 'lucide-react';
+import { type ReactNode, type Ref, useId } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -111,6 +111,11 @@ interface QuestionViewProps {
   total: number;
   situational: boolean;
   explanationMode: boolean;
+  exam: boolean;
+  flagged: boolean;
+  onToggleFlag: () => void;
+  /** The bookmark of this question. */
+  saveButton: ReactNode;
   selection: readonly string[];
   text: string;
   /** Explanation mode: set once the answer is final. */
@@ -123,7 +128,6 @@ interface QuestionViewProps {
   saveStatus: SaveStatus | undefined;
   headingRef: Ref<HTMLHeadingElement>;
   onToggleOption: (optionId: string) => void;
-  onSubmit: () => void;
   onClear: () => void;
   onTextChange: (value: string) => void;
   onTextBlur: () => void;
@@ -137,6 +141,10 @@ export function QuestionView({
   total,
   situational,
   explanationMode,
+  exam,
+  flagged,
+  onToggleFlag,
+  saveButton,
   selection,
   text,
   feedback,
@@ -145,7 +153,6 @@ export function QuestionView({
   saveStatus,
   headingRef,
   onToggleOption,
-  onSubmit,
   onClear,
   onTextChange,
   onTextBlur,
@@ -157,7 +164,6 @@ export function QuestionView({
   const textId = useId();
 
   const hasSelection = selection.length > 0;
-  const showSubmit = explanationMode && question.multiple && feedback === null;
   const showClear = !explanationMode && !situational && hasSelection;
 
   return (
@@ -170,11 +176,30 @@ export function QuestionView({
           <p className="text-body-xs text-muted-foreground">
             {format(copy.questionLabel, { n: number, total })}
           </p>
-          {situational ? null : (
-            <span className="bg-secondary text-text-secondary text-body-xs rounded-full px-3 py-1 font-medium">
-              {explanationMode ? copy.explanationsOn : copy.explanationsOff}
-            </span>
-          )}
+          <div className="flex items-center gap-1">
+            {situational ? null : (
+              <span className="bg-secondary text-text-secondary text-body-xs rounded-full px-3 py-1 font-medium">
+                {exam
+                  ? copy.examBadge
+                  : explanationMode
+                    ? copy.explanationsOn
+                    : copy.explanationsOff}
+              </span>
+            )}
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-pressed={flagged}
+              aria-label={flagged ? copy.unflag : copy.flag}
+              title={flagged ? copy.unflag : copy.flag}
+              onClick={onToggleFlag}
+              className="text-text-secondary"
+            >
+              <Flag className={cn(flagged && 'fill-accent-blue text-accent-blue')} aria-hidden />
+            </Button>
+            {saveButton}
+          </div>
         </div>
 
         <h2
@@ -245,17 +270,8 @@ export function QuestionView({
               {copy.clearAnswer}
             </Button>
           ) : null}
-          {showSubmit ? (
-            <Button type="button" onClick={onSubmit} disabled={!hasSelection || submitting}>
-              {copy.submitAnswer}
-            </Button>
-          ) : null}
         </div>
       </div>
-
-      {showSubmit && hasSelection ? (
-        <p className="text-body-xs text-muted-foreground">{copy.submitHint}</p>
-      ) : null}
     </section>
   );
 }

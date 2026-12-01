@@ -56,6 +56,8 @@ export function settingsFromTest(test: AdminTest): TestSettingsDraft {
     category: test.category ?? '',
     year: test.year === null ? '' : String(test.year),
     specialty: test.specialty ?? '',
+    topic: test.topic ?? '',
+    examDay: test.examDay === null ? '' : String(test.examDay),
   };
 }
 
@@ -76,6 +78,8 @@ export function settingsSnapshot(settings: TestSettingsDraft, scope: SettingsSco
     category: settings.category.trim(),
     year: settings.year.trim(),
     specialty: settings.specialty.trim(),
+    topic: settings.topic.trim(),
+    examDay: settings.examDay,
   });
 }
 
@@ -98,5 +102,7 @@ export function settingsToPatch(
     category: emptyToNull(settings.category),
     year: parseYear(settings.year) ?? null,
     specialty: emptyToNull(settings.specialty),
+    topic: emptyToNull(settings.topic),
+    examDay: settings.examDay ? Number(settings.examDay) : null,
   };
 }

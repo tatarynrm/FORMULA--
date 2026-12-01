@@ -141,6 +141,10 @@ export function TestCard({ test, origin, variant = 'list', heading, hint }: Test
             {test.category ? <span>{test.category}</span> : null}
             {test.year ? <span>{test.year}</span> : null}
             {test.specialty ? <span>{test.specialty}</span> : null}
+            {test.topic ? <span>{test.topic}</span> : null}
+            {test.examDay ? (
+              <span>{format(t.learning.collections.filters.dayValue, { n: test.examDay })}</span>
+            ) : null}
           </div>
 
           {test.description ? (

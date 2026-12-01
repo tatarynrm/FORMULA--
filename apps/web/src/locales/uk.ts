@@ -6,17 +6,10 @@
 import { adminContent } from './admin-content';
 import { learning } from './learning';
 
-// TODO: real copy. The Figma landing still uses lorem ipsum for body texts; replace these when ready.
-const LOREM_TITLE = 'Lorem ipsum gravida leo placerat';
-const LOREM_TEXT =
-  'Lorem ipsum et risus condimentum tincidunt at ultrices ut cursus elit lacus porta parturient nunc enim mi enim sit sed.';
-const LOREM_LABEL = 'Lorem ipsum et risus';
-const LOREM_QUESTION = 'Lorem ipsum dolor sit amet consectetur?';
-
 export const uk = {
   brand: {
     name: 'Formula',
-    tagline: 'Підготовка до НМТ і поглиблене навчання',
+    tagline: 'Хімія та підготовка до КРОК',
   },
 
   common: {
@@ -58,24 +51,26 @@ export const uk = {
     },
   },
 
+  // The public landing page: texts of the Figma design "Formula design" (site-home-desktop).
+  // An admin changes them in «Керування сайтом»; these are the defaults.
   landing: {
     hero: {
       badges: ['Біоорганічна хімія', 'Біохімія', 'КРОК 1'],
-      title: `${LOREM_TITLE} at elementum`,
-      subtitle: LOREM_TEXT,
+      title: 'Твоя формула успіху в хімії та на КРОК!',
+      subtitle: 'Від “нічого не розумію” до “я знаю, як це вирішити!”',
       primaryCta: 'Почати навчання',
       secondaryCta: 'Пройти тест на рівень',
       imageAlt: 'Formula',
     },
     keyNumbers: {
       items: [
-        { value: '500+', label: LOREM_LABEL },
-        { value: '100+', label: LOREM_LABEL },
-        { value: '200+', label: LOREM_LABEL },
+        { value: '5+', label: 'років досвіду' },
+        { value: '100%', label: 'уваги кожному студенту' },
+        { value: '100+', label: 'задоволених студентів' },
       ],
     },
     advantages: {
-      title: `${LOREM_TITLE} at elementum`,
+      title: 'Чому рекомендують Formula?',
       cta: 'Почати навчання',
       previewAlt: 'Кабінет студента на телефоні',
       preview: {
@@ -84,12 +79,37 @@ export const uk = {
         toastTitle: 'Тест пройдено',
         toastBody: 'Результат 92%',
       },
+      // The order places the cards around the phone as in the design.
       items: [
-        { icon: 'file-text', title: LOREM_TITLE, description: LOREM_TEXT },
-        { icon: 'search', title: LOREM_TITLE, description: LOREM_TEXT },
-        { icon: 'check-square', title: LOREM_TITLE, description: LOREM_TEXT },
-        { icon: 'chart-line', title: LOREM_TITLE, description: LOREM_TEXT },
-        { icon: 'grid', title: LOREM_TITLE, description: LOREM_TEXT },
+        {
+          icon: 'file-text',
+          title: 'Авторські методички',
+          description:
+            'Усі матеріали створені власноруч і структуровані так, щоб зробити навчання як можна легшим і цікавішим. Усе найважливіше зібрано в одному місці, не треба шукати інформацію в інших джерелах.',
+        },
+        {
+          icon: 'search',
+          title: 'Підтримка на кожному етапі',
+          description:
+            'Викладачі завжди на зв’язку. Наша мета — створити комфортний простір для навчання, де не страшно помилятися, перепитувати й поступово ставати впевненішим у своїх знаннях.',
+        },
+        {
+          icon: 'check-square',
+          title: 'Розуміння замість зубріння',
+          description: 'Пояснюємо складні процеси та механізми простою мовою.',
+        },
+        {
+          icon: 'chart-line',
+          title: 'Навчання без стресу',
+          description:
+            'У Formula підтримують дружню атмосферу, у якій навчання не асоціюється зі страхом зробити помилку. Тут можна спокійно ставити запитання, висловлювати думки та розбирати навіть найскладніші теми.',
+        },
+        {
+          icon: 'grid',
+          title: 'Багато практики',
+          description:
+            'Закріплюємо кожну тему за допомогою завдань, тестів і практичних прикладів. Це допомагає не лише запам’ятати теорію, а й навчитися використовувати її в реальних завданнях.',
+        },
       ],
     },
     learningFormats: {
@@ -99,104 +119,108 @@ export const uk = {
         {
           name: 'Індивідуальні',
           badge: '1 на 1',
-          description: LOREM_TEXT,
+          description:
+            'Персональна робота з викладачем. Темп навчання підлаштовується під ваш початковий рівень.',
           features: ['60 хвилин, 1 на 1', 'Розклад за домовленістю'],
         },
         {
           name: 'Парні',
           badge: '2 учнів',
-          description: LOREM_TEXT,
-          features: ['75 хвилин, двоє учнів', 'Однаковий рівень підготовки'],
+          description:
+            'Навчайтесь разом з другом, однокласником або одногрупником за вигідною ціною.',
+          features: ['60-75 хвилин, двоє учнів', 'Однаковий рівень підготовки'],
         },
         {
           name: 'Групові',
-          badge: 'до 6 учнів',
-          description: LOREM_TEXT,
-          features: ['90 хвилин, до 6 учнів', 'Однаковий рівень підготовки'],
-        },
-        {
-          name: 'Міні-групи',
-          badge: 'до 4 учнів',
-          description: LOREM_TEXT,
-          features: ['80 хвилин, до 4 учнів', 'Більше уваги кожному'],
-        },
-        {
-          name: 'Інтенсив',
-          badge: '4 тижні',
-          description: LOREM_TEXT,
-          features: ['Заняття щодня', 'Швидка підготовка до тесту'],
-        },
-        {
-          name: 'Консультації',
-          badge: 'Разово',
-          description: LOREM_TEXT,
-          features: ['45 хвилин', 'Розбір складних тем'],
+          badge: '3+ учнів',
+          description:
+            'Живе спілкування, здорова конкуренція та інтерактивні формати роботи за доступнішою ціною.',
+          features: ['60-90 хвилин, 3+ учнів', 'Однаковий рівень підготовки'],
         },
       ],
     },
     aboutAuthor: {
-      title: LOREM_TITLE,
-      paragraphs: [LOREM_TEXT, LOREM_TEXT],
-      imageAlt: 'Автор курсу',
+      title: 'Про мене',
+      paragraphs: [
+        'Привіт! Мене звати Мар’яна і я засновниця Формули. Моя мета — зробити навчання доступнішим, цікавішим та зрозумілішим для кожного. Саме тому у Формулі ми разом із командою викладачів створюємо дружню та комфортну атмосферу, у якій кожен може не боятися помилятися й не соромитися чогось не знати. Адже ми тут не для того, щоб оцінювати рівень твоїх знань, а для того, щоб стати провідниками у навчанні, підтримувати на кожному етапі та разом крок за кроком рухатися до найкращих результатів!',
+      ],
+      stats: [
+        { value: '5+', label: 'років досвіду викладання' },
+        { value: '100+', label: 'авторських матеріалів' },
+        { value: '1', label: 'мета — розуміти, а не зубрити' },
+      ],
+      imageAlt: 'Мар’яна, засновниця Formula',
     },
     trialLessons: {
       title: 'Пробні уроки',
       cta: 'Записатись на урок',
       play: 'Дивитися урок',
       items: [
-        { duration: '33 хв.', title: LOREM_TITLE, description: LOREM_TEXT },
-        { duration: '28 хв.', title: LOREM_TITLE, description: LOREM_TEXT },
-        { duration: '41 хв.', title: LOREM_TITLE, description: LOREM_TEXT },
-        { duration: '25 хв.', title: LOREM_TITLE, description: LOREM_TEXT },
-        { duration: '37 хв.', title: LOREM_TITLE, description: LOREM_TEXT },
-        { duration: '30 хв.', title: LOREM_TITLE, description: LOREM_TEXT },
-        { duration: '45 хв.', title: LOREM_TITLE, description: LOREM_TEXT },
+        { duration: '33 хв.', title: 'Мар’яна', description: 'Засновниця Formula' },
+        {
+          duration: '33 хв.',
+          title: 'Анастасія',
+          description: 'Викладачка з біоорганічної хімії',
+        },
+        {
+          duration: '33 хв.',
+          title: 'Єлизавета',
+          description: 'Викладачка з біоорганічної хімії',
+        },
       ],
     },
     resultsReviews: {
       title: 'Відгуки',
       leaveReviewTitle: 'Вже навчаєшся разом із Formula? Поділися враженням',
-      leaveReviewHint: 'Відгук з’явиться на сайті після перевірки.',
+      leaveReviewHint: 'Відгук з’явиться на сайті після схвалення модератора.',
       leaveReviewCta: 'Залишити відгук',
     },
     faq: {
       title: 'FAQ',
-      items: [
-        { question: LOREM_QUESTION, answer: LOREM_TEXT },
-        { question: LOREM_QUESTION, answer: LOREM_TEXT },
-        { question: LOREM_QUESTION, answer: LOREM_TEXT },
-        { question: LOREM_QUESTION, answer: LOREM_TEXT },
-        { question: LOREM_QUESTION, answer: LOREM_TEXT },
-        { question: LOREM_QUESTION, answer: LOREM_TEXT },
-        { question: LOREM_QUESTION, answer: LOREM_TEXT },
-        { question: LOREM_QUESTION, answer: LOREM_TEXT },
+      // The design has the questions only (the answers there are placeholder text). Until an admin
+      // writes them, each question shows this honest line, and search engines are not given it.
+      pendingAnswer: 'Напишіть нам, і ми відповімо особисто. Контакти — унизу сторінки.',
+      questions: [
+        'Як я можу дізнатись свій рівень знань, щоб обрати комфортний формат навчання?',
+        'Які матеріали ви використовуєте на заняттях?',
+        'Що робити, якщо в мене немає жодних знань з хімії?',
+        'Чи можу я розпочати навчання всередині або в кінці семестру?',
+        'Чи можна оплачувати курси частинами?',
       ],
     },
     social: {
       title: 'Ми в соцмережах',
-      subtitle: 'Lorem ipsum dolor sit amet consectetur.',
+      subtitle: '',
       open: 'Перейти',
-      // TODO: real profile URLs
       channels: [
-        { id: 'instagram', name: 'Instagram', handle: '@formula.bio', href: '#' },
-        { id: 'telegram', name: 'Telegram', handle: '@formula_bio', href: '#' },
+        {
+          id: 'instagram',
+          name: 'Instagram',
+          handle: '@formula.chem',
+          href: 'https://www.instagram.com/formula.chem/',
+        },
+        // TODO: the Telegram address. The design shows "@formula.chem", but a Telegram user name
+        // cannot contain a dot, so no link can be derived from it.
+        { id: 'telegram', name: 'Telegram', handle: '@formula.chem', href: '#' },
       ],
     },
     footer: {
-      description:
-        'Lorem ipsum dolor sit amet consectetur. Lorem ipsum dolor sit amet consectetur.',
+      description: 'Твоя формула успіху в хімії та на КРОК!',
       navigation: 'Навігація',
       contacts: 'Контакти',
       links: [
-        { label: 'Формати навчання', href: '/#formats' },
+        { label: 'Переваги', href: '/#advantages' },
         { label: 'Про мене', href: '/#about' },
+        { label: 'Формати', href: '/#formats' },
         { label: 'Відгуки', href: '/#reviews' },
-        { label: 'FAQ', href: '/#faq' },
+        { label: 'Контакти', href: '/#contacts' },
       ],
+      // The phone numbers of the design are sample numbers (123-45-67), so they are left out.
       socials: [
-        { label: 'Instagram', href: '#' },
-        { label: 'Telegram', href: '#' },
-        { label: 'YouTube', href: '#' },
+        {
+          label: 'formula.chemistry.mariana@gmail.com',
+          href: 'mailto:formula.chemistry.mariana@gmail.com',
+        },
       ],
       rights: 'Всі права захищені.',
       privacy: 'Політика конфіденційності',
@@ -535,29 +559,31 @@ export const uk = {
   },
 
   meta: {
-    title: 'Formula: підготовка до НМТ з біології та хімії',
+    title: 'Formula: біохімія, біоорганічна хімія та КРОК-1',
     description:
-      'Formula: онлайн-підготовка до НМТ і поглиблене навчання біології та хімії. Індивідуальні, парні й групові заняття, бази тестів, буклети та кабінет студента.',
+      'Твоя формула успіху в хімії та на КРОК! Біоорганічна хімія й біохімія: індивідуальні, парні та групові заняття, авторські методички, тести й кабінет студента.',
     keywords: [
-      'підготовка до НМТ',
-      'НМТ біологія',
-      'НМТ хімія',
-      'репетитор з біології',
-      'репетитор з хімії',
-      'курси НМТ онлайн',
-      'тести НМТ',
+      'біоорганічна хімія',
+      'біохімія для студентів медиків',
+      'підготовка до КРОК-1',
+      'КРОК 1 онлайн',
+      'тести КРОК',
+      'репетитор з біохімії',
+      'репетитор з хімії онлайн',
       'Formula',
     ],
-    ogAlt: 'Formula: підготовка до НМТ і поглиблене навчання біології та хімії',
-    organization: 'Formula: онлайн-школа підготовки до НМТ з біології та хімії',
+    ogAlt: 'Formula: біоорганічна хімія, біохімія та підготовка до КРОК',
+    organization: 'Formula: онлайн-школа біоорганічної хімії, біохімії та підготовки до КРОК',
+    /** Prefix of a learning format in the structured data ("Заняття: Групові"). */
+    serviceName: 'Заняття',
     // Link previews of the sign-in and sign-up pages (people share these links; they are noindex).
     login: {
       description:
-        'Увійди в кабінет студента Formula, щоб продовжити підготовку до НМТ: матеріали, тести та твій прогрес.',
+        'Увійди в кабінет студента Formula, щоб продовжити підготовку: матеріали, тести та твій прогрес.',
     },
     register: {
       description:
-        'Створи акаунт у Formula й розпочни підготовку до НМТ з біології та хімії: тести з поясненнями, прогрес і чат підтримки.',
+        'Створи акаунт у Formula й почни готуватися з хімії та до КРОК: тести з поясненнями, прогрес і чат підтримки.',
     },
   },
 
@@ -612,7 +638,7 @@ export const uk = {
         id: 'general',
         title: 'Загальні положення',
         paragraphs: [
-          'Formula це онлайн-школа підготовки до НМТ з біології та хімії. Ця політика описує, як ми обробляємо персональні дані відвідувачів сайту та зареєстрованих користувачів.',
+          'Formula це онлайн-школа біоорганічної хімії, біохімії та підготовки до КРОК. Ця політика описує, як ми обробляємо персональні дані відвідувачів сайту та зареєстрованих користувачів.',
           'Персональні дані це будь-які відомості, за якими можна прямо чи опосередковано визначити конкретну людину, наприклад імʼя або адреса електронної пошти.',
           'Ми обробляємо дані відповідно до Закону України «Про захист персональних даних» та іншого чинного законодавства України. Крім того, ми орієнтуємося на принципи європейського регулювання GDPR: законність і прозорість, обмеження мети, мінімізація даних, обмеження строку зберігання, цілісність і конфіденційність.',
           'Створюючи обліковий запис і користуючись сайтом, ви підтверджуєте, що ознайомилися з цією політикою. Якщо ви з нею не згодні, будь ласка, не реєструйтеся й не користуйтеся сервісом.',

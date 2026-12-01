@@ -1,4 +1,5 @@
 import type {
+  AttemptMode,
   AttemptResult,
   AttemptSession,
   AttemptSummary,
@@ -8,6 +9,8 @@ import type {
 import { apiFetch } from '@/lib/api-client';
 
 export interface StartAttemptInput {
+  /** `exam` exists for booklets and AMPS only. */
+  mode?: AttemptMode;
   /** Accept the time limit the admin set (ignored by the api when the test has none). */
   timed: boolean;
   /** Show the feedback of every answer right after it was given. */
@@ -33,6 +36,13 @@ export const attemptsApi = {
       method: 'PUT',
       body: input,
     }),
+  flag: (attemptId: string, questionId: string, flagged: boolean) =>
+    apiFetch<{ flagged: boolean }>(`/attempts/${attemptId}/flags/${questionId}`, {
+      method: 'PUT',
+      body: { flagged },
+    }),
+  /** Leaves a running exam: the attempt is deleted and nothing is kept. */
+  discard: (attemptId: string) => apiFetch<void>(`/attempts/${attemptId}`, { method: 'DELETE' }),
   finish: (attemptId: string) =>
     apiFetch<AttemptResult>(`/attempts/${attemptId}/finish`, { method: 'POST' }),
   /** Answers 409 `CONFLICT` while the attempt is still in progress. */

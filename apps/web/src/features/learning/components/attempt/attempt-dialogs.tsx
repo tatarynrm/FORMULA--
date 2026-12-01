@@ -21,12 +21,20 @@ interface SkippedDialogProps {
   onOpenChange: (open: boolean) => void;
   /** Numbers (1-based) of the questions without an answer. */
   numbers: readonly number[];
-  /** "Далі": finish the test anyway. */
+  /** Close and open the first question without an answer. */
+  onReturn: () => void;
+  /** Finish the test anyway. */
   onContinue: () => void;
 }
 
-/** "Ви пропустили питання. Повернутись до тесту чи йдемо далі?" Back only closes the dialog. */
-export function SkippedDialog({ open, onOpenChange, numbers, onContinue }: SkippedDialogProps) {
+/** Lists the questions without an answer: go back to them, or finish anyway. */
+export function SkippedDialog({
+  open,
+  onOpenChange,
+  numbers,
+  onReturn,
+  onContinue,
+}: SkippedDialogProps) {
   const copy = t.learning.attempt.skipped;
 
   return (
@@ -42,7 +50,7 @@ export function SkippedDialog({ open, onOpenChange, numbers, onContinue }: Skipp
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{copy.back}</AlertDialogCancel>
+          <AlertDialogCancel onClick={onReturn}>{copy.back}</AlertDialogCancel>
           <AlertDialogAction onClick={onContinue}>{copy.next}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -74,6 +82,54 @@ export function LeaveDialog({ open, onOpenChange, timed, onConfirm }: LeaveDialo
         <AlertDialogFooter>
           <AlertDialogCancel>{copy.stay}</AlertDialogCancel>
           <AlertDialogAction onClick={onConfirm}>{copy.confirm}</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
+interface DiscardExamDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  busy: boolean;
+  failed: boolean;
+  onConfirm: () => void;
+}
+
+/** Leaving an exam throws it away, so the student is asked first. */
+export function DiscardExamDialog({
+  open,
+  onOpenChange,
+  busy,
+  failed,
+  onConfirm,
+}: DiscardExamDialogProps) {
+  const copy = t.learning.attempt.discardDialog;
+
+  return (
+    <AlertDialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{copy.title}</AlertDialogTitle>
+          <AlertDialogDescription>{copy.description}</AlertDialogDescription>
+        </AlertDialogHeader>
+        {failed ? (
+          <p role="alert" className="text-body-sm text-input-error-text">
+            {copy.error}
+          </p>
+        ) : null}
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={busy}>{copy.stay}</AlertDialogCancel>
+          <AlertDialogAction
+            disabled={busy}
+            onClick={(event) => {
+              // The dialog stays until the exam is really gone.
+              event.preventDefault();
+              onConfirm();
+            }}
+          >
+            {copy.confirm}
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

@@ -11,6 +11,7 @@ import {
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   Param,
@@ -27,7 +28,12 @@ import type { RequestUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { AttemptsService } from './attempts.service.js';
-import { SaveAnswerDto, StartAttemptDto, SubmitReviewDto } from './dto/attempts.dto.js';
+import {
+  FlagQuestionDto,
+  SaveAnswerDto,
+  StartAttemptDto,
+  SubmitReviewDto,
+} from './dto/attempts.dto.js';
 
 const UUID = new ParseUUIDPipe();
 
@@ -81,6 +87,25 @@ export class AttemptsController {
     @Body() dto: SaveAnswerDto,
   ): Promise<SaveAnswerResult> {
     return this.attempts.saveAnswer(user.userId, id, questionId, dto);
+  }
+
+  @Put('attempts/:id/flags/:questionId')
+  @ApiOperation({ summary: 'Put a flag on a question to come back to it, or take it off' })
+  async flag(
+    @CurrentUser() user: RequestUser,
+    @Param('id', UUID) id: string,
+    @Param('questionId', UUID) questionId: string,
+    @Body() dto: FlagQuestionDto,
+  ): Promise<{ flagged: boolean }> {
+    await this.attempts.setFlag(user.userId, id, questionId, dto.flagged);
+    return { flagged: dto.flagged };
+  }
+
+  @Delete('attempts/:id')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Leave a running exam: it is deleted, no progress is kept' })
+  async discard(@CurrentUser() user: RequestUser, @Param('id', UUID) id: string): Promise<void> {
+    await this.attempts.discardExam(user.userId, id);
   }
 
   @Post('attempts/:id/finish')

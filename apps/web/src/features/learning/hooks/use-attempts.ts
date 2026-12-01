@@ -57,6 +57,17 @@ export function useStartAttempt() {
   });
 }
 
+/** "Назад" during an exam: deletes the attempt. */
+export function useDiscardAttempt() {
+  const refresh = useRefreshTestState();
+
+  return useMutation({
+    mutationFn: ({ attemptId }: { attemptId: string; testId: string }) =>
+      attemptsApi.discard(attemptId),
+    onSuccess: (_result, { testId }) => refresh(testId),
+  });
+}
+
 /**
  * Closes the attempt and keeps its result in the cache, so the result page opens without a request.
  * The unfinished-attempt query is left alone: it is dropped when the runner closes, and re-reading it

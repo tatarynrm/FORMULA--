@@ -5,6 +5,18 @@ import { t } from '@/locales';
 
 export const metadata: Metadata = { title: t.learning.collections.base.pageTitle };
 
-export default function BasesPage() {
-  return <TestCollectionScreen collection="base" />;
+interface BasesPageProps {
+  searchParams: Promise<{ subject?: string; topic?: string }>;
+}
+
+export default async function BasesPage({ searchParams }: BasesPageProps) {
+  const { subject, topic } = await searchParams;
+  return (
+    <TestCollectionScreen
+      // A new address (another saved topic) starts the screen with its filters.
+      key={`${subject ?? ''}|${topic ?? ''}`}
+      collection="base"
+      initialFilters={{ category: subject, topic }}
+    />
+  );
 }

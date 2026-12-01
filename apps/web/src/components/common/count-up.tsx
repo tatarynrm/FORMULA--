@@ -19,7 +19,10 @@ interface CountUpProps {
 
 const easeOutCubic = (progress: number) => 1 - (1 - progress) ** 3;
 
-/** Number that counts up from 0. Screen readers get the final value immediately. */
+/**
+ * Number that counts up from 0. Until the animation starts the real number is shown, so the
+ * server's HTML (what search engines read) never says "0+". Screen readers get it at once.
+ */
 export function CountUp({
   to,
   suffix = '',
@@ -30,7 +33,7 @@ export function CountUp({
 }: CountUpProps) {
   const reducedMotion = useReducedMotion();
   const [ref, inView] = useInView<HTMLSpanElement>();
-  const [value, setValue] = useState(0);
+  const [value, setValue] = useState<number | null>(null);
   const active = trigger === 'mount' || inView;
 
   useEffect(() => {
@@ -56,7 +59,7 @@ export function CountUp({
         {suffix}
       </span>
       <span aria-hidden className="tabular-nums">
-        {reducedMotion ? to : value}
+        {reducedMotion ? to : (value ?? to)}
         {suffix}
       </span>
     </span>

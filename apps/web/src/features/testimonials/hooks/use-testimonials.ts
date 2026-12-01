@@ -1,6 +1,6 @@
 'use client';
 
-import type { TestimonialStatus, UpdateTestimonialInput } from '@formula/shared';
+import type { PublicTestimonial, TestimonialStatus, UpdateTestimonialInput } from '@formula/shared';
 import {
   useInfiniteQuery,
   useMutation,
@@ -18,11 +18,13 @@ import { testimonialKeys } from './query-keys';
 const ADMIN_PAGE_SIZE = 20;
 
 /** Published testimonials for the landing page (anyone, no sign-in). */
-export function usePublicTestimonials() {
+export function usePublicTestimonials(initialData?: PublicTestimonial[]) {
   return useQuery({
     queryKey: testimonialKeys.public,
     queryFn: testimonialsApi.listPublic,
     staleTime: 30_000,
+    // What the server put into the HTML; marked as old, so the browser still asks for news.
+    ...(initialData ? { initialData, initialDataUpdatedAt: 0 } : {}),
   });
 }
 

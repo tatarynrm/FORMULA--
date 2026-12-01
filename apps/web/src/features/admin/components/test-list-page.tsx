@@ -139,12 +139,7 @@ export function TestListPage({ title, collection, filters, idPrefix }: TestListP
       )}
 
       {creating ? (
-        <CreateTestDialog
-          collection={collection}
-          categories={options.categories}
-          specialties={options.specialties}
-          onClose={() => setCreating(false)}
-        />
+        <CreateTestDialog collection={collection} onClose={() => setCreating(false)} />
       ) : null}
     </div>
   );

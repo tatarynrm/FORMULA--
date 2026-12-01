@@ -6,6 +6,13 @@ import { useState } from 'react';
 import { EmptyState } from '@/components/common/empty-state';
 import { PageHeader } from '@/components/common/page-header';
 import { SearchField } from '@/components/common/search-field';
+import {
+  type FolderFilter,
+  SavedFolders,
+  inFolder,
+} from '@/features/study/components/saved-folders';
+import { SavedQuestionList, SavedTopicList } from '@/features/study/components/saved-lists';
+import { useSavedOverview } from '@/features/study/hooks/use-study';
 import { t } from '@/locales';
 
 import { useFavoriteTests } from '../../hooks/use-tests';
@@ -13,44 +20,66 @@ import { LEARNING_ROUTES } from '../../utils/paths';
 import { PillTabPanel, PillTabs } from '../pill-tabs';
 import { TestList } from '../tests/test-list';
 
-type SavedTab = 'all' | TestCollection;
+type TestTab = 'all' | TestCollection;
 
 /** "Усі, Бази, Буклети, Тести, АМПС". Tests of a subtopic are called just "Тести" here. */
-const SAVED_TABS = [
+const TEST_TABS = [
   'all',
   'base',
   'booklet',
   'subtopic',
   'amps',
-] as const satisfies readonly SavedTab[];
+] as const satisfies readonly TestTab[];
 
-function inTab(tests: readonly StudentTestSummary[], tab: SavedTab): StudentTestSummary[] {
+const SAVED_TABS = [...TEST_TABS, 'questions', 'topics'] as const;
+type SavedTab = (typeof SAVED_TABS)[number];
+
+function inTab(tests: readonly StudentTestSummary[], tab: TestTab): StudentTestSummary[] {
   return tab === 'all' ? [...tests] : tests.filter((test) => test.collection === tab);
 }
 
-/** Everything the student saved, whatever its kind: bases, booklets, subtopic tests and AMPS. */
+/** Everything the student saved: whole tests, single questions and base topics, by folder. */
 export function SavedScreen() {
   const copy = t.learning.saved;
   const favorites = useFavoriteTests();
+  const overview = useSavedOverview();
   const [tab, setTab] = useState<SavedTab>('all');
   const [search, setSearch] = useState('');
+  const [folder, setFolder] = useState<FolderFilter>('all');
+
+  const query = search.trim().toLocaleLowerCase('uk');
+  const matches = (text: string) => text.toLocaleLowerCase('uk').includes(query);
+  const testFolders = overview.data?.testFolders ?? {};
 
   // A test that was just unsaved leaves the list at once, before the api list is re-read.
-  const saved = favorites.data?.filter((test) => test.isFavorite);
-  const query = search.trim().toLocaleLowerCase('uk');
-  // The subtopic name counts too: tests of a subtopic are all titled after their category.
-  const matching = saved?.filter((test) =>
-    `${test.title} ${test.subtopicTitle ?? ''}`.toLocaleLowerCase('uk').includes(query),
+  // The subtopic name counts in the search too: tests of a subtopic are titled after their category.
+  const tests = favorites.data?.filter(
+    (test) =>
+      test.isFavorite &&
+      inFolder(folder, testFolders[test.id] ?? null) &&
+      matches(`${test.title} ${test.subtopicTitle ?? ''}`),
+  );
+  const questions = (overview.data?.questions ?? []).filter(
+    (item) => inFolder(folder, item.folderId) && matches(`${item.body} ${item.testTitle}`),
+  );
+  const topics = (overview.data?.topics ?? []).filter(
+    (item) => inFolder(folder, item.folderId) && matches(`${item.subject} ${item.topic}`),
   );
 
-  function emptyFor(tabId: SavedTab) {
+  function emptyFor(tabId: TestTab) {
     if (query) {
       return <EmptyState title={copy.noResults.title} description={copy.noResults.description} />;
     }
-    if (tabId === 'all') {
+    if (tabId === 'all' && folder === 'all') {
       return <EmptyState title={copy.empty.title} description={copy.empty.description} />;
     }
     return <EmptyState title={copy.emptyTab.title} />;
+  }
+
+  function countOf(id: SavedTab): number {
+    if (id === 'questions') return questions.length;
+    if (id === 'topics') return topics.length;
+    return inTab(tests ?? [], id).length;
   }
 
   return (
@@ -67,6 +96,8 @@ export function SavedScreen() {
         }
       />
 
+      <SavedFolders folders={overview.data?.folders ?? []} value={folder} onChange={setFolder} />
+
       <PillTabs
         value={tab}
         onValueChange={setTab}
@@ -74,13 +105,13 @@ export function SavedScreen() {
         items={SAVED_TABS.map((id) => ({
           id,
           label: copy.tabs[id],
-          ...(matching ? { count: inTab(matching, id).length } : {}),
+          ...(tests && overview.data ? { count: countOf(id) } : {}),
         }))}
       >
-        {SAVED_TABS.map((id) => (
+        {TEST_TABS.map((id) => (
           <PillTabPanel key={id} value={id}>
             <TestList
-              tests={matching ? inTab(matching, id) : undefined}
+              tests={tests ? inTab(tests, id) : undefined}
               isPending={favorites.isPending}
               isError={favorites.isError}
               onRetry={() => void favorites.refetch()}
@@ -89,6 +120,12 @@ export function SavedScreen() {
             />
           </PillTabPanel>
         ))}
+        <PillTabPanel value="questions">
+          <SavedQuestionList items={questions} />
+        </PillTabPanel>
+        <PillTabPanel value="topics">
+          <SavedTopicList items={topics} />
+        </PillTabPanel>
       </PillTabs>
     </div>
   );

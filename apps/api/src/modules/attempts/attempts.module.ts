@@ -10,6 +10,6 @@ import { AttemptsService } from './attempts.service.js';
   imports: [AccessModule, TestsModule],
   controllers: [AttemptsController, ReviewsController],
   providers: [AttemptsRepository, AttemptsService],
-  exports: [AttemptsService],
+  exports: [AttemptsService, AttemptsRepository],
 })
 export class AttemptsModule {}

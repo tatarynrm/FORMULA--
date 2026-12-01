@@ -21,10 +21,11 @@ export function useCollectionTests(query: TestListQuery) {
   });
 }
 
-export function useTestFilters(collection: ListedCollection) {
+export function useTestFilters(collection: ListedCollection, category?: string) {
   return useQuery({
-    queryKey: learningKeys.filters(collection),
-    queryFn: () => testsApi.filters(collection),
+    queryKey: [...learningKeys.filters(collection), category ?? ''],
+    queryFn: () => testsApi.filters(collection, category),
+    placeholderData: keepPreviousData,
     staleTime: 5 * 60_000,
     retry: retryOnServerError,
   });

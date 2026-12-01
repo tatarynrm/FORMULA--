@@ -1,6 +1,7 @@
 import type { ResultOption, ResultQuestion } from '@formula/shared';
 import type { ReactNode } from 'react';
 
+import { SaveQuestionButton } from '@/features/study/components/save-buttons';
 import { format } from '@/lib/format';
 import { t } from '@/locales';
 
@@ -95,7 +96,12 @@ export function ChoiceQuestionCard({ question, state }: ChoiceQuestionCardProps)
       <QuestionHeading
         question={question}
         headingId={headingId}
-        status={<AnswerStatePill state={state} />}
+        status={
+          <span className="flex items-center gap-1">
+            <AnswerStatePill state={state} />
+            <SaveQuestionButton questionId={question.id} />
+          </span>
+        }
       />
       <QuestionImage question={question} />
 

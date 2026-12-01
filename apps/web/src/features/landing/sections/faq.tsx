@@ -27,10 +27,14 @@ export function Faq({ content }: { content: SiteContent['faq'] }) {
                 value={`faq-${index}`}
                 className="bg-card rounded-2xl border-b-0 px-6 last:border-b-0"
               >
-                <AccordionTrigger className="text-h3 text-foreground items-center py-6 hover:no-underline">
-                  {item.question}
+                <AccordionTrigger className="text-foreground items-center py-6 hover:no-underline">
+                  {/* On its own element: `cn` takes `text-h3` for a colour and would drop it. */}
+                  <span className="text-h3">{item.question}</span>
                 </AccordionTrigger>
-                <AccordionContent className="text-body-md text-text-secondary pb-6 whitespace-pre-line">
+                <AccordionContent
+                  forceMount
+                  className="text-body-md text-text-secondary pb-6 whitespace-pre-line"
+                >
                   {item.answer}
                 </AccordionContent>
               </AccordionItem>

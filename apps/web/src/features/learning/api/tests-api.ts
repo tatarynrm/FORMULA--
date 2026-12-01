@@ -15,6 +15,8 @@ function toSearch(query: TestListQuery): string {
   if (query.category) params.set('category', query.category);
   if (query.year) params.set('year', String(query.year));
   if (query.specialty) params.set('specialty', query.specialty);
+  if (query.topic) params.set('topic', query.topic);
+  if (query.day) params.set('day', String(query.day));
   const text = query.q?.trim();
   if (text) params.set('q', text);
   return params.toString();
@@ -22,8 +24,11 @@ function toSearch(query: TestListQuery): string {
 
 export const testsApi = {
   list: (query: TestListQuery) => apiFetch<StudentTestSummary[]>(`/tests?${toSearch(query)}`),
-  filters: (collection: ListedCollection) =>
-    apiFetch<TestFilterOptions>(`/tests/filters?collection=${collection}`),
+  /** With a `category` the topics are those of that subject. */
+  filters: (collection: ListedCollection, category?: string) =>
+    apiFetch<TestFilterOptions>(
+      `/tests/filters?${new URLSearchParams({ collection, ...(category ? { category } : {}) })}`,
+    ),
   one: (testId: string) => apiFetch<StudentTestSummary>(`/tests/${testId}`),
   /** Answers 403 while the student has no access to the subtopic, so ask only for open ones. */
   forSubtopic: (subtopicId: string) =>

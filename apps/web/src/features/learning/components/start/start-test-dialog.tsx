@@ -1,5 +1,6 @@
 'use client';
 
+import { type AttemptMode, EXAM_COLLECTIONS, EXAM_SECONDS } from '@formula/shared';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useId, useState } from 'react';
 
@@ -61,13 +62,19 @@ function StartTestContent({
   const test = useTest(request.testId, request.summary);
   const startAttempt = useStartAttempt();
 
+  const [mode, setMode] = useState<AttemptMode>('practice');
   const [explanations, setExplanations] = useState(true);
   const [timed, setTimed] = useState(true);
 
   const data = test.data;
   const openAttempt = data?.lastAttempt?.status === 'in_progress' ? data.lastAttempt : null;
   const situational = data?.kind === 'situational';
-  const timeLimit = data?.timeLimitSeconds ?? null;
+  const examCapable = data
+    ? EXAM_COLLECTIONS.includes(data.collection) && data.kind === 'choice'
+    : false;
+  const exam = examCapable && mode === 'exam';
+  // Booklets and AMPS can be practised against the clock even without a limit of their own.
+  const timeLimit = data?.timeLimitSeconds ?? (examCapable ? EXAM_SECONDS : null);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -76,9 +83,10 @@ function StartTestContent({
     startAttempt.mutate(
       {
         testId: data.id,
-        timed: timeLimit !== null && timed,
-        // Written answers have no feedback to show.
-        explanationsEnabled: !situational && explanations,
+        mode: exam ? 'exam' : 'practice',
+        timed: exam || (timeLimit !== null && timed),
+        // Written answers have no feedback to show; an exam shows it only at the end.
+        explanationsEnabled: !exam && !situational && explanations,
       },
       {
         onSuccess: (session) => {
@@ -135,7 +143,35 @@ function StartTestContent({
 
       {data && !openAttempt ? (
         <form onSubmit={submit} className="flex flex-col gap-6">
-          {situational ? (
+          {examCapable ? (
+            <fieldset className="flex flex-col gap-3">
+              <legend className="text-body-md text-foreground mb-3 font-bold">
+                {copy.modeLegend}
+              </legend>
+              <ChoiceCard
+                name={`${groupId}-mode`}
+                checked={!exam}
+                onSelect={() => setMode('practice')}
+                title={copy.practice}
+                hint={copy.practiceHint}
+              />
+              <ChoiceCard
+                name={`${groupId}-mode`}
+                checked={exam}
+                onSelect={() => setMode('exam')}
+                title={copy.exam}
+                hint={copy.examHint}
+              />
+            </fieldset>
+          ) : null}
+
+          {exam ? (
+            <ul className="bg-secondary text-body-sm text-text-secondary flex list-disc flex-col gap-1 rounded-2xl p-4 pl-8">
+              {copy.examRules.map((rule) => (
+                <li key={rule}>{format(rule, { duration: formatDuration(EXAM_SECONDS) })}</li>
+              ))}
+            </ul>
+          ) : situational ? (
             <p className="text-body-sm text-text-secondary bg-secondary rounded-2xl p-4">
               {copy.situationalNote}
             </p>
@@ -161,13 +197,15 @@ function StartTestContent({
             </fieldset>
           )}
 
-          {timeLimit !== null ? (
+          {timeLimit !== null && !exam ? (
             <fieldset className="flex flex-col gap-3">
               <legend className="text-body-md text-foreground mb-1 font-bold">
                 {copy.timeLegend}
               </legend>
               <p className="text-body-sm text-muted-foreground mb-2">
-                {format(copy.timeInfo, { duration: formatDuration(timeLimit) })}
+                {format(data.timeLimitSeconds ? copy.timeInfo : copy.timeAvailable, {
+                  duration: formatDuration(timeLimit),
+                })}
               </p>
               <ChoiceCard
                 name={`${groupId}-time`}
@@ -202,7 +240,7 @@ function StartTestContent({
               {copy.cancel}
             </Button>
             <Button type="submit" disabled={startAttempt.isPending} className="sm:min-w-40">
-              {startAttempt.isPending ? copy.starting : copy.submit}
+              {startAttempt.isPending ? copy.starting : exam ? copy.startExam : copy.submit}
             </Button>
           </DialogFooter>
         </form>

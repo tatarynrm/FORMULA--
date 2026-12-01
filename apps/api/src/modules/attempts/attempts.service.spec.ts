@@ -86,6 +86,7 @@ class FakeRepository {
       userId: USER,
       testId: 'test-1',
       status: 'in_progress',
+      mode: 'practice',
       timed: false,
       timeLimitSeconds: null,
       explanationsEnabled: false,
@@ -107,9 +108,33 @@ class FakeRepository {
     };
   }
 
+  removed = false;
+  flags = new Set<string>();
+  created: Record<string, unknown> | null = null;
+
   async findById() {
     return this.attempt;
   }
+  async findInProgress() {
+    return null;
+  }
+  async create(input: Record<string, unknown>) {
+    this.created = input;
+    return this.attempt.id;
+  }
+  async remove() {
+    this.removed = true;
+  }
+  async getFlags() {
+    return [...this.flags];
+  }
+  async setFlag(_attempt: string, _test: string, questionId: string, flagged: boolean) {
+    if (!this.questions.some((question) => question.id === questionId)) return false;
+    if (flagged) this.flags.add(questionId);
+    else this.flags.delete(questionId);
+    return true;
+  }
+
   async loadQuestions() {
     return this.questions;
   }
@@ -320,5 +345,74 @@ describe('AttemptsService (situational tests)', () => {
     await expect(service.submitReview('admin', 'attempt-1', { grades: [] })).rejects.toBeInstanceOf(
       ConflictException,
     );
+  });
+});
+
+describe('AttemptsService (exam mode and flags)', () => {
+  const testsOf = (collection: string, timeLimitSeconds: number | null) =>
+    ({
+      getForStudent: async () => ({ collection, kind: 'choice', timeLimitSeconds }),
+    }) as unknown as TestsService;
+
+  const start = async (collection: string, mode: 'practice' | 'exam', limit: number | null) => {
+    const repository = new FakeRepository(choiceQuestions, 'choice');
+    const service = new AttemptsService(
+      repository as unknown as AttemptsRepository,
+      testsOf(collection, limit),
+      notifications,
+    );
+    await service.start(USER, 'test-1', { mode, timed: false, explanationsEnabled: true });
+    return repository.created;
+  };
+
+  it('an exam is always 150 minutes with no explanations, whatever the browser asked', async () => {
+    expect(await start('booklet', 'exam', 60)).toMatchObject({
+      mode: 'exam',
+      timed: true,
+      timeLimitSeconds: 9000,
+      explanationsEnabled: false,
+    });
+  });
+
+  it('practice keeps the choices of the student', async () => {
+    expect(await start('amps', 'practice', null)).toMatchObject({
+      mode: 'practice',
+      timed: false,
+      explanationsEnabled: true,
+    });
+  });
+
+  it('only booklets and AMPS have an exam', async () => {
+    await expect(start('base', 'exam', null)).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('leaving an exam deletes it, a practice cannot be thrown away', async () => {
+    const exam = new FakeRepository(choiceQuestions, 'choice', { mode: 'exam' });
+    await createService(exam).discardExam(USER, 'attempt-1');
+    expect(exam.removed).toBe(true);
+
+    const practice = new FakeRepository(choiceQuestions, 'choice');
+    await expect(createService(practice).discardExam(USER, 'attempt-1')).rejects.toBeInstanceOf(
+      ConflictException,
+    );
+    expect(practice.removed).toBe(false);
+  });
+
+  it('a finished exam cannot be discarded to hide its result', async () => {
+    const repository = new FakeRepository(choiceQuestions, 'choice', {
+      mode: 'exam',
+      status: 'completed',
+    });
+    await expect(createService(repository).discardExam(USER, 'attempt-1')).rejects.toBeInstanceOf(
+      ConflictException,
+    );
+    expect(repository.removed).toBe(false);
+  });
+
+  it('keeps flags in the session', async () => {
+    const service = createService(new FakeRepository(choiceQuestions, 'choice'));
+    await service.setFlag(USER, 'attempt-1', 'q2', true);
+    expect((await service.getSession(USER, 'attempt-1')).flaggedIds).toEqual(['q2']);
+    await expect(service.setFlag(USER, 'attempt-1', 'other', true)).rejects.toThrow('Question');
   });
 });

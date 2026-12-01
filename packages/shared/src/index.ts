@@ -11,6 +11,7 @@ export * from './site-content.js';
 export * from './utils/phone.js';
 export * from './types/content.js';
 export * from './types/tests.js';
+export * from './types/saved.js';
 export * from './types/progress.js';
 export * from './types/presence.js';
 export * from './types/students.js';

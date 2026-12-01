@@ -19,7 +19,7 @@ export function SocialBlock({ content }: { content: SiteContent['social'] }) {
       <div className="bg-card flex flex-col gap-6 rounded-3xl p-6 md:p-10">
         <div className="flex flex-col gap-3">
           <h2 className="text-h2 text-foreground">{title}</h2>
-          <p className="text-body-lg text-text-secondary">{subtitle}</p>
+          {subtitle ? <p className="text-body-lg text-text-secondary">{subtitle}</p> : null}
         </div>
         <ul className="flex flex-col gap-4 md:flex-row">
           {channels.map((channel, index) => {

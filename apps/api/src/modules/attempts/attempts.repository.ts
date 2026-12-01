@@ -1,4 +1,4 @@
-import type { AttemptStatus, TestCollection, TestKind } from '@formula/shared';
+import type { AttemptMode, AttemptStatus, TestCollection, TestKind } from '@formula/shared';
 import { Injectable } from '@nestjs/common';
 
 import { DatabaseService, type Queryable } from '../database/database.service.js';
@@ -8,6 +8,7 @@ export interface AttemptRecord {
   userId: string;
   testId: string;
   status: AttemptStatus;
+  mode: AttemptMode;
   timed: boolean;
   timeLimitSeconds: number | null;
   explanationsEnabled: boolean;
@@ -72,6 +73,7 @@ interface AttemptRow {
   user_id: string;
   test_id: string;
   status: AttemptStatus;
+  mode: AttemptMode;
   timed: boolean;
   time_limit_seconds: number | null;
   explanations_enabled: boolean;
@@ -107,6 +109,7 @@ function toAttempt(row: AttemptRow): AttemptRecord {
     userId: row.user_id,
     testId: row.test_id,
     status: row.status,
+    mode: row.mode,
     timed: row.timed,
     timeLimitSeconds: row.time_limit_seconds,
     explanationsEnabled: row.explanations_enabled,
@@ -165,17 +168,60 @@ export class AttemptsRepository {
   async create(input: {
     userId: string;
     testId: string;
+    mode: AttemptMode;
     timed: boolean;
     timeLimitSeconds: number | null;
     explanationsEnabled: boolean;
   }): Promise<string> {
     const row = await this.database.queryOne<{ id: string }>(
-      `INSERT INTO attempts (user_id, test_id, timed, time_limit_seconds, explanations_enabled)
-       VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-      [input.userId, input.testId, input.timed, input.timeLimitSeconds, input.explanationsEnabled],
+      `INSERT INTO attempts
+         (user_id, test_id, mode, timed, time_limit_seconds, explanations_enabled)
+       VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+      [
+        input.userId,
+        input.testId,
+        input.mode,
+        input.timed,
+        input.timeLimitSeconds,
+        input.explanationsEnabled,
+      ],
     );
     if (!row) throw new Error('INSERT INTO attempts returned no row');
     return row.id;
+  }
+
+  async remove(attemptId: string): Promise<void> {
+    await this.database.query('DELETE FROM attempts WHERE id = $1', [attemptId]);
+  }
+
+  async getFlags(attemptId: string): Promise<string[]> {
+    const rows = await this.database.query<{ question_id: string }>(
+      'SELECT question_id FROM attempt_flags WHERE attempt_id = $1',
+      [attemptId],
+    );
+    return rows.map((row) => row.question_id);
+  }
+
+  /** `false` when the question does not belong to the test. */
+  async setFlag(
+    attemptId: string,
+    testId: string,
+    questionId: string,
+    flagged: boolean,
+  ): Promise<boolean> {
+    const question = await this.database.queryOne(
+      'SELECT 1 AS ok FROM questions WHERE id = $1 AND test_id = $2',
+      [questionId, testId],
+    );
+    if (!question) return false;
+    await this.database.query(
+      flagged
+        ? `INSERT INTO attempt_flags (attempt_id, question_id) VALUES ($1, $2)
+           ON CONFLICT DO NOTHING`
+        : 'DELETE FROM attempt_flags WHERE attempt_id = $1 AND question_id = $2',
+      [attemptId, questionId],
+    );
+    return true;
   }
 
   /** Questions with their options, including the right answers. Never send this to a student as is. */

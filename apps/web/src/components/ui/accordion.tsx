@@ -61,7 +61,13 @@ function AccordionContent({
   return (
     <AccordionPrimitive.Content
       data-slot="accordion-content"
-      className="overflow-hidden text-sm data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down"
+      // With `forceMount` the text stays in the HTML (search engines read it); CSS hides it.
+      className={cn(
+        "overflow-hidden text-sm data-[state=open]:animate-accordion-down",
+        props.forceMount
+          ? "data-[state=closed]:hidden"
+          : "data-[state=closed]:animate-accordion-up"
+      )}
       {...props}
     >
       <div className={cn("pt-0 pb-4", className)}>{children}</div>

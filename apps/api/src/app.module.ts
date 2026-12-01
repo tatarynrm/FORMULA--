@@ -28,6 +28,7 @@ import { RedisModule } from './modules/redis/redis.module.js';
 import { SiteContentModule } from './modules/site-content/site-content.module.js';
 import { StaffModule } from './modules/staff/staff.module.js';
 import { StudentsModule } from './modules/students/students.module.js';
+import { StudyModule } from './modules/study/study.module.js';
 import { TelegramModule } from './modules/telegram/telegram.module.js';
 import { TestimonialsModule } from './modules/testimonials/testimonials.module.js';
 import { TestsModule } from './modules/tests/tests.module.js';
@@ -68,6 +69,7 @@ import { TestsModule } from './modules/tests/tests.module.js';
     SiteContentModule,
     StaffModule,
     StudentsModule,
+    StudyModule,
     TelegramModule,
     TestimonialsModule,
     TestsModule,

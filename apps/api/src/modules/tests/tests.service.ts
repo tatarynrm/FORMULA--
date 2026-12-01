@@ -28,6 +28,8 @@ export interface StudentTestQuery {
   category?: string;
   year?: number;
   specialty?: string;
+  topic?: string;
+  examDay?: number;
   q?: string;
 }
 
@@ -83,6 +85,8 @@ export class TestsService {
         category: dto.category ?? null,
         year: dto.year ?? null,
         specialty: dto.specialty ?? null,
+        topic: dto.topic?.trim() || null,
+        examDay: dto.examDay ?? null,
         timeLimitSeconds: dto.timeLimitSeconds ?? null,
         createdBy: userId,
       })
@@ -210,6 +214,8 @@ export class TestsService {
       ...(query.category ? { category: query.category } : {}),
       ...(query.year ? { year: query.year } : {}),
       ...(query.specialty ? { specialty: query.specialty } : {}),
+      ...(query.topic ? { topic: query.topic } : {}),
+      ...(query.examDay ? { examDay: query.examDay } : {}),
       ...(query.q ? { query: query.q } : {}),
     });
   }
@@ -244,8 +250,8 @@ export class TestsService {
     return test;
   }
 
-  filterOptions(collection: TestCollection): Promise<TestFilterOptions> {
-    return this.repository.filterOptions(collection);
+  filterOptions(collection: TestCollection, category?: string): Promise<TestFilterOptions> {
+    return this.repository.filterOptions(collection, category);
   }
 
   listFavorites(userId: string): Promise<StudentTestSummary[]> {

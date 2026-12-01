@@ -19,6 +19,8 @@ export interface CreateTestInput {
   category?: string | null;
   year?: number | null;
   specialty?: string | null;
+  topic?: string | null;
+  examDay?: number | null;
   /** Total time for the whole test, in seconds (10 to 86400). */
   timeLimitSeconds?: number | null;
 }
@@ -31,6 +33,8 @@ export interface UpdateTestInput {
   category?: string | null;
   year?: number | null;
   specialty?: string | null;
+  topic?: string | null;
+  examDay?: number | null;
   status?: ContentStatus;
   timeLimitSeconds?: number | null;
 }
