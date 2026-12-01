@@ -27,6 +27,8 @@ RUN npm run build -w @formula/shared && npm run build -w @formula/web
 
 # ---- runner: Next.js standalone output ----
 FROM node:${NODE_VERSION}-alpine AS runner
+# deploy/deploy.sh prunes only old images that carry this label.
+LABEL com.formula.image="true"
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \

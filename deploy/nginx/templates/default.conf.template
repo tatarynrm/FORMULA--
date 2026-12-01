@@ -1,14 +1,39 @@
-# Rendered by the nginx image (envsubst) into /etc/nginx/conf.d/default.conf. ${DOMAIN} comes from compose.
+# Rendered by the nginx image (envsubst) into /etc/nginx/conf.d/default.conf.
+# ${DOMAIN} comes from compose, ${SERVER_NAMES} from deploy/nginx/start.sh (DOMAIN, API_DOMAIN, WWW_DOMAIN).
 
 server_tokens off;
 
-# Rate limit for the whole api surface; the api also has its own throttler.
-limit_req_zone $binary_remote_addr zone=api_limit:10m rate=20r/s;
+# Docker's DNS. Together with the variables in proxy_pass this makes nginx look the containers up
+# again after they were recreated; otherwise every redeploy would end in 502 until nginx restarts.
+resolver 127.0.0.11 valid=10s ipv6=off;
+
+# A coarse per-address guard for the whole api; the api has its own, per-user throttler.
+# Generous on purpose: a whole classroom may sit behind one school address.
+limit_req_zone $binary_remote_addr zone=api_limit:10m rate=50r/s;
+limit_req_status 429;
+
+map $http_upgrade $connection_upgrade {
+  default upgrade;
+  ''      '';
+}
+
+# Requests for an unknown host name (scanners, the bare IP address) are dropped.
+server {
+  listen 80 default_server;
+  listen [::]:80 default_server;
+  return 444;
+}
+
+server {
+  listen 443 ssl default_server;
+  listen [::]:443 ssl default_server;
+  ssl_reject_handshake on;
+}
 
 server {
   listen 80;
   listen [::]:80;
-  server_name ${DOMAIN};
+  server_name ${SERVER_NAMES};
 
   # Let's Encrypt HTTP-01 challenge
   location /.well-known/acme-challenge/ {
@@ -24,7 +49,7 @@ server {
   listen 443 ssl;
   listen [::]:443 ssl;
   http2 on;
-  server_name ${DOMAIN};
+  server_name ${SERVER_NAMES};
 
   ssl_certificate /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
   ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
@@ -41,37 +66,55 @@ server {
   client_max_body_size 10m;
 
   gzip on;
+  gzip_vary on;
+  gzip_proxied any;
+  gzip_min_length 1024;
   gzip_types text/plain text/css application/json application/javascript text/xml application/xml image/svg+xml;
 
+  proxy_http_version 1.1;
+  proxy_set_header Host $host;
+  proxy_set_header X-Real-IP $remote_addr;
+  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  proxy_set_header X-Forwarded-Proto $scheme;
+  proxy_set_header Upgrade $http_upgrade;
+  proxy_set_header Connection $connection_upgrade;
+
+  # Next.js and the api send large headers (preload links, cookies).
+  proxy_buffer_size 16k;
+  proxy_buffers 8 16k;
+
+  # The API reference (Swagger) is a development tool, not for the public. Case-insensitive,
+  # because the api matches its routes that way.
+  location ~* ^/api/docs {
+    return 404;
+  }
+
   location /api/ {
-    limit_req zone=api_limit burst=40 nodelay;
+    limit_req zone=api_limit burst=200 nodelay;
 
     # Lesson videos are uploaded through the api (the limit matches UPLOADS.video in @formula/shared).
     # Requests are streamed to the api instead of being buffered on the nginx disk first.
     client_max_body_size 1100m;
     proxy_request_buffering off;
+    # And downloads are not copied to temporary files: a video would fill the disk twice.
+    proxy_max_temp_file_size 0;
     # Live updates (GET /api/events) are a long Server-Sent Events response: the api sends a
     # keepalive every 25 s (REALTIME.KEEPALIVE_MS) and the "X-Accel-Buffering: no" header, so the
     # read timeout only needs to stay above that and nothing here buffers the stream.
     proxy_read_timeout 900s;
     proxy_send_timeout 900s;
 
-    proxy_pass http://api:4000;
-    proxy_http_version 1.1;
-    proxy_set_header Host $host;
-    proxy_set_header X-Real-IP $remote_addr;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
+    set $api_upstream http://api:4000;
+    proxy_pass $api_upstream;
   }
 
   location / {
-    proxy_pass http://web:3000;
-    proxy_http_version 1.1;
-    proxy_set_header Host $host;
-    proxy_set_header X-Real-IP $remote_addr;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
-    proxy_set_header Upgrade $http_upgrade;
-    proxy_set_header Connection "upgrade";
+    # API_DOMAIN and WWW_DOMAIN only differ from DOMAIN for /api/: pages live on one address.
+    if ($host != "${DOMAIN}") {
+      return 301 https://${DOMAIN}$request_uri;
+    }
+
+    set $web_upstream http://web:3000;
+    proxy_pass $web_upstream;
   }
 }

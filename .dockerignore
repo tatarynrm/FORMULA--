@@ -2,12 +2,18 @@
 **/dist
 **/.next
 **/.turbo
+# A copied build cache makes tsc believe it has already emitted the files.
+**/*.tsbuildinfo
 **/.env
 **/.env.*
 !**/.env.example
 .git
 .husky
 deploy/certbot
+backups
+apps/api/storage
+**/*.sql.gz
+**/*.tar.gz
 noris
 .claude
 **/CLAUDE.md

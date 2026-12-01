@@ -125,84 +125,15 @@ npm run seed:biology -w @formula/api -- --grant=student@email.com
 
 Як це працює: кнопка на `/login` і `/register` веде на `GET /api/auth/google`, api відправляє браузер у Google, а після згоди повертає на `WEB_URL` з уже встановленими cookie сесії. Акаунт з такою ж поштою (підтвердженою в Google) прив'язується до Google, нового користувача створюємо без пароля (його можна задати в профілі) і ведемо в онбординг.
 
-## Деплой на VPS (Ubuntu, KVM)
+## Деплой (Docker)
 
-Стек: nginx (TLS через Let's Encrypt/certbot) -> web (Next.js standalone) + api (NestJS), PostgreSQL 16 і Redis у Docker. Усе в [docker-compose.prod.yml](docker-compose.prod.yml). Ця інструкція готує деплой, нічого автоматично не розгортається.
-
-### 1. Підготовка сервера
+Прод повністю в Docker: nginx (TLS від Let's Encrypt) → web (Next.js standalone) + api (NestJS), PostgreSQL і Redis ([docker-compose.prod.yml](docker-compose.prod.yml)). Покрокова інструкція, перенесення зі старого сервера, бекапи й відновлення — в [DEPLOY.md](DEPLOY.md).
 
 ```bash
-# Ubuntu 22.04/24.04, під root або користувачем із sudo
-sudo apt update && sudo apt upgrade -y
-sudo apt install -y ca-certificates curl git ufw
-
-# Docker Engine + compose plugin (офіційний скрипт)
-curl -fsSL https://get.docker.com | sudo sh
-sudo usermod -aG docker "$USER"   # перелогіньтесь після цього
-
-# Файрвол
-sudo ufw allow OpenSSH && sudo ufw allow 80,443/tcp && sudo ufw enable
+cp .env.production.example .env.production   # заповнити
+bash deploy/init-letsencrypt.sh              # один раз: сертифікат
+bash deploy/deploy.sh                        # збірка, міграції, запуск (і кожне оновлення)
 ```
-
-### 2. Домен
-
-Створіть A-запис `formula.example.com` -> IP вашого VPS і дочекайтесь поширення DNS (`dig +short formula.example.com`).
-
-### 3. Код і конфіг
-
-```bash
-git clone <repo-url> formula && cd formula
-cp .env.production.example .env.production
-nano .env.production    # DOMAIN, LETSENCRYPT_EMAIL, POSTGRES_PASSWORD, JWT_* секрети
-```
-
-Згенерувати секрети: `openssl rand -base64 48`.
-
-### 4. Перший сертифікат Let's Encrypt
-
-```bash
-# Спершу можна перевірити на staging (без лімітів): STAGING=1 bash deploy/init-letsencrypt.sh
-bash deploy/init-letsencrypt.sh
-```
-
-Скрипт створює тимчасовий сертифікат, запускає nginx, отримує справжній сертифікат і перезавантажує nginx. Контейнер `certbot` далі сам оновлює сертифікати, а nginx перечитує їх кожні 6 годин.
-
-### 5. Запуск стеку і міграції
-
-```bash
-docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
-
-# SQL-міграції (виконувати після кожного оновлення, якщо є нові файли)
-docker compose -f docker-compose.prod.yml --env-file .env.production run --rm api node scripts/migrate.mjs
-```
-
-Перевірка: `curl https://formula.example.com/api/health`.
-
-### 6. Оновлення
-
-```bash
-git pull
-docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
-docker compose -f docker-compose.prod.yml --env-file .env.production run --rm api node scripts/migrate.mjs
-```
-
-### Бекап бази
-
-```bash
-docker compose -f docker-compose.prod.yml --env-file .env.production exec -T postgres \
-  pg_dump -U formula formula | gzip > "backup-$(date +%F).sql.gz"
-```
-
-### Бекап файлів
-
-Відео, документи й картинки з адмінки лежать у Docker-томі `formula_uploads` (у контейнері api це `/app/storage`). Без нього база посилається на файли, яких уже немає, тож бекапте його разом з базою:
-
-```bash
-docker run --rm -v formula_uploads:/data:ro -v "$PWD":/backup alpine \
-  tar czf "/backup/uploads-$(date +%F).tar.gz" -C /data .
-```
-
-Відео до 1 ГБ проходять через nginx (`client_max_body_size 1100m` для `/api/`), тому на VPS потрібно достатньо місця на диску. Згодом сховище можна замінити на S3-сумісне, змінивши лише `StorageService` в api.
 
 ## Дизайн-система
 

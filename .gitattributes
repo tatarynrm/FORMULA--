@@ -1,2 +1,5 @@
 # Shell scripts run on the Linux server: always LF, never CRLF.
 *.sh text eol=lf
+# Mounted into or read by Linux containers.
+*.template text eol=lf
+*.yml text eol=lf

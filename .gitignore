@@ -26,6 +26,7 @@ next-env.d.ts
 apps/api/storage/
 # local Redis dump, database dumps and the backup archives from README
 dump.rdb
+backups/
 *.sql.gz
 *.dump
 backup-*

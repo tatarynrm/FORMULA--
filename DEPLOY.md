@@ -1,284 +1,250 @@
-# Деплой Formula на VPS — покроковий гайд
+# Деплой Formula у Docker
 
-Результат: сайт на `https://<ваш-домен>` з nginx (TLS від Let's Encrypt), web (Next.js), api (NestJS), PostgreSQL 16 і Redis — усе в Docker на одному сервері. Усі команди нижче виконуються **на VPS під Ubuntu 22.04/24.04**, якщо не сказано інше.
+Увесь прод працює в Docker на одному сервері: nginx (TLS від Let's Encrypt), web (Next.js), api (NestJS), PostgreSQL і Redis. Назовні відкриті тільки порти 80 і 443.
 
-Мінімальні вимоги до VPS: 2 vCPU, **2 ГБ RAM (краще 4)**, 20+ ГБ диска (відео до 1 ГБ лежать на диску сервера), публічний IPv4.
+```
+formulachem.com.ua       ──► nginx ──► web   (і /api/* ──► api)
+api.formulachem.com.ua   ──► nginx ──► api   (решта шляхів переадресовується на formulachem.com.ua)
+www.formulachem.com.ua   ──► nginx ──► переадресація на formulachem.com.ua
+```
+
+> **Піддомен `api.` треба зберегти.** Картинки в уроках і сторінках меню записані в базі з повною адресою `https://api.formulachem.com.ua/api/files/...`. На нього ж налаштовані Google-вхід, Telegram і посилання в уже надісланих листах.
+
+**Хостинг:** потрібен VPS або виділений сервер з root-доступом (Ubuntu 22.04/24.04). Звичайний shared-хостинг Docker не запускає. Мінімум 2 vCPU, 2 ГБ RAM (краще 4) і диск із запасом під відео та бекапи (відео може бути до 1 ГБ кожне).
+
+Переносите сайт із діючого сервера? Пройдіть кроки 1–3, а далі одразу [розділ «Перенесення»](#перенесення-зі-старого-сервера-pm2).
 
 ---
 
-## 0. Що треба мати до початку
-
-- VPS з Ubuntu і root/sudo-доступом по SSH.
-- Домен, DNS яким ви керуєте.
-- Код проєкту в git-репозиторії (GitHub/GitLab) **або** готовність залити код через `rsync`/`scp` (див. крок 3).
-
----
-
-## 1. Підготовка сервера
+## 1. Сервер
 
 ```bash
-ssh root@<IP-VPS>
-
 apt update && apt upgrade -y
 apt install -y ca-certificates curl git ufw
-
-# Docker Engine + плагін compose
 curl -fsSL https://get.docker.com | sh
-docker --version && docker compose version
+docker compose version
 
-# Файрвол: тільки SSH, 80 і 443
 ufw allow OpenSSH
 ufw allow 80,443/tcp
 ufw enable
 ```
 
-(Необов'язково, але правильно) окремий користувач замість root:
+Якщо RAM 2 ГБ або менше, додайте swap, інакше збірка Next.js може впасти:
 
 ```bash
-adduser deploy
-usermod -aG sudo,docker deploy
-rsync --archive --chown=deploy:deploy ~/.ssh /home/deploy   # щоб працював ваш SSH-ключ
-# далі заходьте: ssh deploy@<IP-VPS>
-```
-
-Якщо RAM ≤ 2 ГБ — додайте swap, інакше `next build` може впасти з Out of memory:
-
-```bash
-fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+fallocate -l 4G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
 echo '/swapfile none swap sw 0 0' >> /etc/fstab
 ```
 
----
-
-## 2. Домен
-
-У панелі DNS створіть **A-запис** `formula.example.com → <IP-VPS>` (для корінного домену — `@`). Перевірте, що він поширився (має повернути IP сервера):
+## 2. Код
 
 ```bash
-dig +short formula.example.com
-```
-
-Без правильного DNS крок 5 (сертифікат) не спрацює.
-
----
-
-## 3. Код на сервері
-
-### Варіант A — через git (рекомендовано)
-
-На своєму ПК (у репо зараз немає remote):
-
-```bash
-git remote add origin git@github.com:<you>/formula.git
-git push -u origin master
-```
-
-На VPS:
-
-```bash
-cd /opt
-git clone git@github.com:<you>/formula.git formula   # для приватного репо додайте deploy key або https-токен
+git clone <адреса-репозиторію> /opt/formula
 cd /opt/formula
 ```
 
-### Варіант B — без git, напряму з Windows
+Для приватного репозиторію додайте на сервер deploy key. Усі наступні команди виконуються з `/opt/formula`.
 
-З PowerShell / Git Bash на ПК (не копіюємо node_modules, .next, dist, .env):
-
-```powershell
-scp -r D:\NORIS_PRIVATE\FORMULA\{apps,packages,deploy,package.json,package-lock.json,turbo.json,docker-compose.prod.yml,.env.production.example,.dockerignore} root@<IP-VPS>:/opt/formula/
-```
-
-Або `rsync` з Git Bash/WSL:
+## 3. Налаштування `.env.production`
 
 ```bash
-rsync -avz --exclude node_modules --exclude .next --exclude dist --exclude .turbo --exclude '.env*' \
-  /d/NORIS_PRIVATE/FORMULA/ root@<IP-VPS>:/opt/formula/
-```
-
-**Важливо після копіювання з Windows:** приберіть CRLF у shell-скрипті, інакше буде `bad interpreter`:
-
-```bash
-sed -i 's/\r$//' /opt/formula/deploy/init-letsencrypt.sh
-```
-
----
-
-## 4. Конфіг `.env.production`
-
-```bash
-cd /opt/formula
 cp .env.production.example .env.production
+chmod 600 .env.production
 nano .env.production
 ```
 
-Обов'язково заповнити:
-
-| Змінна               | Що вписати                                    |
-| -------------------- | --------------------------------------------- |
-| `DOMAIN`             | `formula.example.com` (без `https://`)        |
-| `LETSENCRYPT_EMAIL`  | ваша пошта (нагадування про сертифікат)       |
-| `POSTGRES_PASSWORD`  | `openssl rand -base64 32`                     |
-| `JWT_ACCESS_SECRET`  | `openssl rand -base64 48`                     |
-| `JWT_REFRESH_SECRET` | `openssl rand -base64 48` (інший, ніж access) |
-
-Згенерувати всі три одразу:
+Секрети:
 
 ```bash
-echo "POSTGRES_PASSWORD=$(openssl rand -base64 32)"
-echo "JWT_ACCESS_SECRET=$(openssl rand -base64 48)"
-echo "JWT_REFRESH_SECRET=$(openssl rand -base64 48)"
+echo "POSTGRES_PASSWORD=$(openssl rand -hex 32)"
+echo "JWT_ACCESS_SECRET=$(openssl rand -hex 48)"
+echo "JWT_REFRESH_SECRET=$(openssl rand -hex 48)"
+echo "TELEGRAM_WEBHOOK_SECRET=$(openssl rand -hex 24)"
 ```
 
-Необов'язково (можна залишити порожнім і додати потім):
+| Змінна                                     | Значення для цього сайту                                          |
+| ------------------------------------------ | ----------------------------------------------------------------- |
+| `DOMAIN`                                   | `formulachem.com.ua`                                              |
+| `API_DOMAIN`                               | `api.formulachem.com.ua`                                          |
+| `WWW_DOMAIN`                               | `www.formulachem.com.ua` (або порожньо)                           |
+| `COOKIE_DOMAIN`                            | `formulachem.com.ua` (без нього після входу сайт вас «не бачить») |
+| `LETSENCRYPT_EMAIL`                        | ваша пошта                                                        |
+| `POSTGRES_PASSWORD`                        | тільки літери й цифри (`openssl rand -hex 32`, **не** `-base64`)  |
+| `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`  | два різні секрети; при перенесенні візьміть старі                 |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | OAuth client типу Web application                                 |
+| `TELEGRAM_*`, `RESEND_API_KEY`, `MAIL_*`   | необов'язково; порожній токен чи ключ вимикає функцію             |
 
-- `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` — вхід через Google. У Google Cloud Console створіть OAuth client типу **Web application** з redirect URI `https://<DOMAIN>/api/auth/google/callback`.
-- `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` (16+ випадкових символів) — Telegram-бот. Без токена бот просто спить.
-- `GOOGLE_SITE_VERIFICATION` — токен Search Console.
+У Google Cloud Console → Credentials → ваш OAuth client → **Authorized redirect URIs** має бути точно:
 
-Файл `.env.production` **ніколи не комітиться** (він у `.gitignore` / `.dockerignore`).
+```
+https://api.formulachem.com.ua/api/auth/google/callback
+```
 
----
+Скрипти деплою перевіряють `.env.production` і зупиняються з поясненням, якщо щось не так.
 
-## 5. Перший сертифікат Let's Encrypt
+## 4. DNS і сертифікат
 
-nginx не стартує без сертифіката, а certbot не отримає сертифікат без nginx — скрипт розв'язує це сам:
+A-записи `@`, `api` і `www` мають вказувати на IP сервера. Якщо є AAAA-записи на стару адресу, видаліть їх. Перевірка:
 
 ```bash
-cd /opt/formula
-
-# 1) спочатку тест на staging-CA (не витрачає ліміти Let's Encrypt)
-STAGING=1 bash deploy/init-letsencrypt.sh
-
-# 2) якщо завершилось "Done." — отримуємо справжній
-bash deploy/init-letsencrypt.sh
+dig +short formulachem.com.ua api.formulachem.com.ua www.formulachem.com.ua
 ```
 
-Далі контейнер `certbot` сам оновлює сертифікат двічі на день, а nginx перечитує його кожні 6 годин — нічого робити не треба.
-
-Типові причини помилки тут: DNS ще не поширився (крок 2), порт 80 закритий (крок 1), у `DOMAIN` вписано `https://`.
-
----
-
-## 6. Запуск стеку і міграції
+Один сертифікат покриває всі три імена:
 
 ```bash
-cd /opt/formula
-
-# Збірка образів web і api та запуск усіх сервісів (перший раз 5–10 хв)
-docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
-
-# SQL-міграції (створюють усі таблиці)
-docker compose -f docker-compose.prod.yml --env-file .env.production run --rm api node scripts/migrate.mjs
+STAGING=1 bash deploy/init-letsencrypt.sh   # репетиція, не витрачає ліміти Let's Encrypt
+bash deploy/init-letsencrypt.sh             # справжній сертифікат
 ```
+
+Далі він оновлюється сам: контейнер `certbot` перевіряє його двічі на добу, nginx перечитує кожні 6 годин.
+
+## 5. Запуск
+
+```bash
+bash deploy/deploy.sh
+```
+
+Скрипт перевіряє налаштування, збирає образи, робить бекап (якщо база вже працює), застосовує міграції, перезапускає сервіси й чекає, поки вони стануть healthy. Якщо збірка або міграція впала, попередня версія сайту продовжує працювати.
 
 Перевірка:
 
 ```bash
-docker compose -f docker-compose.prod.yml --env-file .env.production ps     # усі Up / healthy
-curl -s https://formula.example.com/api/health                                # {"status":"ok",...}
+curl -s https://api.formulachem.com.ua/api/health   # "status":"ok"
 ```
 
-Відкрийте `https://formula.example.com` у браузері.
-
-Щоб не писати довгий префікс щоразу, додайте alias у `~/.bashrc`:
+Щоб не писати довгу команду щоразу:
 
 ```bash
-echo "alias fc='docker compose -f /opt/formula/docker-compose.prod.yml --env-file /opt/formula/.env.production'" >> ~/.bashrc
-source ~/.bashrc
-# далі: fc ps, fc logs -f api, fc up -d --build ...
+echo "alias fc='docker compose -f /opt/formula/docker-compose.prod.yml --env-file /opt/formula/.env.production'" >> ~/.bashrc && source ~/.bashrc
 ```
 
----
+## 6. Перший адмін
 
-## 7. Перший адмін
-
-1. Зареєструйтесь на сайті звичайним користувачем (своя пошта).
-2. Дайте собі права суперадміна (адміни живуть окремо в таблиці `admins`):
+Тільки для нового сайту (при перенесенні адміни приїжджають разом із базою). Зареєструйтесь на сайті, а потім:
 
 ```bash
 fc exec api node scripts/set-role.mjs your@email.com admin
 ```
 
-3. Оновіть сторінку — з'явиться адмінка. Субадмінам ролі й розділи далі видаються з адмінки.
+---
 
-(Необов'язково) демо-предмет «Біологія» для перевірки:
+## Перенесення зі старого сервера (PM2)
 
-```bash
-fc exec api node scripts/seed-biology.mjs -- --grant=your@email.com
-```
+Переносяться дві речі: **база даних** і **завантажені файли** (`storage`). Одне без іншого не працює.
+
+### За день до перенесення
+
+Зменшіть TTL DNS-записів `@`, `api`, `www` до 300 секунд.
+
+### Репетиція (старий сайт працює далі)
+
+1. На новому сервері виконайте кроки 1–3. У `.env.production` перенесіть зі старих `apps/api/.env` значення `JWT_*` (тоді нікого не викине з акаунта), `GOOGLE_*`, `RESEND_API_KEY`, `MAIL_*`. **`TELEGRAM_BOT_TOKEN` поки лишіть порожнім:** один бот може працювати тільки з одним сервером.
+2. На **старому** сервері, у теці проєкту (скрипт нічого не змінює; якщо там ще нема цього файлу, зробіть `git pull` або скопіюйте його в `deploy/`):
+
+   ```bash
+   bash deploy/export-from-old-server.sh
+   ```
+
+   Він покаже версію PostgreSQL і кількість файлів. Якщо там версія 17, поставте на новому сервері `POSTGRES_VERSION=17` **до першого запуску**. Для версії 18 чи новішої цей compose не підготовлений.
+
+3. Скопіюйте обидва архіви на новий сервер (виконати на старому):
+
+   ```bash
+   scp backups/db-*.sql.gz backups/uploads-*.tar.gz root@<IP-нового>:/opt/formula/backups/
+   ```
+
+   Теку спершу створіть на новому сервері: `mkdir -p /opt/formula/backups`.
+
+4. На **новому** сервері, з тимчасовим самопідписаним сертифікатом:
+
+   ```bash
+   SELF_SIGNED=1 bash deploy/init-letsencrypt.sh
+   bash deploy/restore.sh backups/db-ДАТА.sql.gz backups/uploads-ДАТА.tar.gz
+   bash deploy/deploy.sh --no-backup
+   ```
+
+5. Перевірте новий сервер до перемикання DNS. На своєму комп'ютері тимчасово додайте в `hosts` (Windows: `C:\Windows\System32\drivers\etc\hosts`):
+
+   ```
+   <IP-нового> formulachem.com.ua api.formulachem.com.ua www.formulachem.com.ua
+   ```
+
+   Браузер попередить про сертифікат, це очікувано. Перевірте вхід по паролю, уроки з картинками, відео, PDF і адмінку. Потім **приберіть рядок із `hosts`**.
+
+### Перемикання (кілька хвилин простою)
+
+1. Старий сервер: `pm2 stop all`. Після цього дані там більше не змінюються. Повторіть `bash deploy/export-from-old-server.sh` і скопіюйте **свіжі** архіви.
+2. Новий сервер: `bash deploy/restore.sh backups/db-СВІЖА.sql.gz backups/uploads-СВІЖІ.tar.gz`.
+3. Змініть A-записи `@`, `api`, `www` на IP нового сервера й дочекайтесь, поки `dig +short` покаже нову адресу.
+4. Новий сервер: впишіть `TELEGRAM_BOT_TOKEN` (і решту `TELEGRAM_*`), потім:
+
+   ```bash
+   bash deploy/init-letsencrypt.sh
+   bash deploy/deploy.sh --no-backup
+   ```
+
+5. Перевірте: `https://formulachem.com.ua`, вхід по паролю та через Google, картинки в уроках, Telegram-бота (`fc logs api | grep -i telegram`).
+
+Старий сервер не вимикайте кілька днів, але **не запускайте там api знову**: дані розійдуться, а бот почне конфліктувати. Якщо щось пішло не так і на новому сервері ще ніхто нічого не створив, поверніть DNS назад і виконайте там `pm2 start all`.
 
 ---
 
-## 8. Оновлення після змін у коді
+## Оновлення сайту
 
 ```bash
 cd /opt/formula
-git pull                      # або повторний rsync з кроку 3B
-fc up -d --build              # пересобирає лише те, що змінилось
-fc run --rm api node scripts/migrate.mjs   # якщо з'явились нові файли в apps/api/db/migrations
+bash deploy/deploy.sh --pull
 ```
 
-Простій під час оновлення — кілька секунд на перезапуск контейнерів web/api.
+Простій становить кілька секунд. Зміна домену чи `GOOGLE_SITE_VERIFICATION` теж потребує `deploy.sh`: ці значення вшиваються в збірку сайту.
 
----
+**Відкат коду:** `git checkout <попередній-коміт> && bash deploy/deploy.sh`. Міграції бази назад не відкочуються. Якщо вони зламали дані, відновіть бекап, який `deploy.sh` зробив перед ними.
 
-## 9. Бекапи (база + завантажені файли)
-
-Файли з адмінки (відео, PDF, картинки) лежать у Docker-томі `formula_uploads`. Без них база посилатиметься на неіснуючі файли, тож бекапте **обидва**:
+## Бекапи
 
 ```bash
-mkdir -p /opt/backups && cd /opt/backups
-
-# База
-fc exec -T postgres pg_dump -U formula formula | gzip > "db-$(date +%F).sql.gz"
-
-# Файли
-docker run --rm -v formula_uploads:/data:ro -v "$PWD":/backup alpine \
-  tar czf "/backup/uploads-$(date +%F).tar.gz" -C /data .
+bash deploy/backup.sh        # у ./backups: база + файли, зберігаються 14 днів
 ```
 
-Для автоматизації — покласти ці дві команди в скрипт і додати в `crontab -e`, напр. `0 3 * * * /opt/backups/backup.sh`, а архіви відправляти за межі сервера (rclone → Google Drive / S3).
+Щоночі (`crontab -e`):
 
-Відновлення бази:
+```
+0 3 * * * cd /opt/formula && bash deploy/backup.sh >> /var/log/formula-backup.log 2>&1
+```
+
+- Копії на тому самому сервері не врятують, якщо пропаде сервер. Відправляйте теку `backups/` кудись назовні (rclone в S3 чи інше хмарне сховище).
+- Кожен бекап містить **усі** завантажені файли. Коли відео стане багато, стежте за диском (`df -h`) і зменшіть `KEEP_DAYS`.
+- `.env.production` у бекап не входить. Збережіть його копію в менеджері паролів.
+
+Відновлення (замінює поточні дані, перед цим сам робить їх копію):
 
 ```bash
-gunzip -c db-2026-10-29.sql.gz | fc exec -T postgres psql -U formula formula
+bash deploy/restore.sh backups/db-ДАТА.sql.gz backups/uploads-ДАТА.tar.gz
+bash deploy/deploy.sh --no-backup
 ```
 
----
-
-## 10. Діагностика
+## Діагностика
 
 ```bash
-fc logs -f api          # логи бекенду
-fc logs -f web          # логи Next.js
-fc logs -f nginx        # 502/504 — дивитись сюди
-fc logs certbot         # проблеми з сертифікатом
-fc restart api          # перезапустити один сервіс
-fc exec postgres psql -U formula formula    # psql до прод-бази
-docker system df && docker image prune -f   # звільнити місце від старих образів
+fc ps                       # усі сервіси мають бути Up / healthy (migrate завершується, це нормально)
+fc logs -f api              # бекенд
+fc logs -f web              # Next.js
+fc logs -f nginx            # 502/504
+fc logs certbot             # сертифікат
+fc exec postgres psql -U formula formula
+df -h && docker system df   # місце на диску
 ```
 
-| Симптом                                 | Куди дивитись                                                               |
-| --------------------------------------- | --------------------------------------------------------------------------- |
-| `502 Bad Gateway`                       | `fc ps` — api або web не піднялись; `fc logs api`                           |
-| Сайт відкривається по http, не по https | крок 5 не завершився; `fc logs nginx`, `ls deploy/certbot/conf/live/`       |
-| `set POSTGRES_PASSWORD` при `up`        | не передали `--env-file .env.production` або змінна порожня                 |
-| Збірка падає / сервер зависає           | мало RAM — swap з кроку 1                                                   |
-| Вхід через Google не працює             | redirect URI в Google Console ≠ `https://<DOMAIN>/api/auth/google/callback` |
-| `bad interpreter: ^M`                   | CRLF у скрипті — `sed -i 's/\r$//' deploy/init-letsencrypt.sh`              |
+| Симптом                                       | Що перевірити                                                                     |
+| --------------------------------------------- | --------------------------------------------------------------------------------- |
+| `502 Bad Gateway`                             | `fc ps`, `fc logs api`                                                            |
+| `init-letsencrypt.sh` отримав відмову         | усі домени вказують на цей сервер, порт 80 відкритий, нема зайвих AAAA-записів    |
+| Вхід проходить, але сайт знову просить увійти | `COOKIE_DOMAIN`                                                                   |
+| Google: `redirect_uri_mismatch`               | у Console є точно `https://<API_DOMAIN>/api/auth/google/callback`                 |
+| Збірка падає або сервер «зависає»             | мало RAM: swap із кроку 1                                                         |
+| `password authentication failed`              | `POSTGRES_PASSWORD` змінили після першого запуску; пароль бази задається один раз |
 
----
+> `deploy/redeploy.sh` (`npm run redeploy`) призначений для старої схеми з PM2. Для Docker використовуйте `deploy/deploy.sh`.
 
-## Чеклист
-
-- [ ] Docker + ufw на VPS
-- [ ] A-запис домену → IP, `dig` повертає IP
-- [ ] Код у `/opt/formula`
-- [ ] `.env.production` з DOMAIN, email, 3 секретами
-- [ ] `init-letsencrypt.sh` завершився "Done."
-- [ ] `fc up -d --build` + `migrate.mjs`
-- [ ] `/api/health` відповідає, сайт відкривається по https
-- [ ] Зареєструвались + `set-role.mjs ... admin`
-- [ ] Налаштовано бекап бази і тому `formula_uploads`
+> **Не виконуйте `fc down -v`:** прапорець `-v` видаляє базу й усі завантажені файли.

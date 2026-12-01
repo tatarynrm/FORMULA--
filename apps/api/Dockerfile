@@ -17,6 +17,8 @@ FROM deps AS build
 COPY packages packages
 COPY apps/api apps/api
 RUN npm run build -w @formula/shared && npm run build -w @formula/api
+# An image without compiled code must fail here, not on the server.
+RUN test -f apps/api/dist/main.js && test -f packages/shared/dist/index.js
 
 # ---- prod-deps: production dependencies only ----
 FROM node:${NODE_VERSION}-alpine AS prod-deps
@@ -29,6 +31,8 @@ RUN npm ci --omit=dev --ignore-scripts -w @formula/api -w @formula/shared
 
 # ---- runner ----
 FROM node:${NODE_VERSION}-alpine AS runner
+# deploy/deploy.sh prunes only old images that carry this label.
+LABEL com.formula.image="true"
 ENV NODE_ENV=production
 WORKDIR /app
 

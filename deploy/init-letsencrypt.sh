@@ -1,52 +1,75 @@
 #!/usr/bin/env bash
-# One-time bootstrap of the first Let's Encrypt certificate for docker-compose.prod.yml.
+# One-time bootstrap of the first certificate for docker-compose.prod.yml.
 # nginx cannot start with TLS before a certificate exists, and certbot needs nginx to answer the
-# HTTP-01 challenge. So: create a throwaway certificate -> start nginx -> request the real one -> reload.
+# HTTP-01 challenge. So: temporary certificate -> start nginx -> request the real one -> reload.
+# One certificate covers DOMAIN, API_DOMAIN and WWW_DOMAIN; all of them must already point here.
 #
-# Usage (on the VPS, from the repository root, after creating .env.production):
-#   bash deploy/init-letsencrypt.sh
+#   bash deploy/init-letsencrypt.sh                 the real certificate
+#   STAGING=1 bash deploy/init-letsencrypt.sh       a rehearsal against the staging CA (no rate limits)
+#   SELF_SIGNED=1 bash deploy/init-letsencrypt.sh   only a self-signed one, to test before DNS points here
+#   FORCE=1 ...                                     replace a real certificate that already exists
 set -euo pipefail
+# shellcheck source=deploy/lib.sh
+. "$(dirname "$0")/lib.sh"
 
-if [ ! -f .env.production ]; then
-  echo "Missing .env.production (copy .env.production.example and fill it in)." >&2
-  exit 1
+check_env
+
+DOMAIN="$(env_value DOMAIN)"
+EMAIL="$(env_value LETSENCRYPT_EMAIL)"
+LIVE="/etc/letsencrypt/live/${DOMAIN}"
+RENEWAL="/etc/letsencrypt/renewal/${DOMAIN}.conf"
+
+mkdir -p deploy/certbot/conf deploy/certbot/www
+
+if certbot_sh "test -f $RENEWAL && ! grep -q acme-staging $RENEWAL"; then
+  [ "${FORCE:-0}" = "1" ] || fail "a real certificate for $DOMAIN already exists (FORCE=1 replaces it)"
 fi
 
-set -a
-# shellcheck disable=SC1091
-source .env.production
-set +a
+self_signed() {
+  local san=""
+  for name in $(domain_list); do san="${san:+$san,}DNS:$name"; done
+  certbot_sh "rm -rf $LIVE /etc/letsencrypt/archive/$DOMAIN $RENEWAL &&
+    mkdir -p $LIVE &&
+    openssl req -x509 -nodes -newkey rsa:2048 -days $1 -subj /CN=$DOMAIN -addext subjectAltName=$san \
+      -keyout $LIVE/privkey.pem -out $LIVE/fullchain.pem 2>/dev/null"
+}
 
-: "${DOMAIN:?DOMAIN is not set}"
-: "${LETSENCRYPT_EMAIL:?LETSENCRYPT_EMAIL is not set}"
+if [ "${SELF_SIGNED:-0}" = "1" ]; then
+  log "Creating a self-signed certificate (browsers will warn about it)"
+  self_signed 90
+  echo "Done. Start the stack:  bash deploy/deploy.sh"
+  echo "When DNS points to this server, run:  bash deploy/init-letsencrypt.sh"
+  exit 0
+fi
 
-COMPOSE="docker compose -f docker-compose.prod.yml --env-file .env.production"
-DATA_PATH="./deploy/certbot"
-CERT_DIR="/etc/letsencrypt/live/${DOMAIN}"
-# Set STAGING=1 to test against the Let's Encrypt staging CA (avoids rate limits).
-STAGING_ARG=""
-if [ "${STAGING:-0}" = "1" ]; then STAGING_ARG="--staging"; fi
+[ -n "$EMAIL" ] || fail "LETSENCRYPT_EMAIL is empty"
+case "$EMAIL" in *@example.com) fail "LETSENCRYPT_EMAIL still has the example value" ;; esac
 
-mkdir -p "${DATA_PATH}/conf" "${DATA_PATH}/www"
+log "Creating a temporary certificate"
+self_signed 1
 
-echo "### Creating a temporary self-signed certificate for ${DOMAIN} ..."
-${COMPOSE} run --rm --entrypoint "\
-  sh -c 'mkdir -p ${CERT_DIR} && openssl req -x509 -nodes -newkey rsa:2048 -days 1 \
-  -keyout ${CERT_DIR}/privkey.pem -out ${CERT_DIR}/fullchain.pem -subj /CN=localhost'" certbot
+log "Starting nginx"
+compose up -d --no-deps --force-recreate nginx
+sleep 5
+[ -n "$(compose ps -q --status running nginx)" ] || fail "nginx did not start: check 'logs nginx'"
 
-echo "### Starting nginx ..."
-${COMPOSE} up -d --force-recreate nginx
+log "Removing the temporary certificate"
+certbot_sh "rm -rf $LIVE /etc/letsencrypt/archive/$DOMAIN $RENEWAL"
 
-echo "### Removing the temporary certificate ..."
-${COMPOSE} run --rm --entrypoint "\
-  sh -c 'rm -rf /etc/letsencrypt/live/${DOMAIN} /etc/letsencrypt/archive/${DOMAIN} /etc/letsencrypt/renewal/${DOMAIN}.conf'" certbot
+args=()
+for name in $(domain_list); do args+=(-d "$name"); done
+if [ "${STAGING:-0}" = "1" ]; then args+=(--staging); fi
 
-echo "### Requesting the real certificate for ${DOMAIN} ..."
-${COMPOSE} run --rm --entrypoint "\
-  certbot certonly --webroot -w /var/www/certbot ${STAGING_ARG} \
-  --email ${LETSENCRYPT_EMAIL} -d ${DOMAIN} --rsa-key-size 4096 --agree-tos --no-eff-email --non-interactive" certbot
+log "Requesting the certificate for: $(domain_list | tr '\n' ' ')"
+if ! compose run --rm --no-deps -T --entrypoint certbot certbot certonly \
+  --webroot -w /var/www/certbot --cert-name "$DOMAIN" "${args[@]}" \
+  --email "$EMAIL" --agree-tos --no-eff-email --non-interactive; then
+  # Without any certificate nginx could not start again.
+  self_signed 1
+  fail "Let's Encrypt refused. Check that every domain above points to this server and port 80 is open."
+fi
 
-echo "### Reloading nginx ..."
-${COMPOSE} exec nginx nginx -s reload
+log "Reloading nginx"
+compose exec -T nginx nginx -s reload
 
-echo "Done. Start the rest of the stack with:  ${COMPOSE} up -d --build"
+echo "Done. Start (or update) the stack:  bash deploy/deploy.sh"
