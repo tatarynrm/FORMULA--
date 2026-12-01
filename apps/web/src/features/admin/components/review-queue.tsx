@@ -2,13 +2,15 @@
 
 import type { ReviewListItem } from '@formula/shared';
 import Link from 'next/link';
-import { useId, useState } from 'react';
+import { useId } from 'react';
 
 import { EmptyState } from '@/components/common/empty-state';
 import { LogoLoader } from '@/components/common/logo-loader';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { buttonVariants } from '@/components/ui/button';
+import { SHOW_REVIEWED_KEY } from '@/features/consent/constants';
+import { useStoredFlag } from '@/hooks/use-stored-flag';
 import { format } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { t } from '@/locales';
@@ -113,7 +115,8 @@ function ReviewTable({ items, reviewed }: ReviewTableProps) {
 export function ReviewQueue() {
   const copy = t.adminContent.reviews;
   const switchId = useId();
-  const [showReviewed, setShowReviewed] = useState(false);
+  // Remembered, so a reload does not hide the graded works again.
+  const [showReviewed, setShowReviewed] = useStoredFlag(SHOW_REVIEWED_KEY);
   const pending = useReviewQueue('pending_review');
   const reviewed = useReviewQueue('reviewed', showReviewed);
 

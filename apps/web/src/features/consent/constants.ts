@@ -3,6 +3,9 @@ import { AUTH_COOKIES } from '@formula/shared';
 /** The cookie that remembers the visitor's choice. It is first-party, readable by scripts on purpose. */
 export const CONSENT_COOKIE = 'formula_consent';
 
+/** Storage key of the «Показати вже перевірені» switch (admin, «Перевірка»). */
+export const SHOW_REVIEWED_KEY = 'formula_show_reviewed';
+
 /**
  * Bump this when the catalog or what a category means changes in a way that visitors must confirm
  * again: everyone whose stored choice has another version is asked once more.
@@ -39,6 +42,8 @@ export const COOKIE_CATALOG: readonly CookieInfo[] = [
   // Set by the api only while a Google sign-in is in flight.
   { id: 'oauth_state', category: 'necessary', storage: 'cookie' },
   { id: CONSENT_COOKIE, category: 'necessary', storage: 'cookie' },
+  // Written only when an admin turns the switch on.
+  { id: SHOW_REVIEWED_KEY, category: 'necessary', storage: 'localStorage' },
 ];
 
 /** Optional categories that really contain something. Only those are shown and asked about. */

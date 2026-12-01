@@ -73,5 +73,10 @@ export const consent = {
       purpose: 'Памʼятає ваш вибір щодо cookie, щоб не питати щоразу.',
       duration: '6 місяців',
     },
+    formula_show_reviewed: {
+      purpose:
+        'Тільки для адміністраторів: памʼятає, чи показувати вже перевірені роботи. З’являється, лише якщо ввімкнути цей перемикач.',
+      duration: 'поки не вимкнути перемикач або не очистити дані браузера',
+    },
   } as Record<string, { purpose: string; duration: string }>,
 } as const;
