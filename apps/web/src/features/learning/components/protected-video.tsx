@@ -8,6 +8,8 @@ import { t } from '@/locales';
 
 import { ensureFreshSession } from '../utils/session';
 
+const RETRY_PAUSE_MS = 60_000;
+
 interface ProtectedVideoProps {
   /** Id of an uploaded video. The api streams it with Range requests, so seeking works. */
   fileId: string;
@@ -24,16 +26,19 @@ interface ProtectedVideoProps {
 export function ProtectedVideo({ fileId, title, className }: ProtectedVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const resumeRef = useRef<{ time: number; play: boolean } | null>(null);
-  const [retried, setRetried] = useState(false);
+  const retriedAtRef = useRef(0);
+  const [attempt, setAttempt] = useState(0);
   const base = fileUrl(fileId);
 
   async function handleError() {
     const video = videoRef.current;
-    if (retried || !video) return;
+    // A second failure right after a retry is a real one; much later it is an expired link again.
+    if (!video || Date.now() - retriedAtRef.current < RETRY_PAUSE_MS) return;
+    retriedAtRef.current = Date.now();
 
     resumeRef.current = { time: video.currentTime, play: !video.paused };
     await ensureFreshSession();
-    setRetried(true);
+    setAttempt((current) => current + 1);
   }
 
   function handleLoadedMetadata() {
@@ -49,7 +54,7 @@ export function ProtectedVideo({ fileId, title, className }: ProtectedVideoProps
   return (
     <video
       ref={videoRef}
-      src={retried ? `${base}?retry=1` : base}
+      src={attempt > 0 ? `${base}?retry=${attempt}` : base}
       controls
       playsInline
       preload="metadata"

@@ -1,17 +1,18 @@
+import type { SiteContent } from '@formula/shared';
 import Image from 'next/image';
 
 import { Container } from '@/components/common/container';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { t } from '@/locales';
 
-const CHANNEL_STYLES: Record<string, { icon: string; iconBackground: string }> = {
-  instagram: { icon: '/landing/icon-instagram.svg', iconBackground: 'bg-primary' },
-  telegram: { icon: '/landing/icon-telegram.svg', iconBackground: 'bg-accent-blue' },
-};
+/** In the order of the editable channels: Instagram, then Telegram. */
+const CHANNEL_STYLES = [
+  { icon: '/landing/icon-instagram.svg', iconBackground: 'bg-primary' },
+  { icon: '/landing/icon-telegram.svg', iconBackground: 'bg-accent-blue' },
+];
 
-export function SocialBlock() {
-  const { title, subtitle, open, channels } = t.landing.social;
+export function SocialBlock({ content }: { content: SiteContent['social'] }) {
+  const { title, subtitle, open, channels } = content;
 
   return (
     <Container>
@@ -21,11 +22,11 @@ export function SocialBlock() {
           <p className="text-body-lg text-text-secondary">{subtitle}</p>
         </div>
         <ul className="flex flex-col gap-4 md:flex-row">
-          {channels.map((channel) => {
-            const style = CHANNEL_STYLES[channel.id];
+          {channels.map((channel, index) => {
+            const style = CHANNEL_STYLES[index];
             return (
               <li
-                key={channel.id}
+                key={index}
                 className="bg-background flex flex-1 items-center gap-3 rounded-full p-4"
               >
                 {style ? (

@@ -35,6 +35,9 @@ async function bootstrap(): Promise<void> {
     (middleware as (req: unknown, res: unknown, next: () => void) => void)(req, res, next);
   });
 
+  // A whole section of site texts (a long FAQ in Cyrillic) is larger than the 100 KB default.
+  app.useBodyParser('json', { limit: '512kb' });
+
   app.use(cookieParser());
 
   app.enableCors({

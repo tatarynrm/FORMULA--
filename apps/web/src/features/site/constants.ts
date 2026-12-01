@@ -1,4 +1,4 @@
-import { t } from '@/locales';
+import type { SiteContent } from '@formula/shared';
 
 /** Anchor ids must match the `id` of the corresponding landing section. */
 export const SECTION_IDS = {
@@ -17,10 +17,11 @@ export interface SiteNavItem {
   href: string;
 }
 
-export const SITE_NAV: SiteNavItem[] = [
-  { id: SECTION_IDS.advantages, label: t.site.nav.advantages, href: `/#${SECTION_IDS.advantages}` },
-  { id: SECTION_IDS.about, label: t.site.nav.about, href: `/#${SECTION_IDS.about}` },
-  { id: SECTION_IDS.formats, label: t.site.nav.formats, href: `/#${SECTION_IDS.formats}` },
-  { id: SECTION_IDS.reviews, label: t.site.nav.reviews, href: `/#${SECTION_IDS.reviews}` },
-  { id: SECTION_IDS.contacts, label: t.site.nav.contacts, href: `/#${SECTION_IDS.contacts}` },
-];
+/** The header menu; its labels are editable, the anchors are fixed by the design. */
+export function buildSiteNav(labels: SiteContent['header']): SiteNavItem[] {
+  return (['advantages', 'about', 'formats', 'reviews', 'contacts'] as const).map((key) => ({
+    id: SECTION_IDS[key],
+    label: labels[key],
+    href: `/#${SECTION_IDS[key]}`,
+  }));
+}

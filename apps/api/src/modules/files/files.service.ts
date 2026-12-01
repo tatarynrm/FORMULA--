@@ -76,20 +76,26 @@ export class FilesService {
 
       const id = randomUUID();
       const storageKey = buildStorageKey(id, file.originalname);
-      await this.storage.commit(file.path, storageKey);
+      await this.storage.commit(file.path, storageKey, file.mimetype);
 
       // Browsers send file names as latin1 bytes of UTF-8 in multipart; restore Cyrillic names.
       const originalName = Buffer.from(file.originalname, 'latin1').toString('utf8').slice(0, 200);
 
-      const record = await this.repository.create({
-        id,
-        ownerId: userId,
-        purpose,
-        originalName,
-        mimeType: file.mimetype,
-        sizeBytes: file.size,
-        storageKey,
-      });
+      const record = await this.repository
+        .create({
+          id,
+          ownerId: userId,
+          purpose,
+          originalName,
+          mimeType: file.mimetype,
+          sizeBytes: file.size,
+          storageKey,
+        })
+        .catch(async (error: unknown) => {
+          // Without a record the stored bytes would only take up space.
+          await this.storage.remove(storageKey);
+          throw error;
+        });
 
       if (purpose === 'avatar') {
         for (const key of await this.repository.deleteUnusedAvatars(userId, record.id)) {

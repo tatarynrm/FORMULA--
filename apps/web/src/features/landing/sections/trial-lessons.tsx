@@ -1,3 +1,4 @@
+import type { SiteContent } from '@formula/shared';
 import Image from 'next/image';
 
 import { Container } from '@/components/common/container';
@@ -7,8 +8,33 @@ import { ScrollCarousel } from '@/components/common/scroll-carousel';
 import { SECTION_IDS } from '@/features/site/constants';
 import { t } from '@/locales';
 
-export function TrialLessons() {
-  const { title, cta, play, items } = t.landing.trialLessons;
+const PLAY_CLASS =
+  'bg-primary hover:bg-primary-hover flex items-center justify-center rounded-full p-5 transition-colors';
+
+/** Opens the video of the lesson; without a link it is only a part of the picture. */
+function PlayButton({ videoUrl, title }: { videoUrl: string; title: string }) {
+  const label = `${t.landing.trialLessons.play}: ${title}`;
+  const icon = <Image src="/landing/icon-play.svg" alt="" width={24} height={24} unoptimized />;
+
+  return videoUrl ? (
+    <a
+      href={videoUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={label}
+      className={PLAY_CLASS}
+    >
+      {icon}
+    </a>
+  ) : (
+    <button type="button" aria-label={label} className={PLAY_CLASS}>
+      {icon}
+    </button>
+  );
+}
+
+export function TrialLessons({ content }: { content: SiteContent['trialLessons'] }) {
+  const { title, cta, items } = content;
 
   return (
     <section id={SECTION_IDS.trial} className="scroll-mt-28">
@@ -22,20 +48,16 @@ export function TrialLessons() {
             {items.map((item, index) => (
               <article key={index} className="flex snap-start flex-col gap-4">
                 <div className="bg-surface-soft lift relative flex h-62.5 items-center justify-center rounded-2xl">
-                  <button
-                    type="button"
-                    aria-label={play}
-                    className="bg-primary hover:bg-primary-hover flex items-center justify-center rounded-full p-5 transition-colors"
-                  >
-                    <Image src="/landing/icon-play.svg" alt="" width={24} height={24} unoptimized />
-                  </button>
+                  <PlayButton videoUrl={item.videoUrl} title={item.title} />
                   <span className="bg-primary text-primary-foreground text-body-sm absolute right-4 bottom-4 rounded-3xl px-4 py-1.5 font-medium">
                     {item.duration}
                   </span>
                 </div>
                 <div className="flex flex-col gap-2">
                   <h3 className="text-h3 text-foreground">{item.title}</h3>
-                  <p className="text-body-md text-text-secondary">{item.description}</p>
+                  <p className="text-body-md text-text-secondary whitespace-pre-line">
+                    {item.description}
+                  </p>
                 </div>
               </article>
             ))}

@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Formula: гайд з деплою</title>
+<style>
+  :root {
+    --bg: #f6f7fb; --surface: #ffffff; --text: #1c2330; --muted: #5d6779; --line: #e3e7ef;
+    --accent: #c2336b; --accent-soft: #fdeaf2; --code-bg: #111827; --code-text: #e8ecf4;
+    --warn-bg: #fff6e0; --warn-line: #e8a317; --danger-bg: #fdeced; --danger-line: #d3333f;
+    --ok-bg: #e9f7ef; --ok-line: #23935a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f131b; --surface: #171d28; --text: #e7ebf3; --muted: #9aa5b8; --line: #28303f;
+      --accent: #f173a8; --accent-soft: #33202b; --code-bg: #0a0d13; --code-text: #dfe5f0;
+      --warn-bg: #2e2510; --warn-line: #d79a1e; --danger-bg: #331a1d; --danger-line: #e25661;
+      --ok-bg: #142a1f; --ok-line: #35a86d;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f131b; --surface: #171d28; --text: #e7ebf3; --muted: #9aa5b8; --line: #28303f;
+    --accent: #f173a8; --accent-soft: #33202b; --code-bg: #0a0d13; --code-text: #dfe5f0;
+    --warn-bg: #2e2510; --warn-line: #d79a1e; --danger-bg: #331a1d; --danger-line: #e25661;
+    --ok-bg: #142a1f; --ok-line: #35a86d;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--accent); }
+  .layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); }
+  nav { position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--surface); border-right: 1px solid var(--line); padding: 20px 16px 40px; }
+  nav .brand { font-weight: 800; font-size: 19px; margin-bottom: 12px; }
+  nav input { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); font: inherit; font-size: 14px; }
+  nav .tools { display: flex; gap: 8px; margin-top: 8px; }
+  nav h4 { margin: 18px 0 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  nav a.item { display: block; padding: 5px 9px; border-radius: 8px; color: var(--text); text-decoration: none; font-size: 14px; line-height: 1.35; }
+  nav a.item:hover { background: var(--accent-soft); }
+  nav a.item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  button { cursor: pointer; font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 8px; padding: 6px 10px; }
+  button:hover { border-color: var(--accent); }
+  .menu-toggle { display: none; }
+  main { padding: 32px 40px 120px; max-width: 980px; width: 100%; }
+  header h1 { margin: 0 0 6px; font-size: 32px; line-height: 1.2; }
+  header p { color: var(--muted); margin: 0 0 8px; }
+  .rubric { margin: 48px 0 12px; color: var(--accent); font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  section { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px 26px; margin-bottom: 18px; }
+  section h2 { margin: 0 0 12px; font-size: 22px; line-height: 1.3; }
+  section h3 { margin: 22px 0 8px; font-size: 17px; }
+  :not(pre) > code { background: var(--accent-soft); border-radius: 5px; padding: 1px 5px; font-size: .9em; overflow-wrap: anywhere; }
+  code, pre { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
+  .code { margin: 12px 0; border-radius: 12px; overflow: hidden; background: var(--code-bg); }
+  .code-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 8px 6px 14px; border-bottom: 1px solid #ffffff1a; color: #aab4c6; font-size: 12px; }
+  .code-head button { background: transparent; color: #dfe5f0; border-color: #ffffff33; padding: 2px 10px; font-size: 12px; }
+  pre { margin: 0; padding: 13px 16px; color: var(--code-text); overflow-x: auto; font-size: 13.5px; line-height: 1.55; }
+  .table { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; margin: 10px 0; }
+  th, td { border: 1px solid var(--line); padding: 8px 11px; text-align: left; vertical-align: top; }
+  th { background: var(--bg); }
+  .note, .warn, .danger, .ok { border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 8px; padding: 10px 14px; margin: 12px 0; }
+  .warn { border-color: var(--warn-line); background: var(--warn-bg); }
+  .danger { border-color: var(--danger-line); background: var(--danger-bg); }
+  .ok { border-color: var(--ok-line); background: var(--ok-bg); }
+  .checklist label { display: flex; gap: 10px; align-items: flex-start; padding: 5px 0; cursor: pointer; }
+  .checklist input { margin-top: 6px; accent-color: var(--accent); }
+  .checklist input:checked + span { text-decoration: line-through; color: var(--muted); }
+  .hidden { display: none !important; }
+  @media (max-width: 900px) {
+    .layout { display: block; }
+    nav { height: auto; max-height: 75vh; z-index: 5; border-right: 0; border-bottom: 1px solid var(--line); padding: 12px 16px; }
+    nav .brand { margin: 0; display: flex; justify-content: space-between; align-items: center; }
+    .menu-toggle { display: inline-block; }
+    nav .menu { display: none; margin-top: 12px; }
+    nav.open .menu { display: block; }
+    html { scroll-padding-top: 70px; }
+    main { padding: 20px 16px 80px; }
+    section { padding: 18px 16px; }
+    header h1 { font-size: 26px; }
+  }
+  @media print {
+    nav, .code-head button { display: none; }
+    .layout { display: block; }
+    section { break-inside: avoid-page; }
+    pre { white-space: pre-wrap; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav id="nav">
+  <div class="brand"><span>Formula · деплой</span> <button type="button" class="menu-toggle" id="menuToggle">Зміст</button></div>
+  <div class="menu">
+    <input id="search" type="search" placeholder="Пошук по гайду…" aria-label="Пошук по гайду">
+    <div class="tools">
+      <button type="button" id="themeToggle">Світла / темна</button>
+      <button type="button" id="printBtn">Друк</button>
+    </div>
+    <div id="toc"></div>
+  </div>
+</nav>
+
+<main>
+<header>
+  <h1>Повний гайд: Formula в Docker на своєму сервері</h1>
+  <p>Від порожнього Ubuntu-сервера до робочого сайту: Docker, PostgreSQL, домени, SSL, перенесення даних, бекапи та обслуговування.</p>
+  <p>Над кожним блоком коду написано, <b>де</b> його виконувати. Слова великими літерами (<code>IP_СЕРВЕРА</code>, <code>ДАТА</code>) замініть на свої.</p>
+</header>
+
+<!-- ───────────────────────── 1 ───────────────────────── -->
+<div class="rubric" data-rubric="Вступ">Вступ</div>
+
+<section id="architecture">
+  <h2>Як це працює</h2>
+  <p>Увесь прод працює в Docker на одному сервері. Назовні відкриті тільки порти <b>80</b> і <b>443</b>.</p>
+  <div class="code"><pre><code>formulachem.com.ua       ──► nginx ──► web   (і /api/* ──► api)
+api.formulachem.com.ua   ──► nginx ──► api   (решта шляхів → formulachem.com.ua)
+www.formulachem.com.ua   ──► nginx ──► переадресація на formulachem.com.ua</code></pre></div>
+  <div class="table"><table>
+    <tr><th>Сервіс</th><th>Що робить</th><th>Дані (Docker-том)</th></tr>
+    <tr><td><code>nginx</code></td><td>HTTPS, переадресації, проксі</td><td>—</td></tr>
+    <tr><td><code>web</code></td><td>сайт на Next.js</td><td>—</td></tr>
+    <tr><td><code>api</code></td><td>бекенд на NestJS</td><td><code>formula_uploads</code>: відео, PDF, картинки</td></tr>
+    <tr><td><code>migrate</code></td><td>застосовує SQL-міграції й завершується</td><td>—</td></tr>
+    <tr><td><code>postgres</code></td><td>база даних PostgreSQL</td><td><code>formula_postgres_data</code></td></tr>
+    <tr><td><code>redis</code></td><td>онлайн-статуси та події в реальному часі</td><td><code>formula_redis_data</code></td></tr>
+    <tr><td><code>certbot</code></td><td>оновлює SSL-сертифікат</td><td>тека <code>deploy/certbot</code></td></tr>
+  </table></div>
+  <div class="warn"><b>Піддомен <code>api.</code> треба зберегти.</b> Картинки в уроках і сторінках меню записані в базі з повною адресою <code>https://api.formulachem.com.ua/api/files/…</code>. На нього ж налаштовані Google-вхід, Telegram і посилання в уже надісланих листах.</div>
+</section>
+
+<section id="requirements">
+  <h2>Що потрібно до початку</h2>
+  <ul>
+    <li><b>VPS або виділений сервер</b> з root-доступом, Ubuntu 24.04 LTS (підійде й 22.04). Звичайний shared-хостинг Docker не запускає.</li>
+    <li>Мінімум 2 vCPU і 2 ГБ RAM, краще 4 ГБ. Публічна IPv4-адреса.</li>
+    <li>Диск із запасом: одне відео може бути до 1 ГБ, а кожен бекап містить усі файли.</li>
+    <li>Доступ до DNS домену.</li>
+    <li>Репозиторій із кодом, у головній гілці якого є <code>docker-compose.prod.yml</code> і тека <code>deploy/</code> з новими скриптами.</li>
+  </ul>
+  <p><b>Порядок для нового сайту:</b> сервер → Docker → код → <code>.env.production</code> → DNS і SSL → запуск → перший адмін.</p>
+  <p><b>Переносите діючий сайт?</b> Спершу підготуйте сервер, Docker, код і <code>.env.production</code>, а далі йдіть у <a href="#migration-rehearsal">«Перенесення»</a>. DNS не перемикайте раніше, ніж там сказано.</p>
+</section>
+
+<!-- ───────────────────────── 2 ───────────────────────── -->
+<div class="rubric" data-rubric="Сервер">Підготовка сервера</div>
+
+<section id="ssh">
+  <h2>1. SSH-ключ і перший вхід</h2>
+  <p>Створіть ключ на своєму комп'ютері. Якщо він уже є, цей крок пропустіть.</p>
+  <div class="code" data-where="Ваш ПК · PowerShell"><pre><code>ssh-keygen -t ed25519
+type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh root@IP_СЕРВЕРА "mkdir -p ~/.ssh &amp;&amp; chmod 700 ~/.ssh &amp;&amp; cat &gt;&gt; ~/.ssh/authorized_keys"
+ssh root@IP_СЕРВЕРА</code></pre></div>
+</section>
+
+<section id="user">
+  <h2>2. Окремий користувач, оновлення, захист</h2>
+  <p>Не працюйте щодня під <code>root</code>. Створіть користувача <code>deploy</code> і передайте йому свій SSH-ключ:</p>
+  <div class="code" data-where="Новий сервер · root"><pre><code>apt update &amp;&amp; apt upgrade -y
+apt install -y ca-certificates curl git ufw fail2ban unattended-upgrades rsync
+timedatectl set-timezone Europe/Kyiv
+adduser deploy
+usermod -aG sudo deploy
+rsync --archive --chown=deploy:deploy ~/.ssh /home/deploy</code></pre></div>
+  <p>Увімкніть автоматичні оновлення безпеки:</p>
+  <div class="code" data-where="Новий сервер · root"><pre><code>dpkg-reconfigure -plow unattended-upgrades
+systemctl enable --now fail2ban</code></pre></div>
+  <p><b>Не закриваючи цю сесію</b>, відкрийте друге вікно й перевірте, що вхід працює:</p>
+  <div class="code" data-where="Ваш ПК · друге вікно"><pre><code>ssh deploy@IP_СЕРВЕРА</code></pre></div>
+  <h3>Вимкнути вхід по паролю</h3>
+  <div class="danger">Робіть це <b>тільки</b> після успішного входу по ключу в другому вікні. Інакше можна втратити доступ до сервера.</div>
+  <div class="code" data-where="Новий сервер · deploy"><pre><code>printf 'PasswordAuthentication no\nPermitRootLogin no\n' | sudo tee /etc/ssh/sshd_config.d/00-formula.conf
+sudo sshd -t &amp;&amp; sudo systemctl restart ssh</code></pre></div>
+</section>
+
+<section id="firewall">
+  <h2>3. Файрвол і swap</h2>
+  <div class="code" data-where="Новий сервер · deploy"><pre><code>sudo ufw allow OpenSSH
+sudo ufw allow 80,443/tcp
+sudo ufw enable
+sudo ufw status</code></pre></div>
+  <div class="warn"><b>Docker обходить ufw.</b> Будь-який порт, опублікований контейнером (<code>ports:</code>), відкритий назовні, навіть якщо ufw його забороняє. У проді порти публікує тільки <code>nginx</code> (80 і 443). Не додавайте <code>ports: '5432:5432'</code> для бази: вона стане доступною всьому інтернету.</div>
+  <p>Якщо RAM 4 ГБ або менше, додайте swap, інакше збірка Next.js може впасти:</p>
+  <div class="code" data-where="Новий сервер · deploy"><pre><code>sudo fallocate -l 4G /swapfile
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+free -h</code></pre></div>
+</section>
+
+<!-- ───────────────────────── 3 ───────────────────────── -->
+<div class="rubric" data-rubric="Встановлення">Встановлення</div>
+
+<section id="docker">
+  <h2>4. Docker Engine і Compose</h2>
+  <p>Ставимо з офіційного apt-репозиторію Docker. Швидкий скрипт <code>get.docker.com</code> сама документація Docker не радить для продакшену. Актуальна інструкція: <a href="https://docs.docker.com/engine/install/ubuntu/" target="_blank" rel="noopener">docs.docker.com/engine/install/ubuntu</a>.</p>
+  <h3>Прибрати конфліктні пакети</h3>
+  <div class="code" data-where="Новий сервер · deploy"><pre><code>sudo apt remove $(dpkg --get-selections docker.io docker-compose docker-compose-v2 docker-doc docker-buildx podman-docker containerd runc | cut -f1)</code></pre></div>
+  <p>Якщо apt напише, що нічого з цього не встановлено, це нормально.</p>
+  <h3>Додати репозиторій Docker</h3>
+  <div class="code" data-where="Новий сервер · deploy"><pre><code>sudo apt update
+sudo apt install ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+
+sudo tee /etc/apt/sources.list.d/docker.sources &lt;&lt;EOF
+Types: deb
+URIs: https://download.docker.com/linux/ubuntu
+Suites: $(. /etc/os-release &amp;&amp; echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+
+sudo apt update</code></pre></div>
+  <h3>Встановити й перевірити</h3>
+  <div class="code" data-where="Новий сервер · deploy"><pre><code>sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo systemctl enable --now docker.service containerd.service
+sudo docker run hello-world</code></pre></div>
+  <h3>Docker без sudo</h3>
+  <div class="code" data-where="Новий сервер · deploy"><pre><code>sudo usermod -aG docker deploy
+exit</code></pre></div>
+  <p>Зайдіть знову, щоб нова група запрацювала:</p>
+  <div class="code" data-where="Новий сервер · deploy (після повторного входу)"><pre><code>docker run hello-world
+docker compose version</code></pre></div>
+  <div class="note">Група <code>docker</code> дає фактично права root. Додавайте в неї тільки довірених користувачів.</div>
+</section>
+
+<section id="code">
+  <h2>5. Код на сервері</h2>
+  <h3>Ключ доступу до приватного репозиторію</h3>
+  <div class="code" data-where="Новий сервер · deploy"><pre><code>ssh-keygen -t ed25519 -f ~/.ssh/formula_deploy -N ""
+cat ~/.ssh/formula_deploy.pub</code></pre></div>
+  <p>Додайте виведений рядок у GitHub: репозиторій → <b>Settings → Deploy keys → Add deploy key</b>. Право запису не вмикайте.</p>
+  <div class="code" data-where="Новий сервер · deploy"><pre><code>cat &gt;&gt; ~/.ssh/config &lt;&lt;'EOF'
+Host github.com
+  IdentityFile ~/.ssh/formula_deploy
+  IdentitiesOnly yes
+EOF
+chmod 600 ~/.ssh/config</code></pre></div>
+  <h3>Клонування</h3>
+  <div class="code" data-where="Новий сервер · deploy"><pre><code>sudo mkdir -p /opt/formula
+sudo chown deploy:deploy /opt/formula
+git clone git@github.com:ВЛАСНИК/РЕПОЗИТОРІЙ.git /opt/formula
+cd /opt/formula
+ls deploy</code></pre></div>
+  <p>У списку мають бути <code>deploy.sh</code>, <code>backup.sh</code>, <code>restore.sh</code> і <code>init-letsencrypt.sh</code>. Якщо їх нема, зміни ще не злиті в головну гілку або не запушені.</p>
+  <div class="ok">Усі подальші команди виконуються з теки <code>/opt/formula</code>.</div>
+</section>
+
+<!-- ───────────────────────── 4 ───────────────────────── -->
+<div class="rubric" data-rubric="Налаштування">Налаштування</div>
+
+<section id="env">
+  <h2>6. Файл <code>.env.production</code></h2>
+  <div class="code" data-where="Новий сервер · /opt/formula"><pre><code>cp .env.production.example .env.production
+chmod 600 .env.production</code></pre></div>
+  <h3>Згенерувати секрети</h3>
+  <div class="code" data-where="Новий сервер"><pre><code>echo "POSTGRES_PASSWORD=$(openssl rand -hex 32)"
+echo "JWT_ACCESS_SECRET=$(openssl rand -hex 48)"
+echo "JWT_REFRESH_SECRET=$(openssl rand -hex 48)"
+echo "TELEGRAM_WEBHOOK_SECRET=$(openssl rand -hex 24)"</code></pre></div>
+  <p>Скопіюйте значення у файл:</p>
+  <div class="code" data-where="Новий сервер"><pre><code>nano .env.production</code></pre></div>
+  <p>Зберегти в nano: <code>Ctrl+O</code>, <code>Enter</code>, вийти: <code>Ctrl+X</code>.</p>
+  <div class="table"><table>
+    <tr><th>Змінна</th><th>Значення для цього сайту</th></tr>
+    <tr><td><code>DOMAIN</code></td><td><code>formulachem.com.ua</code></td></tr>
+    <tr><td><code>API_DOMAIN</code></td><td><code>api.formulachem.com.ua</code></td></tr>
+    <tr><td><code>WWW_DOMAIN</code></td><td><code>www.formulachem.com.ua</code> (або порожньо)</td></tr>
+    <tr><td><code>COOKIE_DOMAIN</code></td><td><code>formulachem.com.ua</code>. Без нього після входу сайт вас «не бачить»</td></tr>
+    <tr><td><code>LETSENCRYPT_EMAIL</code></td><td>ваша пошта</td></tr>
+    <tr><td><code>POSTGRES_PASSWORD</code></td><td>тільки літери, цифри й <code>. _ ~ -</code>. Використовуйте <code>-hex</code>, <b>не</b> <code>-base64</code></td></tr>
+    <tr><td><code>JWT_ACCESS_SECRET</code>, <code>JWT_REFRESH_SECRET</code></td><td>два різні, від 32 символів. При перенесенні візьміть старі</td></tr>
+    <tr><td><code>GOOGLE_CLIENT_ID</code>, <code>GOOGLE_CLIENT_SECRET</code></td><td>обидва або жодного (<a href="#google">Google</a>)</td></tr>
+    <tr><td><code>TELEGRAM_*</code></td><td>порожній токен вимикає бота (<a href="#telegram">Telegram</a>)</td></tr>
+    <tr><td><code>RESEND_API_KEY</code>, <code>MAIL_*</code></td><td>порожній ключ вимикає листи (<a href="#email">Пошта</a>)</td></tr>
+    <tr><td><code>STORAGE_DRIVER</code>, <code>S3_*</code></td><td>де лежать файли: <code>local</code> або <code>s3</code> (<a href="#storage-choice">сховище</a>). Якщо файли вже є, спершу <a href="#storage-move">перенесіть їх</a></td></tr>
+    <tr><td><code>POSTGRES_VERSION</code></td><td><code>16</code> або <code>17</code>. Задається <b>до першого запуску</b> (<a href="#pg-upgrade">оновлення версії</a>)</td></tr>
+  </table></div>
+  <div class="note">Скрипти деплою перевіряють цей файл і зупиняються з поясненням, якщо щось не так. Збережіть його копію в менеджері паролів: у бекапи він не входить, а в git його не комітять.</div>
+</section>
+
+<section id="google">
+  <h2>7. Google-вхід</h2>
+  <ol>
+    <li>Відкрийте <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Google Cloud Console → Credentials</a> і виберіть проєкт.</li>
+    <li>Налаштуйте екран згоди (OAuth consent screen / Google Auth Platform). Щоб входити могли всі, а не тільки тестові користувачі, статус публікації має бути <b>In production</b>.</li>
+    <li>Відкрийте або створіть OAuth client типу <b>Web application</b>.</li>
+    <li>У <b>Authorized redirect URIs</b> додайте адресу нижче й натисніть <b>Save</b>.</li>
+    <li>Перенесіть Client ID і Client secret у <code>.env.production</code>.</li>
+  </ol>
+  <div class="code" data-where="Google Console"><pre><code>https://api.formulachem.com.ua/api/auth/google/callback</code></pre></div>
+  <p>Адреса має збігатися символ у символ: <code>https</code>, піддомен <code>api</code>, без слеша в кінці. Зміни в Google можуть діяти кілька хвилин. Для локальної розробки окремо додайте <code>http://localhost:4000/api/auth/google/callback</code>.</p>
+</section>
+
+<section id="telegram">
+  <h2>8. Telegram-бот (необов'язково)</h2>
+  <ol>
+    <li>Напишіть <b>@BotFather</b>, команда <code>/newbot</code>. Для діючого бота візьміть старий токен.</li>
+    <li><code>TELEGRAM_BOT_TOKEN</code>: отриманий токен.</li>
+    <li><code>TELEGRAM_BOT_USERNAME</code>: ім'я бота без <code>@</code>.</li>
+    <li><code>TELEGRAM_MODE=webhook</code>, <code>TELEGRAM_WEBHOOK_SECRET</code>: від 16 випадкових символів.</li>
+  </ol>
+  <div class="warn">Один бот працює тільки з одним сервером. Під час репетиції перенесення лишіть токен порожнім.</div>
+</section>
+
+<section id="email">
+  <h2>9. Пошта через Resend (необов'язково)</h2>
+  <ol>
+    <li>У кабінеті <a href="https://resend.com" target="_blank" rel="noopener">Resend</a> додайте домен і створіть у DNS усі записи, які він покаже. Дочекайтесь статусу Verified.</li>
+    <li>Створіть API key і впишіть у <code>RESEND_API_KEY</code>.</li>
+    <li><code>MAIL_FROM=Formula &lt;noreply@formulachem.com.ua&gt;</code> (без лапок), <code>MAIL_REPLY_TO</code>: пошта для відповідей.</li>
+  </ol>
+  <p>Токен Google Search Console, якщо потрібен, іде в <code>GOOGLE_SITE_VERIFICATION</code> (метод «HTML tag»).</p>
+</section>
+
+<!-- ───────────────────────── 5 ───────────────────────── -->
+<div class="rubric" data-rubric="PostgreSQL">PostgreSQL і Redis</div>
+
+<section id="pg-install">
+  <h2>PostgreSQL у Docker: як «встановити»</h2>
+  <div class="ok"><b>Окремо встановлювати PostgreSQL на сервер не потрібно.</b> <code>apt install postgresql</code> не робіть. Docker сам завантажує образ <code>postgres:16-alpine</code> і запускає його під час деплою.</div>
+  <p>Що відбувається автоматично:</p>
+  <ol>
+    <li>Під час <b>першого</b> запуску створюються користувач <code>formula</code>, база <code>formula</code> і пароль із <code>POSTGRES_PASSWORD</code>.</li>
+    <li>Дані зберігаються в томі <code>formula_postgres_data</code> і переживають перезапуски та оновлення.</li>
+    <li>Сервіс <code>migrate</code> створює й оновлює таблиці з <code>apps/api/db/migrations</code>.</li>
+    <li>Api підключається всередині Docker-мережі за адресою <code>postgres:5432</code>. Назовні порт закритий.</li>
+  </ol>
+  <p>Якщо хочете підняти й перевірити тільки базу до повного деплою:</p>
+  <div class="code" data-where="Новий сервер · /opt/formula"><pre><code>docker compose -f docker-compose.prod.yml --env-file .env.production up -d postgres
+docker compose -f docker-compose.prod.yml --env-file .env.production ps postgres</code></pre></div>
+  <p>Статус має стати <code>healthy</code>.</p>
+  <div class="warn"><code>POSTGRES_PASSWORD</code> застосовується <b>тільки під час першого запуску</b>. Якщо змінити його у файлі пізніше, пароль у базі не зміниться й api не підключиться. Дивіться <a href="#pg-password">зміну пароля</a>.</div>
+</section>
+
+<section id="fc">
+  <h2>Коротка команда <code>fc</code></h2>
+  <p>Щоб не писати довгу команду Compose щоразу, додайте alias. Далі в гайді <code>fc</code> означає саме її.</p>
+  <div class="code" data-where="Новий сервер · deploy"><pre><code>echo "alias fc='docker compose -f /opt/formula/docker-compose.prod.yml --env-file /opt/formula/.env.production'" &gt;&gt; ~/.bashrc
+source ~/.bashrc</code></pre></div>
+</section>
+
+<section id="pg-work">
+  <h2>Робота з базою</h2>
+  <div class="code" data-where="Новий сервер · консоль psql"><pre><code>fc exec postgres psql -U formula -d formula</code></pre></div>
+  <div class="table"><table>
+    <tr><th>У psql</th><th>Що робить</th></tr>
+    <tr><td><code>\dt</code></td><td>список таблиць</td></tr>
+    <tr><td><code>\d users</code></td><td>структура таблиці</td></tr>
+    <tr><td><code>SELECT count(*) FROM users;</code></td><td>кількість користувачів</td></tr>
+    <tr><td><code>SELECT name, applied_at FROM schema_migrations ORDER BY name;</code></td><td>застосовані міграції</td></tr>
+    <tr><td><code>SELECT pg_size_pretty(pg_database_size('formula'));</code></td><td>розмір бази</td></tr>
+    <tr><td><code>SHOW server_version;</code></td><td>версія PostgreSQL</td></tr>
+    <tr><td><code>\q</code></td><td>вийти</td></tr>
+  </table></div>
+  <p>Міграції запускаються самі під час деплою. Вручну:</p>
+  <div class="code" data-where="Новий сервер"><pre><code>fc run --rm migrate</code></pre></div>
+</section>
+
+<section id="pg-gui">
+  <h2>DBeaver або pgAdmin з вашого комп'ютера</h2>
+  <p>Порт бази назовні не відкриваємо, а робимо SSH-тунель. Спершу дізнайтесь внутрішню адресу контейнера:</p>
+  <div class="code" data-where="Новий сервер"><pre><code>docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' formula-postgres-1</code></pre></div>
+  <p>Відкрийте тунель і не закривайте це вікно, поки працюєте:</p>
+  <div class="code" data-where="Ваш ПК"><pre><code>ssh -N -L 15432:IP_КОНТЕЙНЕРА:5432 deploy@IP_СЕРВЕРА</code></pre></div>
+  <div class="table"><table>
+    <tr><th>Поле в DBeaver</th><th>Значення</th></tr>
+    <tr><td>Host / Port</td><td><code>localhost</code> / <code>15432</code></td></tr>
+    <tr><td>Database / User</td><td><code>formula</code> / <code>formula</code></td></tr>
+    <tr><td>Password</td><td><code>POSTGRES_PASSWORD</code></td></tr>
+  </table></div>
+  <div class="note">Після перестворення контейнера його внутрішня адреса може змінитися. Тоді повторіть першу команду.</div>
+</section>
+
+<section id="pg-password">
+  <h2>Зміна пароля бази</h2>
+  <ol>
+    <li>Згенеруйте новий пароль: <code>openssl rand -hex 32</code>.</li>
+    <li>Відкрийте psql і виконайте <code>\password formula</code>. Команда попросить пароль двічі й не залишить його в історії.</li>
+    <li>Впишіть той самий пароль у <code>.env.production</code>.</li>
+    <li>Перезапустіть сайт командою <code>bash deploy/deploy.sh</code>.</li>
+  </ol>
+  <p>Кроки 2–4 робіть без перерви: після зміни пароля старий api не зможе відкривати нові з'єднання з базою.</p>
+</section>
+
+<section id="pg-upgrade">
+  <h2>Оновлення версії PostgreSQL (16 → 17)</h2>
+  <div class="danger">Просто змінити <code>POSTGRES_VERSION</code> на сервері з даними <b>не можна</b>: новий контейнер не відкриє файли старої версії. Потрібні дамп і відновлення. Крок 4 видаляє том бази. Версії 18 і новіші цей compose не підтримує.</div>
+  <p><b>1.</b> Зупиніть сайт і зробіть свіжий бекап:</p>
+  <div class="code" data-where="Новий сервер"><pre><code>fc stop api web
+bash deploy/backup.sh</code></pre></div>
+  <p><b>2.</b> Скопіюйте обидва свіжі архіви на інший комп'ютер і перевірте, що вони там є.</p>
+  <div class="code" data-where="Ваш ПК"><pre><code>scp "deploy@IP_СЕРВЕРА:/opt/formula/backups/*ДАТА*" .</code></pre></div>
+  <p><b>3.</b> Зупиніть стек (без <code>-v</code>!):</p>
+  <div class="code" data-where="Новий сервер"><pre><code>fc down</code></pre></div>
+  <p><b>4.</b> Видаліть <b>тільки</b> том бази. Том із файлами <code>formula_uploads</code> не чіпайте.</p>
+  <div class="code" data-where="Новий сервер · незворотно"><pre><code>docker volume rm formula_postgres_data</code></pre></div>
+  <p><b>5.</b> Поставте <code>POSTGRES_VERSION=17</code> у <code>.env.production</code>, а потім відновіть базу:</p>
+  <div class="code" data-where="Новий сервер"><pre><code>SKIP_BACKUP=1 bash deploy/restore.sh backups/db-ДАТА.sql.gz
+bash deploy/deploy.sh --no-backup</code></pre></div>
+  <p><b>Відкат:</b> повторіть кроки 3–5 зі значенням <code>POSTGRES_VERSION=16</code> і тим самим дампом.</p>
+</section>
+
+<section id="redis">
+  <h2>Redis</h2>
+  <p>Також встановлюється сам, нічого налаштовувати не треба. Пароля нема, бо він доступний тільки всередині Docker-мережі. Перевірка:</p>
+  <div class="code" data-where="Новий сервер"><pre><code>fc exec redis redis-cli ping</code></pre></div>
+  <p>Відповідь: <code>PONG</code>.</p>
+</section>
+
+<!-- ───────────────────────── storage ───────────────────────── -->
+<div class="rubric" data-rubric="Файли">Файлове сховище (S3)</div>
+
+<section id="storage-choice">
+  <h2>Файлове сховище: що вибрати</h2>
+  <p>Відео, PDF і картинки можна тримати на диску сервера (<code>STORAGE_DRIVER=local</code>, так за замовчуванням) або в S3-сумісному сховищі (<code>s3</code>). З S3 api тільки перевіряє, чи має учень доступ, і видає тимчасове посилання. Саме відео браузер завантажує напряму зі сховища, не через ваш сервер.</p>
+  <p><b>Рекомендація: Cloudflare R2.</b> Для відеоуроків головна витрата зазвичай не зберігання, а трафік, а в R2 вихідний трафік безкоштовний. У Cloudflare також є вузол мережі в Києві; це не означає, що самі файли зберігаються в Україні.</p>
+  <div class="table"><table>
+    <tr><th>Сервіс</th><th>Ціна за офіційною сторінкою на 01.12.2026</th><th>Особливості</th></tr>
+    <tr><td><a href="https://developers.cloudflare.com/r2/pricing/" target="_blank" rel="noopener">Cloudflare R2</a></td><td>$0,015 за ГБ на місяць, перші 10 ГБ безкоштовно, трафік назовні безкоштовний. Операції понад безкоштовний ліміт платні</td><td>нема версіонування файлів</td></tr>
+    <tr><td><a href="https://www.hetzner.com/storage/object-storage/" target="_blank" rel="noopener">Hetzner Object Storage</a></td><td>€6,49 на місяць без ПДВ, включено 1 ТБ зберігання й 1 ТБ трафіку</td><td>Німеччина та Фінляндія, є версіонування</td></tr>
+    <tr><td><a href="https://www.backblaze.com/cloud-storage/pricing" target="_blank" rel="noopener">Backblaze B2</a></td><td>від $6,95 за ТБ на місяць; безкоштовний трафік до 3× обсягу зберігання, далі $0,01 за ГБ</td><td>найдешевше зберігання з цих трьох</td></tr>
+  </table></div>
+  <p>Приклад для R2: 100 ГБ відео коштують приблизно (100 − 10) × $0,015 ≈ <b>$1,35 на місяць</b>, скільки б учні їх не дивилися. Операції невеликої школи зазвичай вкладаються в безкоштовний ліміт. Перед оплатою звірте ціни на сторінці сервісу.</p>
+  <p>Код використовує стандартний S3 API, тому підійде будь-який із цих сервісів або AWS S3: змінюються тільки змінні <code>S3_*</code>.</p>
+  <div class="note"><b>Що варто знати.</b> Тимчасове посилання працює без входу в акаунт, доки не закінчиться його термін: для відео 4 години, для інших файлів 10 хвилин. Учень, який навмисно скопіює таке посилання, зможе ним поділитися на цей час. Завантаження з адмінки, як і раніше, йде через сервер, тому на диску має бути вільне місце під найбільший файл. Відео віддається тим файлом, який завантажили: різні якості під повільний інтернет сховище не створює.</div>
+</section>
+
+<section id="storage-r2">
+  <h2>Налаштування Cloudflare R2</h2>
+  <ol>
+    <li>Увійдіть у <a href="https://dash.cloudflare.com" target="_blank" rel="noopener">кабінет Cloudflare</a> → <b>R2 Object Storage</b>. Cloudflare може попросити додати спосіб оплати.</li>
+    <li><b>Create bucket</b>, назва наприклад <code>formula-files</code>. Якщо пропонують регіон, оберіть Європу.</li>
+    <li><b>Публічний доступ не вмикайте:</b> ні <code>r2.dev</code>, ні власний домен. Бакет має лишатися приватним. CORS для роботи сайту не потрібен.</li>
+    <li>У налаштуваннях API-токенів R2 створіть токен з правом <b>Object Read &amp; Write</b> тільки для цього бакета.</li>
+    <li>Скопіюйте <b>Access Key ID</b>, <b>Secret Access Key</b> та адресу S3 API. Секрет показують один раз.</li>
+  </ol>
+  <div class="code" data-where="Новий сервер · .env.production"><pre><code>STORAGE_DRIVER=local
+S3_ENDPOINT=https://ACCOUNT_ID.r2.cloudflarestorage.com
+S3_REGION=auto
+S3_BUCKET=formula-files
+S3_ACCESS_KEY_ID=КЛЮЧ
+S3_SECRET_ACCESS_KEY=СЕКРЕТ
+S3_FORCE_PATH_STYLE=false</code></pre></div>
+  <p>Для <b>нового сайту без файлів</b> одразу поставте <code>STORAGE_DRIVER=s3</code> і запустіть <code>bash deploy/deploy.sh</code>. Якщо файли вже є, залиште <code>local</code> і виконайте наступний розділ.</p>
+</section>
+
+<section id="storage-move">
+  <h2>Перенесення наявних файлів у S3</h2>
+  <p><b>1.</b> Заповніть <code>S3_*</code>, залишивши <code>STORAGE_DRIVER=local</code>, і оновіть контейнери. Сайт працює як раніше.</p>
+  <div class="code" data-where="Новий сервер · /opt/formula"><pre><code>bash deploy/deploy.sh</code></pre></div>
+  <p><b>2.</b> Скопіюйте файли. Команду можна запускати повторно: вже скопійоване пропускається, нічого не видаляється.</p>
+  <div class="code" data-where="Новий сервер"><pre><code>fc run --rm --no-deps api node scripts/storage-sync.mjs</code></pre></div>
+  <p>Наприкінці має бути <code>Problems: 0</code>. Якщо є проблеми, спершу виправте їх.</p>
+  <p><b>3.</b> Поставте <code>STORAGE_DRIVER=s3</code> у <code>.env.production</code> і відразу виконайте:</p>
+  <div class="code" data-where="Новий сервер · /opt/formula"><pre><code>bash deploy/deploy.sh
+docker compose -f docker-compose.prod.yml --env-file .env.production run --rm --no-deps api node scripts/storage-sync.mjs
+docker compose -f docker-compose.prod.yml --env-file .env.production run --rm --no-deps api node scripts/storage-sync.mjs --check</code></pre></div>
+  <p>Друга команда докопіює те, що встигли завантажити під час перемикання. Поки вона не завершилась, такі нові файли можуть не відкриватися, тому перемикайтеся, коли ніхто нічого не завантажує.</p>
+  <p><b>4.</b> Перевірте в браузері відео (з перемотуванням), PDF, картинки в уроках, аватар і завантаження нового файлу. Лог api має містити рядок <code>S3 bucket is reachable</code>:</p>
+  <div class="code" data-where="Новий сервер"><pre><code>fc logs api | grep "File storage"</code></pre></div>
+  <h3>Повернутися на диск сервера</h3>
+  <div class="code" data-where="Новий сервер"><pre><code>fc run --rm --no-deps api node scripts/storage-sync.mjs --download</code></pre></div>
+  <p>Коли буде <code>Problems: 0</code>, поставте <code>STORAGE_DRIVER=local</code> і запустіть <code>bash deploy/deploy.sh</code>.</p>
+  <div class="warn">Копії на диску не видаляються самі. Тримайте їх щонайменше кілька тижнів і поки не налаштуєте копію бакета. Лише після цього звільняйте місце.</div>
+</section>
+
+<section id="storage-backup">
+  <h2>Копія файлів із S3</h2>
+  <div class="danger"><b><code>deploy/backup.sh</code> не копіює бакет.</b> У режимі S3 він зберігає базу, а файлів у архіві нема. R2 не має версіонування: видалений у сховищі файл назад не повернути. Потрібна окрема копія.</div>
+  <div class="code" data-where="Новий сервер · deploy"><pre><code>sudo apt install -y rclone
+rclone config</code></pre></div>
+  <p>Створіть два підключення: <code>r2</code> (тип S3, провайдер Cloudflare, ваші ключі та endpoint) і <code>offsite</code> (інший сервіс, бажано не той самий акаунт). Нічна копія для <code>crontab -e</code>:</p>
+  <div class="code" data-where="crontab"><pre><code>0 5 * * * rclone copy r2:formula-files offsite:formula-files --immutable &gt;&gt; /home/deploy/formula-backup.log 2&gt;&amp;1</code></pre></div>
+  <p><code>rclone copy</code> не видаляє файли в копії, а <code>--immutable</code> не дає перезаписати вже скопійовані. Раз на кілька місяців перевіряйте, чи файл із копії відкривається.</p>
+</section>
+
+<!-- ───────────────────────── 6 ───────────────────────── -->
+<div class="rubric" data-rubric="Запуск">Запуск нового сайту</div>
+
+<section id="dns">
+  <h2>10. DNS</h2>
+  <p>Створіть A-записи, що вказують на IP нового сервера:</p>
+  <div class="table"><table>
+    <tr><th>Тип</th><th>Ім'я</th><th>Значення</th></tr>
+    <tr><td>A</td><td><code>@</code></td><td>IP сервера</td></tr>
+    <tr><td>A</td><td><code>api</code></td><td>IP сервера</td></tr>
+    <tr><td>A</td><td><code>www</code></td><td>IP сервера</td></tr>
+  </table></div>
+  <p>Видаліть AAAA-записи, які ведуть на стару адресу. Записи пошти (MX, TXT) не чіпайте. Перевірка:</p>
+  <div class="code" data-where="Новий сервер"><pre><code>for host in formulachem.com.ua api.formulachem.com.ua www.formulachem.com.ua; do
+  echo "$host -&gt; $(getent ahostsv4 $host | awk 'NR==1{print $1}')"
+done</code></pre></div>
+</section>
+
+<section id="ssl">
+  <h2>11. SSL-сертифікат</h2>
+  <p>Один сертифікат покриває всі три імена. Спочатку репетиція, яка не витрачає ліміти Let's Encrypt, потім справжній:</p>
+  <div class="code" data-where="Новий сервер · /opt/formula"><pre><code>STAGING=1 bash deploy/init-letsencrypt.sh</code></pre></div>
+  <p>Якщо вона закінчилась словом <code>Done</code>:</p>
+  <div class="code" data-where="Новий сервер · /opt/formula"><pre><code>bash deploy/init-letsencrypt.sh</code></pre></div>
+  <div class="table"><table>
+    <tr><th>Режим</th><th>Коли</th></tr>
+    <tr><td><code>SELF_SIGNED=1</code></td><td>тестувати до перемикання DNS</td></tr>
+    <tr><td><code>STAGING=1</code></td><td>репетиція отримання сертифіката</td></tr>
+    <tr><td><code>FORCE=1</code></td><td>замінити вже наявний справжній сертифікат (наприклад, після додавання домену)</td></tr>
+  </table></div>
+  <p>Далі сертифікат оновлюється сам: <code>certbot</code> перевіряє його двічі на добу, nginx перечитує кожні 6 годин.</p>
+</section>
+
+<section id="deploy">
+  <h2>12. Запуск сайту</h2>
+  <div class="code" data-where="Новий сервер · /opt/formula"><pre><code>bash deploy/deploy.sh</code></pre></div>
+  <p>Скрипт по черзі:</p>
+  <ol>
+    <li>перевіряє <code>.env.production</code> і наявність сертифіката;</li>
+    <li>збирає образи (перший раз це кілька хвилин);</li>
+    <li>робить бекап, якщо база вже працює;</li>
+    <li>застосовує міграції;</li>
+    <li>перезапускає сервіси й чекає, поки api та web стануть <code>healthy</code>.</li>
+  </ol>
+  <p>Якщо збірка або міграція впала, попередні контейнери api та web продовжують працювати.</p>
+</section>
+
+<section id="admin">
+  <h2>13. Перший адмін</h2>
+  <p>Тільки для нового сайту: при перенесенні адміни приїжджають разом із базою. Зареєструйтесь на сайті, а потім:</p>
+  <div class="code" data-where="Новий сервер"><pre><code>fc exec api node scripts/set-role.mjs your@email.com admin</code></pre></div>
+  <p>Ролі: <code>admin</code> (суперадмін), <code>subadmin</code> (обмежений, розділи видаються в адмінці), <code>student</code> (забрати права).</p>
+</section>
+
+<section id="verify">
+  <h2>14. Перевірка після запуску</h2>
+  <div class="code" data-where="Новий сервер"><pre><code>fc ps
+curl -s https://api.formulachem.com.ua/api/health
+curl -sI http://formulachem.com.ua | head -3
+echo | openssl s_client -connect formulachem.com.ua:443 -servername formulachem.com.ua 2&gt;/dev/null | openssl x509 -noout -subject -dates</code></pre></div>
+  <p>Перевірте автоматичне оновлення сертифіката:</p>
+  <div class="code" data-where="Новий сервер"><pre><code>fc run --rm --no-deps --entrypoint certbot certbot renew --dry-run --webroot -w /var/www/certbot</code></pre></div>
+  <div class="checklist" data-list="verify">
+    <label><input type="checkbox"><span>Усі сервіси <code>Up</code> / <code>healthy</code></span></label>
+    <label><input type="checkbox"><span><code>/api/health</code> відповідає <code>"status":"ok"</code></span></label>
+    <label><input type="checkbox"><span>http переадресовує на https, сертифікат дійсний</span></label>
+    <label><input type="checkbox"><span>Реєстрація та вхід по паролю</span></label>
+    <label><input type="checkbox"><span>Вхід через Google, після нього кабінет не просить увійти знову</span></label>
+    <label><input type="checkbox"><span>Картинки в уроках, відео, PDF</span></label>
+    <label><input type="checkbox"><span>Завантаження файлу в адмінці</span></label>
+    <label><input type="checkbox"><span>Сповіщення й чат</span></label>
+    <label><input type="checkbox"><span>Лист приходить, Telegram-бот відповідає (якщо увімкнені)</span></label>
+  </div>
+</section>
+
+<!-- ───────────────────────── 7 ───────────────────────── -->
+<div class="rubric" data-rubric="Перенесення">Перенесення зі старого сервера (PM2)</div>
+
+<section id="migration-rehearsal">
+  <h2>А. Репетиція (старий сайт працює далі)</h2>
+  <p>Переносяться дві речі: <b>база даних</b> і <b>завантажені файли</b>. Одне без іншого не працює.</p>
+  <div class="note">За день до перенесення зменшіть TTL DNS-записів <code>@</code>, <code>api</code>, <code>www</code> до 300 секунд.</div>
+  <p><b>1. Новий сервер.</b> Виконайте кроки 1–6. У <code>.env.production</code> перенесіть зі старого <code>apps/api/.env</code> значення <code>JWT_*</code> (тоді нікого не викине з акаунта) і <code>GOOGLE_*</code>. <b><code>TELEGRAM_BOT_TOKEN</code> і <code>RESEND_API_KEY</code> поки лишіть порожніми</b>, щоб тестовий сервер не перехопив бота й не розіслав листи.</p>
+  <p><b>2. Старий сервер,</b> тека проєкту. Скрипт тільки читає дані. Якщо його там ще нема, зробіть <code>git pull</code> або скопіюйте файл у <code>deploy/</code>.</p>
+  <div class="code" data-where="Старий сервер"><pre><code>bash deploy/export-from-old-server.sh</code></pre></div>
+  <p>Скрипт покаже версію PostgreSQL і кількість файлів. Якщо версія 17, поставте на новому сервері <code>POSTGRES_VERSION=17</code> <b>до першого запуску</b>.</p>
+  <div class="note">Якщо скрипт не знайшов базу чи файли, передайте їх явно: <code>DATABASE_URL=… STORAGE_DIR=/повний/шлях bash deploy/export-from-old-server.sh</code>.</div>
+  <p><b>3. Копіювання.</b> Спершу створіть теку на новому сервері:</p>
+  <div class="code" data-where="Новий сервер · /opt/formula"><pre><code>mkdir -p backups</code></pre></div>
+  <div class="code" data-where="Старий сервер · тека проєкту"><pre><code>scp backups/db-ДАТА.sql.gz backups/uploads-ДАТА.tar.gz deploy@IP_НОВОГО:/opt/formula/backups/</code></pre></div>
+  <p>Оскільки на новому сервері вхід тільки по ключу, старому серверу потрібен свій ключ. Простіший варіант: скачати файли на ПК, а з нього завантажити на новий сервер:</p>
+  <div class="code" data-where="Ваш ПК"><pre><code>scp "КОРИСТУВАЧ@IP_СТАРОГО:/ШЛЯХ_ДО_ПРОЄКТУ/backups/*ДАТА*" .
+scp db-ДАТА.sql.gz uploads-ДАТА.tar.gz deploy@IP_НОВОГО:/opt/formula/backups/</code></pre></div>
+  <p><b>4. Новий сервер,</b> з тимчасовим самопідписаним сертифікатом:</p>
+  <div class="code" data-where="Новий сервер · /opt/formula"><pre><code>SELF_SIGNED=1 bash deploy/init-letsencrypt.sh
+bash deploy/restore.sh backups/db-ДАТА.sql.gz backups/uploads-ДАТА.tar.gz
+bash deploy/deploy.sh --no-backup</code></pre></div>
+  <p><code>restore.sh</code> попросить ввести домен для підтвердження.</p>
+  <p><b>5. Перевірка до перемикання DNS.</b> Тимчасово додайте рядок у файл <code>hosts</code> на своєму ПК (Windows: <code>C:\Windows\System32\drivers\etc\hosts</code>, редагувати від адміністратора):</p>
+  <div class="code" data-where="Ваш ПК · файл hosts"><pre><code>IP_НОВОГО formulachem.com.ua api.formulachem.com.ua www.formulachem.com.ua</code></pre></div>
+  <ul>
+    <li>Відкрийте <b>вікно інкогніто</b>.</li>
+    <li><b>Спочатку</b> зайдіть на <code>https://api.formulachem.com.ua/api/health</code> і прийміть попередження про сертифікат. Без цього сайт не достукається до api.</li>
+    <li>Потім відкрийте <code>https://formulachem.com.ua</code> і теж прийміть попередження.</li>
+    <li>Перевірте вхід по паролю, уроки з картинками, відео, PDF і адмінку.</li>
+    <li><b>Приберіть рядок із <code>hosts</code>.</b></li>
+  </ul>
+</section>
+
+<section id="migration-cutover">
+  <h2>Б. Перемикання (запланований простій)</h2>
+  <div class="warn">Усе, що створене на тестовому сервері під час репетиції, на кроці 2 буде замінене свіжими даними зі старого.</div>
+  <p><b>1. Старий сервер:</b> зупиніть застосунок, щоб дані більше не змінювались, і зробіть фінальний експорт:</p>
+  <div class="code" data-where="Старий сервер"><pre><code>pm2 stop all
+bash deploy/export-from-old-server.sh</code></pre></div>
+  <p>Якщо на сервері PM2 крутяться й інші проєкти, замість <code>all</code> назвіть тільки процеси Formula (список: <code>pm2 ls</code>).</p>
+  <p><b>2. Новий сервер:</b> скопіюйте <b>свіжі</b> архіви й відновіть:</p>
+  <div class="code" data-where="Новий сервер · /opt/formula"><pre><code>bash deploy/restore.sh backups/db-СВІЖА_ДАТА.sql.gz backups/uploads-СВІЖА_ДАТА.tar.gz</code></pre></div>
+  <p><b>3.</b> Змініть A-записи <code>@</code>, <code>api</code>, <code>www</code> на IP нового сервера й дочекайтесь, поки <a href="#dns">перевірка DNS</a> покаже нову адресу.</p>
+  <p><b>4. Новий сервер:</b> впишіть у <code>.env.production</code> значення <code>TELEGRAM_*</code> і <code>RESEND_API_KEY</code>, а потім:</p>
+  <div class="code" data-where="Новий сервер · /opt/formula"><pre><code>bash deploy/init-letsencrypt.sh
+bash deploy/deploy.sh --no-backup</code></pre></div>
+  <p><b>5.</b> Пройдіть <a href="#verify">чекліст перевірки</a>. Telegram: <code>fc logs api | grep -i telegram</code>.</p>
+  <h3>Якщо щось пішло не так</h3>
+  <p>Поки на новому сервері ніхто нічого не створив, поверніть DNS на стару адресу й виконайте на старому сервері <code>pm2 start all</code>.</p>
+  <div class="danger">Після успішного перенесення <b>не запускайте старий api знову</b>: дані розійдуться, а бот почне конфліктувати. Сам старий сервер потримайте кілька днів як резерв.</div>
+</section>
+
+<section id="same-server">
+  <h2>Якщо Docker ставиться на той самий сервер</h2>
+  <p>Порти 80 і 443 там уже зайняті системним nginx, тому репетиція паралельно зі старим сайтом на цих портах неможлива. Потрібне технічне вікно:</p>
+  <ol>
+    <li>Встановіть Docker, заповніть <code>.env.production</code> і заздалегідь зберіть образи: <code>docker compose -f docker-compose.prod.yml --env-file .env.production build</code>. Дивіться, чи вистачає RAM і диска.</li>
+    <li><code>pm2 stop all</code>, потім <code>bash deploy/export-from-old-server.sh</code>.</li>
+    <li>Звільніть порти: <code>sudo systemctl disable --now nginx</code>. Якщо цей nginx обслуговує й інші сайти, вони теж зупиняться, тож у такому разі цей шлях не підходить.</li>
+    <li><code>bash deploy/init-letsencrypt.sh</code>, <code>bash deploy/restore.sh …</code>, <code>bash deploy/deploy.sh --no-backup</code>.</li>
+  </ol>
+  <p><b>Відкат:</b> <code>fc down</code> (без <code>-v</code>), <code>sudo systemctl enable --now nginx</code>, <code>pm2 start all</code>. Стару базу й теку <code>storage</code> не видаляйте, поки не переконаєтесь, що все працює.</p>
+</section>
+
+<!-- ───────────────────────── 8 ───────────────────────── -->
+<div class="rubric" data-rubric="Обслуговування">Обслуговування</div>
+
+<section id="update">
+  <h2>Оновлення сайту</h2>
+  <div class="code" data-where="Новий сервер"><pre><code>cd /opt/formula
+bash deploy/deploy.sh --pull</code></pre></div>
+  <p>Простій становить кілька секунд. Після зміни домену чи <code>GOOGLE_SITE_VERIFICATION</code> теж запустіть <code>deploy.sh</code>: ці значення вшиваються в збірку сайту.</p>
+  <h3>Відкат коду</h3>
+  <div class="code" data-where="Новий сервер"><pre><code>git log --oneline -10
+git checkout ПОПЕРЕДНІЙ_КОМІТ
+bash deploy/deploy.sh</code></pre></div>
+  <p>Повернутися на головну гілку: <code>git switch master</code>.</p>
+  <div class="warn">Міграції бази назад не відкочуються. Якщо вони зламали дані, відновіть бекап, який <code>deploy.sh</code> зробив перед ними.</div>
+</section>
+
+<section id="autodeploy">
+  <h2>Автодеплой з GitHub</h2>
+  <p>Після push у <code>master</code> GitHub Actions (<code>.github/workflows/deploy.yml</code>) перевіряє код (lint, typecheck, тести). Якщо все пройшло, він заходить на сервер по SSH і запускає <code>deploy.sh --pull</code>. Зміни тільки в <code>*.md</code> та <code>DEPLOY.html</code> деплой не запускають.</p>
+  <div class="note">Спершу сайт має хоч раз успішно задеплоїтися вручну. Налаштовуйте кроки саме в цьому порядку.</div>
+
+  <h3>1. Окремий ключ для GitHub</h3>
+  <p>Не віддавайте GitHub свій особистий ключ. Створіть новий. На запит passphrase двічі натисніть <code>Enter</code>.</p>
+  <div class="code" data-where="Ваш ПК · PowerShell"><pre><code>ssh-keygen -t ed25519 -f $env:USERPROFILE\.ssh\formula_actions -C github-actions
+Get-Content $env:USERPROFILE\.ssh\formula_actions.pub</code></pre></div>
+
+  <h3>2. Дозволити цьому ключу тільки деплой</h3>
+  <p>Увійдіть на сервер користувачем, під яким деплоїте (власник <code>/opt/formula</code> з доступом до Docker). Замініть <code>ПУБЛІЧНИЙ_КЛЮЧ</code> на весь рядок із кроку 1 (<code>ssh-ed25519 AAAA… github-actions</code>). Якщо проєкт в іншій теці, змініть шлях.</p>
+  <div class="code" data-where="Новий сервер"><pre><code>mkdir -p ~/.ssh &amp;&amp; chmod 700 ~/.ssh
+echo 'restrict,command="cd /opt/formula &amp;&amp; bash deploy/deploy.sh --pull" ПУБЛІЧНИЙ_КЛЮЧ' &gt;&gt; ~/.ssh/authorized_keys
+chmod 600 ~/.ssh/authorized_keys</code></pre></div>
+  <div class="ok"><code>restrict,command="…"</code> означає: з цим ключем сервер виконує <b>тільки</b> деплой. Відкрити консоль чи тунель ним не вдасться.</div>
+
+  <h3>3. Відбиток сервера</h3>
+  <p>Він захищає від підключення до чужого сервера. Отримайте рядок на ПК:</p>
+  <div class="code" data-where="Ваш ПК · PowerShell"><pre><code>ssh-keyscan -t ed25519 IP_СЕРВЕРА</code></pre></div>
+  <p>Порівняйте відбиток із тим, що показує сам сервер. Перша команда виконується на сервері, друга на ПК; значення <code>SHA256:…</code> мають збігатися.</p>
+  <div class="code" data-where="Новий сервер"><pre><code>ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</code></pre></div>
+  <div class="code" data-where="Ваш ПК · PowerShell"><pre><code>ssh-keyscan -t ed25519 IP_СЕРВЕРА | ssh-keygen -lf -</code></pre></div>
+
+  <h3>4. Секрети в GitHub</h3>
+  <p>Репозиторій → <b>Settings → Secrets and variables → Actions → New repository secret</b>:</p>
+  <div class="table"><table>
+    <tr><th>Назва</th><th>Значення</th></tr>
+    <tr><td><code>SSH_HOST</code></td><td>IP сервера, <b>такий самий</b>, як у кроці 3</td></tr>
+    <tr><td><code>SSH_USER</code></td><td>користувач із кроку 2</td></tr>
+    <tr><td><code>SSH_PRIVATE_KEY</code></td><td>весь вміст файлу <code>formula_actions</code> (без <code>.pub</code>), разом із рядками BEGIN та END</td></tr>
+    <tr><td><code>SSH_KNOWN_HOSTS</code></td><td>рядок із <code>ssh-keyscan</code> (крок 3)</td></tr>
+    <tr><td><code>SSH_PORT</code></td><td>тільки якщо SSH не на порту 22. Тоді додайте <code>-p ПОРТ</code> і до <code>ssh-keyscan</code></td></tr>
+  </table></div>
+  <p>Скопіювати приватний ключ у буфер обміну:</p>
+  <div class="code" data-where="Ваш ПК · PowerShell"><pre><code>Get-Content $env:USERPROFILE\.ssh\formula_actions -Raw | Set-Clipboard</code></pre></div>
+
+  <h3>5. Перевести на <code>master</code></h3>
+  <p>Файл workflow і Docker-скрипти мають бути в <code>master</code> на GitHub. Після злиття один раз перемкніть сервер.</p>
+  <div class="warn">Поки сервер стоїть на іншій гілці, деплой оновлює <b>саме її</b>, а не <code>master</code>, і в Actions усе одно буде зелена позначка.</div>
+  <div class="code" data-where="Новий сервер · /opt/formula"><pre><code>git fetch origin
+git switch master
+git pull --ff-only</code></pre></div>
+  <p>Потім у GitHub: <b>Actions → Deploy → Run workflow</b>. Зелена позначка означає, що все працює.</p>
+
+  <h3>Далі щоразу</h3>
+  <div class="code" data-where="Ваш ПК"><pre><code>git push origin master</code></pre></div>
+  <p>Хід деплою видно у вкладці <b>Actions</b>. Щоб кожен деплой чекав вашого підтвердження, додайте <b>Required reviewers</b> у <b>Settings → Environments → production</b> (для приватних репозиторіїв це залежить від тарифу GitHub).</p>
+
+  <h3>Якщо не працює</h3>
+  <div class="table"><table>
+    <tr><th>Помилка в Actions</th><th>Причина</th></tr>
+    <tr><td>впав job <code>check</code></td><td>помилка в коді. На сервері нічого не змінювалось</td></tr>
+    <tr><td><code>The secret … is not set</code></td><td>крок 4</td></tr>
+    <tr><td><code>Permission denied (publickey)</code></td><td>кроки 2 і 4: не той ключ або користувач</td></tr>
+    <tr><td><code>Host key verification failed</code></td><td><code>SSH_HOST</code> і <code>SSH_KNOWN_HOSTS</code> не збігаються</td></tr>
+    <tr><td><code>deploy: command not found</code></td><td>ключ доданий без <code>command="…"</code> (крок 2)</td></tr>
+    <tr><td><code>permission denied … docker.sock</code></td><td>користувач не в групі <code>docker</code></td></tr>
+    <tr><td><code>git pull</code> відмовляється</td><td>на сервері змінені файли: перевірте <code>git status</code>. Код на сервері не редагуйте</td></tr>
+  </table></div>
+  <div class="warn">Той, хто може пушити в <code>master</code>, може виконати свій код на сервері. Давайте цей доступ тільки довіреним людям. Лог деплою (зокрема логи api при збої) видно всім, хто бачить Actions, тому репозиторій має бути приватним.</div>
+</section>
+
+<section id="site-content">
+  <h2>Керування сайтом (тексти головної)</h2>
+  <p>Адмінка → <b>Керування сайтом</b>. Тут змінюються перший екран, цифри, переваги, формати навчання, «Про автора», пробні уроки, підписи відгуків, FAQ, соцмережі, підвал, верхнє меню, а також назва й опис для Google.</p>
+  <ul>
+    <li>Виберіть розділ, відредагуйте й натисніть <b>Зберегти</b>. Зміни зазвичай з'являються одразу, найпізніше приблизно за хвилину (оновіть сторінку).</li>
+    <li>У списках можна додавати, видаляти й переставляти картки. Там, де кількість задана дизайном (3 цифри, 5 переваг, 2 соцмережі), можна лише переставляти.</li>
+    <li><b>Повернути стандартний текст</b> видаляє зміни одного розділу.</li>
+    <li>Тексти зберігаються в базі, тому входять у бекапи й переживають деплой.</li>
+    <li>Суперадмін бачить розділ завжди. Субадміну його відкривають у розділі «Команда».</li>
+  </ul>
+  <p>Фотографії на головній, політика конфіденційності та тексти кабінету тут <b>не</b> редагуються.</p>
+  <div class="note">Одразу після деплою головна може коротко показувати стандартні тексти: сторінка збирається без доступу до бази й оновлюється після першого відвідування приблизно через 30 секунд. Відкрийте сайт, зачекайте пів хвилини й оновіть.</div>
+</section>
+
+<section id="backup">
+  <h2>Бекапи</h2>
+  <div class="code" data-where="Новий сервер · /opt/formula"><pre><code>bash deploy/backup.sh
+ls -lh backups</code></pre></div>
+  <p>Створюються два файли: база <code>db-ДАТА.sql.gz</code> і завантажені файли <code>uploads-ДАТА.tar.gz</code>. Старші за 14 днів видаляються. Термін і теку можна змінити:</p>
+  <div class="code" data-where="Новий сервер"><pre><code>BACKUP_DIR=/opt/formula/backups KEEP_DAYS=7 bash deploy/backup.sh</code></pre></div>
+  <h3>Щоночі автоматично</h3>
+  <p>Відкрийте <code>crontab -e</code> під користувачем <code>deploy</code> і додайте:</p>
+  <div class="code" data-where="crontab"><pre><code>0 3 * * * cd /opt/formula &amp;&amp; bash deploy/backup.sh &gt;&gt; /home/deploy/formula-backup.log 2&gt;&amp;1</code></pre></div>
+  <h3>Копія за межами сервера</h3>
+  <p>Копії на тому самому сервері не врятують, якщо пропаде сервер. Налаштуйте rclone (Google Drive, S3, Backblaze тощо):</p>
+  <div class="code" data-where="Новий сервер · deploy"><pre><code>sudo apt install -y rclone
+rclone config</code></pre></div>
+  <p>Створіть підключення з назвою, наприклад, <code>offsite</code>, і додайте другий рядок у crontab:</p>
+  <div class="code" data-where="crontab"><pre><code>30 4 * * * rclone copy /opt/formula/backups offsite:formula-backups &gt;&gt; /home/deploy/formula-backup.log 2&gt;&amp;1</code></pre></div>
+  <ul>
+    <li>Бекапи містять персональні дані учнів. Для хмари увімкніть шифрування (<code>rclone crypt</code>).</li>
+    <li><code>rclone copy</code> не видаляє старі копії в хмарі. Налаштуйте там власний термін зберігання.</li>
+    <li>Раз на місяць перевіряйте, що з копії справді можна відновитися, на окремому тестовому сервері.</li>
+  </ul>
+</section>
+
+<section id="restore">
+  <h2>Відновлення з бекапу</h2>
+  <div class="danger">Замінює поточні дані. Перед цим скрипт сам робить їх копію й просить ввести домен.</div>
+  <div class="code" data-where="Новий сервер · /opt/formula"><pre><code>bash deploy/restore.sh backups/db-ДАТА.sql.gz backups/uploads-ДАТА.tar.gz
+bash deploy/deploy.sh --no-backup</code></pre></div>
+  <p>Щоб відновити тільки базу, не вказуйте архів файлів.</p>
+</section>
+
+<section id="monitoring">
+  <h2>Логи та моніторинг</h2>
+  <div class="code" data-where="Новий сервер"><pre><code>fc ps
+fc logs -f --tail 100 api
+fc logs -f --tail 100 web
+fc logs -f --tail 100 nginx
+fc logs --tail 100 certbot
+docker stats --no-stream</code></pre></div>
+  <p>Логи обмежені: 5 файлів по 10 МБ на сервіс. Додайте безкоштовний зовнішній моніторинг (наприклад, UptimeRobot) на <code>https://api.formulachem.com.ua/api/health</code>, щоб дізнатися про падіння раніше за учнів.</p>
+</section>
+
+<section id="disk">
+  <h2>Місце на диску</h2>
+  <div class="code" data-where="Новий сервер"><pre><code>df -h
+docker system df
+du -sh /opt/formula/backups
+docker builder prune -f</code></pre></div>
+  <p><code>docker builder prune</code> чистить кеш збірки для всіх проєктів на сервері; наступна збірка після цього буде повільнішою.</p>
+  <div class="danger"><b>Ніколи не виконуйте на проді</b> <code>fc down -v</code>, <code>docker volume prune</code> чи <code>docker system prune --volumes</code>: вони можуть видалити базу й завантажені файли.</div>
+</section>
+
+<!-- ───────────────────────── 9 ───────────────────────── -->
+<div class="rubric" data-rubric="Довідка">Довідка</div>
+
+<section id="cheatsheet">
+  <h2>Шпаргалка команд</h2>
+  <div class="table"><table>
+    <tr><th>Завдання</th><th>Команда</th></tr>
+    <tr><td>Оновити сайт</td><td><code>bash deploy/deploy.sh --pull</code></td></tr>
+    <tr><td>Застосувати зміни <code>.env.production</code></td><td><code>bash deploy/deploy.sh</code></td></tr>
+    <tr><td>Бекап</td><td><code>bash deploy/backup.sh</code></td></tr>
+    <tr><td>Статус</td><td><code>fc ps</code></td></tr>
+    <tr><td>Перезапустити api</td><td><code>fc restart api</code> (нові значення з <code>.env</code> не підхоплює)</td></tr>
+    <tr><td>Зупинити все, дані лишаються</td><td><code>fc down</code></td></tr>
+    <tr><td>Консоль бази</td><td><code>fc exec postgres psql -U formula -d formula</code></td></tr>
+    <tr><td>Зробити адміном</td><td><code>fc exec api node scripts/set-role.mjs EMAIL admin</code></td></tr>
+  </table></div>
+  <p>Після перезавантаження сервера контейнери піднімаються самі.</p>
+</section>
+
+<section id="troubleshooting">
+  <h2>Якщо щось не працює</h2>
+  <div class="table"><table>
+    <tr><th>Симптом</th><th>Що перевірити</th></tr>
+    <tr><td><code>permission denied … docker.sock</code></td><td>додайте користувача в групу <code>docker</code> і перезайдіть</td></tr>
+    <tr><td><code>port is already allocated</code> (80/443)</td><td><code>sudo ss -ltnp | grep -E ':(80|443) '</code>: зупиніть системний nginx чи apache</td></tr>
+    <tr><td><code>bad interpreter: ^M</code></td><td>файл скопійовано з Windows з CRLF: <code>sed -i 's/\r$//' deploy/*.sh deploy/nginx/start.sh</code></td></tr>
+    <tr><td><code>no certificate yet</code></td><td>спершу <code>bash deploy/init-letsencrypt.sh</code></td></tr>
+    <tr><td>Let's Encrypt відмовив</td><td>усі домени вказують на цей сервер, порт 80 відкритий (також у панелі хостера), нема зайвих AAAA-записів</td></tr>
+    <tr><td><code>502 Bad Gateway</code></td><td><code>fc ps</code>, <code>fc logs api</code></td></tr>
+    <tr><td><code>password authentication failed</code></td><td><code>POSTGRES_PASSWORD</code> змінили після першого запуску (<a href="#pg-password">як виправити</a>)</td></tr>
+    <tr><td>Після оновлення версії postgres не стартує</td><td>том створений іншою версією (<a href="#pg-upgrade">дамп і відновлення</a>)</td></tr>
+    <tr><td>Вхід проходить, але сайт знову просить увійти</td><td><code>COOKIE_DOMAIN</code></td></tr>
+    <tr><td>Google: <code>redirect_uri_mismatch</code></td><td>у деталях помилки видно надіслану адресу; вона має символ у символ бути в Console</td></tr>
+    <tr><td>Сайт звертається на <code>localhost:4000</code></td><td>запущена не та збірка: перевірте домени у файлі й запустіть <code>deploy.sh</code></td></tr>
+    <tr><td>Збірка падає або сервер «зависає»</td><td>мало RAM: <a href="#firewall">swap</a></td></tr>
+    <tr><td>S3: файли не завантажуються</td><td><code>fc logs api | grep -i "storage"</code>: ключі, назва бакета, endpoint, права токена</td></tr>
+    <tr><td>S3: старі файли не відкриваються (помилка NoSuchKey)</td><td>файли не скопійовані: <a href="#storage-move">storage-sync</a></td></tr>
+    <tr><td><code>no space left on device</code></td><td><a href="#disk">місце на диску</a>, старі бекапи</td></tr>
+  </table></div>
+  <div class="note"><code>deploy/redeploy.sh</code> (<code>npm run redeploy</code>) призначений для старої схеми з PM2. Для Docker використовуйте <code>deploy/deploy.sh</code>.</div>
+</section>
+
+<section id="final-checklist">
+  <h2>Фінальний чекліст</h2>
+  <p>Позначки зберігаються у вашому браузері.</p>
+  <div class="checklist" data-list="final">
+    <label><input type="checkbox"><span>VPS з Ubuntu, вхід по SSH-ключу, пароль і root вимкнені</span></label>
+    <label><input type="checkbox"><span>ufw: тільки SSH, 80, 443; swap додано</span></label>
+    <label><input type="checkbox"><span>Docker і Compose встановлені, працюють без sudo</span></label>
+    <label><input type="checkbox"><span>Код у <code>/opt/formula</code></span></label>
+    <label><input type="checkbox"><span><code>.env.production</code> заповнений, його копія в менеджері паролів</span></label>
+    <label><input type="checkbox"><span>Google redirect URI доданий</span></label>
+    <label><input type="checkbox"><span>(Перенесення) репетиція пройдена, рядок із <code>hosts</code> прибраний</span></label>
+    <label><input type="checkbox"><span>DNS вказує на новий сервер, сертифікат отриманий</span></label>
+    <label><input type="checkbox"><span><code>deploy.sh</code> пройшов, <a href="#verify">перевірка</a> виконана</span></label>
+    <label><input type="checkbox"><span>Нічні бекапи й копія за межами сервера налаштовані</span></label>
+    <label><input type="checkbox"><span>Відновлення з бекапу перевірене</span></label>
+    <label><input type="checkbox"><span>Зовнішній моніторинг увімкнений</span></label>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+(function () {
+  // Storage may be blocked; the guide must work without it.
+  function load(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+  function save(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
+
+  var root = document.documentElement;
+  var theme = load('formula-guide-theme');
+  if (theme) root.setAttribute('data-theme', theme);
+  document.getElementById('themeToggle').addEventListener('click', function () {
+    var dark = root.getAttribute('data-theme')
+      ? root.getAttribute('data-theme') === 'dark'
+      : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var next = dark ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    save('formula-guide-theme', next);
+  });
+  document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+
+  // Table of contents, grouped by rubric.
+  var toc = document.getElementById('toc');
+  var groups = [];
+  var current = null;
+  document.querySelectorAll('main .rubric, main section').forEach(function (el) {
+    if (el.classList.contains('rubric')) {
+      var title = document.createElement('h4');
+      title.textContent = el.getAttribute('data-rubric');
+      toc.appendChild(title);
+      current = { title: title, rubric: el, items: [] };
+      groups.push(current);
+      return;
+    }
+    var link = document.createElement('a');
+    link.className = 'item';
+    link.href = '#' + el.id;
+    link.textContent = el.querySelector('h2').textContent;
+    toc.appendChild(link);
+    current.items.push({ section: el, link: link, text: el.textContent.toLowerCase() });
+  });
+
+  document.getElementById('search').addEventListener('input', function (event) {
+    var query = event.target.value.trim().toLowerCase();
+    groups.forEach(function (group) {
+      var any = false;
+      group.items.forEach(function (item) {
+        var match = !query || item.text.indexOf(query) !== -1;
+        item.section.classList.toggle('hidden', !match);
+        item.link.classList.toggle('hidden', !match);
+        any = any || match;
+      });
+      group.title.classList.toggle('hidden', !any);
+      group.rubric.classList.toggle('hidden', !any);
+    });
+  });
+
+  var nav = document.getElementById('nav');
+  document.getElementById('menuToggle').addEventListener('click', function () { nav.classList.toggle('open'); });
+  toc.addEventListener('click', function (event) {
+    if (event.target.tagName === 'A') nav.classList.remove('open');
+  });
+
+  // Highlight the section being read.
+  if ('IntersectionObserver' in window) {
+    var links = {};
+    groups.forEach(function (g) { g.items.forEach(function (i) { links[i.section.id] = i.link; }); });
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        Object.keys(links).forEach(function (id) { links[id].classList.toggle('active', id === entry.target.id); });
+      });
+    }, { rootMargin: '0px 0px -70% 0px' });
+    document.querySelectorAll('main section').forEach(function (s) { observer.observe(s); });
+  }
+
+  // "Where to run it" caption and a copy button for every code block.
+  function legacyCopy(text) {
+    var area = document.createElement('textarea');
+    area.value = text;
+    document.body.appendChild(area);
+    area.select();
+    var done = false;
+    try { done = document.execCommand('copy'); } catch (e) {}
+    area.remove();
+    return done;
+  }
+  document.querySelectorAll('.code[data-where]').forEach(function (block) {
+    var head = document.createElement('div');
+    head.className = 'code-head';
+    var where = document.createElement('span');
+    where.textContent = block.getAttribute('data-where');
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Копіювати';
+    button.addEventListener('click', function () {
+      var text = block.querySelector('code').textContent;
+      function show(ok) {
+        button.textContent = ok ? 'Скопійовано ✓' : 'Виділіть вручну';
+        setTimeout(function () { button.textContent = 'Копіювати'; }, 1600);
+      }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function () { show(true); }, function () { show(legacyCopy(text)); });
+      } else {
+        show(legacyCopy(text));
+      }
+    });
+    head.appendChild(where);
+    head.appendChild(button);
+    block.insertBefore(head, block.firstChild);
+  });
+
+  document.querySelectorAll('.checklist').forEach(function (list) {
+    list.querySelectorAll('input').forEach(function (box, index) {
+      var key = 'formula-guide-' + list.getAttribute('data-list') + '-' + index;
+      box.checked = load(key) === '1';
+      box.addEventListener('change', function () { save(key, box.checked ? '1' : '0'); });
+    });
+  });
+})();
+</script>
+</body>
+</html>

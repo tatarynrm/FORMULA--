@@ -1,3 +1,5 @@
+import type { SiteContent } from '@formula/shared';
+
 import { SITE_NAME, SITE_URL, absoluteUrl } from '@/lib/site';
 import { t } from '@/locales';
 
@@ -6,9 +8,11 @@ const WEBSITE_ID = `${SITE_URL}/#website`;
 
 /**
  * schema.org graph for the landing page: the school, the website and the FAQ block
- * (eligible for Google's FAQ rich result). The FAQ text comes from the same dictionary as the page.
+ * (eligible for Google's FAQ rich result). The FAQ text is the same as on the page.
  */
-export function getLandingStructuredData(): Record<string, unknown> {
+export function getLandingStructuredData(
+  faq: SiteContent['faq']['items'],
+): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -38,7 +42,7 @@ export function getLandingStructuredData(): Record<string, unknown> {
       },
       {
         '@type': 'FAQPage',
-        mainEntity: t.landing.faq.items.map((item) => ({
+        mainEntity: faq.map((item) => ({
           '@type': 'Question',
           name: item.question,
           acceptedAnswer: { '@type': 'Answer', text: item.answer },

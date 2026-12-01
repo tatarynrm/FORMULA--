@@ -11,6 +11,9 @@ import { SiteHeader } from '@/features/site/components/site-header';
 import { createPageMetadata } from '@/lib/seo';
 import { t } from '@/locales';
 
+// The header and footer texts are editable, see app/(public)/page.tsx.
+export const revalidate = 30;
+
 // The preview picture is app/(public)/privacy/opengraph-image.png (picked up by Next.js).
 export const metadata: Metadata = createPageMetadata({
   title: t.privacy.title,

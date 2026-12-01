@@ -34,9 +34,16 @@ function StatusBar() {
  * Miniature of the student cabinet drawn with the real design tokens. Everything on it animates in
  * sequence (typing, counters, progress bar, a "test passed" toast) like a short product demo.
  */
-function PreviewScreen() {
+/** The texts of the demo screen that an admin may change. */
+interface Preview {
+  name: string;
+  course: string;
+  toastTitle: string;
+  toastBody: string;
+}
+
+function PreviewScreen({ preview }: { preview: Preview }) {
   const { greeting, stats, course } = t.cabinet.home;
-  const preview = t.landing.advantages.preview;
 
   return (
     <div className="bg-card relative flex h-full flex-col gap-3 px-4 pt-3.5">
@@ -125,7 +132,7 @@ function PreviewScreen() {
  * plays a short demo of the cabinet when it scrolls into view. The parent clips it, so only the
  * top of the phone is visible.
  */
-export function PhoneMockup({ alt }: { alt: string }) {
+export function PhoneMockup({ alt, preview }: { alt: string; preview: Preview }) {
   const reducedMotion = useReducedMotion();
   const [ref, inView] = useInView<HTMLDivElement>({
     threshold: 0.45,
@@ -167,7 +174,11 @@ export function PhoneMockup({ alt }: { alt: string }) {
               className="absolute top-2.5 left-1/2 z-30 h-6 w-22 -translate-x-1/2 rounded-full bg-black"
             />
             <div aria-hidden className="h-full">
-              {playing ? <PreviewScreen key={cycle} /> : <div className="bg-card h-full" />}
+              {playing ? (
+                <PreviewScreen key={cycle} preview={preview} />
+              ) : (
+                <div className="bg-card h-full" />
+              )}
             </div>
           </div>
         </div>

@@ -31,6 +31,7 @@ import type { RequestUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt-auth.guard.js';
+import { FILE_LINK_SECONDS, LINK_CACHE_SECONDS } from '../files/link-lifetimes.js';
 import { StorageService } from '../files/storage.service.js';
 import {
   PublicTestimonialsQueryDto,
@@ -85,14 +86,25 @@ export class TestimonialsController {
   @ApiOperation({ summary: 'Profile picture of the author of a PUBLISHED testimonial' })
   async avatar(@Param('id', UUID) id: string, @Res() response: Response): Promise<void> {
     const file = await this.testimonials.getPublicAvatar(id);
-    const size = await this.storage.size(file.storageKey);
+    // The web app may be on another port (same site) in development.
+    response.setHeader('Cross-Origin-Resource-Policy', 'same-site');
 
+    const signedUrl = await this.storage.signedUrl(file.storageKey, {
+      contentType: file.mimeType,
+      disposition: 'inline',
+      expiresInSeconds: FILE_LINK_SECONDS,
+    });
+    if (signedUrl) {
+      response.setHeader('Cache-Control', `public, max-age=${LINK_CACHE_SECONDS}`);
+      response.redirect(302, signedUrl);
+      return;
+    }
+
+    const size = await this.storage.size(file.storageKey);
     response.setHeader('Content-Type', file.mimeType);
     response.setHeader('Content-Length', String(size));
     response.setHeader('Content-Disposition', 'inline');
     response.setHeader('Cache-Control', 'public, max-age=300');
-    // The web app may be on another port (same site) in development.
-    response.setHeader('Cross-Origin-Resource-Policy', 'same-site');
 
     const stream = this.storage.read(file.storageKey);
     stream.on('error', () => response.destroy());

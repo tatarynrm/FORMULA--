@@ -15,11 +15,11 @@ import {
 } from '@/components/ui/sheet';
 import { t } from '@/locales';
 
-import { SITE_NAV } from '../constants';
+import type { SiteNavItem } from '../constants';
 import { SiteAuthActions } from './site-auth-actions';
 
 /** Slide-out menu used below the `lg` breakpoint, where the inline nav is hidden. */
-export function SiteMobileNav() {
+export function SiteMobileNav({ items }: { items: SiteNavItem[] }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -35,7 +35,7 @@ export function SiteMobileNav() {
           <SheetDescription className="sr-only">{t.brand.tagline}</SheetDescription>
         </SheetHeader>
         <nav className="flex flex-col gap-1 px-4">
-          {SITE_NAV.map((item) => (
+          {items.map((item) => (
             <Link
               key={item.id}
               href={item.href}

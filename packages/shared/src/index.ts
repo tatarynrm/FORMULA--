@@ -7,6 +7,7 @@ export * from './schemas/menu.js';
 export * from './schemas/staff.js';
 export * from './schemas/profile.js';
 export * from './schemas/testimonials.js';
+export * from './site-content.js';
 export * from './utils/phone.js';
 export * from './types/content.js';
 export * from './types/tests.js';

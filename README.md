@@ -127,7 +127,7 @@ npm run seed:biology -w @formula/api -- --grant=student@email.com
 
 ## Деплой (Docker)
 
-Прод повністю в Docker: nginx (TLS від Let's Encrypt) → web (Next.js standalone) + api (NestJS), PostgreSQL і Redis ([docker-compose.prod.yml](docker-compose.prod.yml)). Покрокова інструкція, перенесення зі старого сервера, бекапи й відновлення — в [DEPLOY.md](DEPLOY.md).
+Прод повністю в Docker: nginx (TLS від Let's Encrypt) → web (Next.js standalone) + api (NestJS), PostgreSQL і Redis ([docker-compose.prod.yml](docker-compose.prod.yml)). Покрокова інструкція, перенесення зі старого сервера, бекапи й відновлення — в [DEPLOY.html](DEPLOY.html) (відкрийте у браузері).
 
 ```bash
 cp .env.production.example .env.production   # заповнити

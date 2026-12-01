@@ -1,0 +1,71 @@
+# Push to master -> checks -> deploy on the production server. Setup: DEPLOY.html, "Автодеплой".
+name: Deploy
+
+on:
+  push:
+    branches: [master]
+    # Documentation alone does not need a new build of the site.
+    paths-ignore:
+      - '**/*.md'
+      - 'DEPLOY.html'
+  # The "Run workflow" button, to repeat a deploy by hand.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      # Tests that need a real database skip themselves without DATABASE_URL.
+      - run: npm run test
+
+  deploy:
+    needs: check
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    # The server builds the images itself.
+    timeout-minutes: 30
+    environment: production
+    # One deploy at a time; a running one is never cut off in the middle.
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    steps:
+      # Plain ssh on purpose: no third-party action gets to see the key.
+      - name: Deploy over SSH
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          for name in SSH_HOST SSH_USER SSH_PRIVATE_KEY SSH_KNOWN_HOSTS; do
+            if [ -z "${!name}" ]; then
+              echo "::error::The secret $name is not set (see DEPLOY.html)"
+              exit 1
+            fi
+          done
+
+          install -m 700 -d ~/.ssh
+          (umask 077 && printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/deploy_key)
+          printf '%s\n' "$SSH_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+
+          # The server runs the command fixed in its authorized_keys (deploy/deploy.sh --pull),
+          # whatever is asked here. Without that restriction "deploy" is unknown and the job fails.
+          ssh -i ~/.ssh/deploy_key -p "${SSH_PORT:-22}" \
+            -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -o ServerAliveInterval=30 -o ServerAliveCountMax=10 \
+            "$SSH_USER@$SSH_HOST" deploy

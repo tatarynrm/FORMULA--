@@ -34,7 +34,22 @@ const envSchema = z.object({
     .regex(/^\d+(ms|s|m|h|d)$/)
     .default('7d'),
   // Where uploaded files live. Relative paths are resolved from the api working directory.
+  // With STORAGE_DRIVER=s3 this folder only holds files that are being uploaded right now.
   STORAGE_DIR: z.string().min(1).default('./storage'),
+  // local: files on this server. s3: an S3 compatible bucket (Cloudflare R2, AWS S3, ...).
+  STORAGE_DRIVER: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.enum(['local', 's3']).default('local'),
+  ),
+  // The S3 API address of the provider; leave empty for AWS S3 itself.
+  S3_ENDPOINT: optionalText(),
+  // Cloudflare R2 uses `auto`; AWS and others need their region name.
+  S3_REGION: optionalText().transform((value) => value ?? 'auto'),
+  S3_BUCKET: optionalText(),
+  S3_ACCESS_KEY_ID: optionalText(),
+  S3_SECRET_ACCESS_KEY: optionalText(),
+  // Bucket in the path instead of the host name (needed by self-hosted servers such as MinIO).
+  S3_FORCE_PATH_STYLE: z.preprocess((value) => value === 'true' || value === '1', z.boolean()),
   // Where browsers reach this api (no trailing slash); Google sends the sign-in callback here.
   API_PUBLIC_URL: z.string().url().default('http://localhost:4000'),
   // Where to send the browser after a Google sign-in; the first CORS origin when not set.
@@ -65,7 +80,20 @@ export type Env = z.infer<typeof envSchema>;
 
 /** Used by `ConfigModule.forRoot({ validate })`. Throws on the first invalid start. */
 export function validateEnv(config: Record<string, unknown>): Env {
-  const result = envSchema.safeParse(config);
+  const result = envSchema
+    .superRefine((env, context) => {
+      if (env.STORAGE_DRIVER !== 's3') return;
+      for (const key of ['S3_BUCKET', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY'] as const) {
+        if (!env[key]) {
+          context.addIssue({
+            code: 'custom',
+            path: [key],
+            message: 'is required when STORAGE_DRIVER=s3',
+          });
+        }
+      }
+    })
+    .safeParse(config);
 
   if (!result.success) {
     const issues = result.error.issues

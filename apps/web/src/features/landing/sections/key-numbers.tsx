@@ -1,10 +1,11 @@
+import type { SiteContent } from '@formula/shared';
+
 import { Container } from '@/components/common/container';
 import { CountUp } from '@/components/common/count-up';
 import { Reveal } from '@/components/common/reveal';
 import { parseStat } from '@/lib/format';
-import { t } from '@/locales';
 
-export function KeyNumbers() {
+export function KeyNumbers({ content }: { content: SiteContent['keyNumbers'] }) {
   return (
     <Container>
       <Reveal
@@ -12,7 +13,7 @@ export function KeyNumbers() {
         group
         className="bg-card flex flex-col items-center justify-between gap-6 rounded-3xl px-6 py-6 sm:flex-row md:px-16"
       >
-        {t.landing.keyNumbers.items.map((item, index) => {
+        {content.items.map((item, index) => {
           const { to, suffix } = parseStat(item.value);
           return (
             <li key={index} className="flex w-44 flex-col items-center gap-2 text-center">

@@ -1,6 +1,7 @@
 // Removes uploaded files that nothing uses any more:
 //   * records in `files` that no material, question, option, avatar or rich text refers to;
-//   * bytes in the storage folder that have no record (a failed or interrupted upload).
+//   * bytes in the storage folder (or the S3 bucket, with STORAGE_DRIVER=s3) that have no record
+//     (a failed or interrupted upload).
 // Files younger than the grace period are never touched, because an upload may still be waiting to be
 // attached to something. It only lists what it would delete unless you pass --apply.
 //
@@ -8,6 +9,8 @@
 import { readdir, rm, stat } from 'node:fs/promises';
 import { join, relative, resolve, sep } from 'node:path';
 import pg from 'pg';
+
+import { openBucket } from './lib/s3.mjs';
 
 const apply = process.argv.includes('--apply');
 const graceArgument = process.argv.find((argument) => argument.startsWith('--grace-hours='));
@@ -24,6 +27,9 @@ if (!process.env.DATABASE_URL) {
 
 const storageDir = resolve(process.env.STORAGE_DIR ?? './storage');
 const graceMs = graceHours * 60 * 60 * 1000;
+const bucket = process.env.STORAGE_DRIVER === 's3' ? openBucket() : null;
+/** The keys the api writes. Anything else in the bucket is not ours to delete. */
+const OWN_KEY = /^\d{4}-\d{2}\/[0-9a-f-]{36}(\.\w{1,9})?$/;
 const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
 
 /** Every file under `directory`, as paths relative to the storage root with forward slashes. */
@@ -43,10 +49,28 @@ async function listFiles(directory) {
   return found;
 }
 
+const removeBytes = (key) =>
+  bucket ? bucket.remove(key) : rm(join(storageDir, key), { force: true });
+
+/** Stored files with the time of their last change. */
+async function listStored() {
+  if (bucket) {
+    return [...(await bucket.list())]
+      .filter(([key]) => OWN_KEY.test(key))
+      .map(([key, object]) => ({ key, modifiedAt: object.modifiedAt.getTime() }));
+  }
+  const stored = [];
+  for (const key of await listFiles(storageDir)) {
+    stored.push({ key, modifiedAt: (await stat(join(storageDir, key))).mtimeMs });
+  }
+  return stored;
+}
+
 try {
   await client.connect();
   const mode = apply ? 'DELETING' : 'dry run (add --apply to delete)';
-  console.log(`Storage: ${storageDir}\nGrace period: ${graceHours} h\nMode: ${mode}\n`);
+  const place = bucket ? `S3 bucket ${bucket.name}` : storageDir;
+  console.log(`Storage: ${place}\nGrace period: ${graceHours} h\nMode: ${mode}\n`);
 
   // 1. Records nobody refers to.
   const unused = await client.query(
@@ -69,7 +93,7 @@ try {
     console.log(`  ${row.purpose.padEnd(8)} ${row.storage_key}  (${row.original_name})`);
     if (apply) {
       await client.query('DELETE FROM files WHERE id = $1', [row.id]);
-      await rm(join(storageDir, row.storage_key), { force: true });
+      await removeBytes(row.storage_key);
     }
   }
 
@@ -77,18 +101,14 @@ try {
   const known = new Set(
     (await client.query('SELECT storage_key FROM files')).rows.map((row) => row.storage_key),
   );
-  const onDisk = await listFiles(storageDir);
-  const loose = [];
-  for (const key of onDisk) {
-    if (known.has(key)) continue;
-    const { mtimeMs } = await stat(join(storageDir, key));
-    if (Date.now() - mtimeMs >= graceMs) loose.push(key);
-  }
+  const loose = (await listStored())
+    .filter(({ key, modifiedAt }) => !known.has(key) && Date.now() - modifiedAt >= graceMs)
+    .map(({ key }) => key);
 
-  console.log(`\nFiles on disk without a record: ${loose.length}`);
+  console.log(`\nStored files without a record: ${loose.length}`);
   for (const key of loose) {
     console.log(`  ${key}`);
-    if (apply) await rm(join(storageDir, key), { force: true });
+    if (apply) await removeBytes(key);
   }
 
   console.log(apply ? '\nDone.' : '\nNothing was deleted (dry run).');

@@ -4,10 +4,12 @@ import { Container } from '@/components/common/container';
 import { Logo } from '@/components/common/logo';
 import { CookieSettingsButton } from '@/features/consent/components/cookie-settings-button';
 import { SECTION_IDS } from '@/features/site/constants';
+import { getSiteContent } from '@/features/site-content/server';
 import { t } from '@/locales';
 
-export function Footer() {
-  const { description, navigation, contacts, links, socials, rights, privacy } = t.landing.footer;
+export async function Footer() {
+  const { footer } = await getSiteContent();
+  const { description, navigation, contacts, links, socials, rights, privacy } = footer;
   const year = new Date().getFullYear();
 
   return (
@@ -23,8 +25,8 @@ export function Footer() {
             <nav aria-label={navigation} className="flex flex-col gap-6">
               <p className="text-body-md text-foreground font-medium uppercase">{navigation}</p>
               <ul className="text-body-md text-text-secondary flex flex-col gap-4">
-                {links.map((link) => (
-                  <li key={link.label}>
+                {links.map((link, index) => (
+                  <li key={index}>
                     <Link href={link.href} className="hover:text-primary transition-colors">
                       {link.label}
                     </Link>
@@ -36,8 +38,8 @@ export function Footer() {
             <div className="flex flex-col gap-6">
               <p className="text-body-md text-foreground font-medium uppercase">{contacts}</p>
               <ul className="text-body-md text-text-secondary flex flex-col gap-4">
-                {socials.map((social) => (
-                  <li key={social.label}>
+                {socials.map((social, index) => (
+                  <li key={index}>
                     <a
                       href={social.href}
                       target="_blank"

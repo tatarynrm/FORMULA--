@@ -27,6 +27,7 @@ import type { RequestUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { FilesService } from './files.service.js';
+import { FILE_LINK_SECONDS, LINK_CACHE_SECONDS, VIDEO_LINK_SECONDS } from './link-lifetimes.js';
 import { StorageService } from './storage.service.js';
 import { UploadInterceptor, parsePurpose } from './upload.interceptor.js';
 
@@ -94,6 +95,28 @@ export class FilesController {
     @Res() response: Response,
   ): Promise<void> {
     const file = await this.files.getReadable(user.userId, id);
+
+    const isVideo = file.mimeType.startsWith('video/');
+    const isMedia = isVideo || file.mimeType.startsWith('image/');
+    const encodedName = encodeURIComponent(file.originalName);
+    const disposition = `${isMedia ? 'inline' : 'attachment'}; filename*=UTF-8''${encodedName}`;
+
+    // The web app is on another port (same site) in development; helmet's default would block embedding.
+    response.setHeader('Cross-Origin-Resource-Policy', 'same-site');
+
+    // With S3 the right to the file was checked above, and the bytes come from the bucket itself
+    // (Range requests included), so they never pass through this server.
+    const signedUrl = await this.storage.signedUrl(file.storageKey, {
+      contentType: file.mimeType,
+      disposition,
+      expiresInSeconds: isVideo ? VIDEO_LINK_SECONDS : FILE_LINK_SECONDS,
+    });
+    if (signedUrl) {
+      response.setHeader('Cache-Control', `private, max-age=${LINK_CACHE_SECONDS}`);
+      response.redirect(302, signedUrl);
+      return;
+    }
+
     const size = await this.storage.size(file.storageKey);
     const range = parseRange(rangeHeader, size);
 
@@ -102,17 +125,9 @@ export class FilesController {
       return;
     }
 
-    const isMedia = file.mimeType.startsWith('image/') || file.mimeType.startsWith('video/');
-    const encodedName = encodeURIComponent(file.originalName);
-
     response.setHeader('Content-Type', file.mimeType);
     response.setHeader('Accept-Ranges', 'bytes');
-    response.setHeader(
-      'Content-Disposition',
-      `${isMedia ? 'inline' : 'attachment'}; filename*=UTF-8''${encodedName}`,
-    );
-    // The web app is on another port (same site) in development; helmet's default would block embedding.
-    response.setHeader('Cross-Origin-Resource-Policy', 'same-site');
+    response.setHeader('Content-Disposition', disposition);
     response.setHeader('Cache-Control', 'private, max-age=3600');
 
     if (range) {

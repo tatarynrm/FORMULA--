@@ -1,3 +1,5 @@
+import type { SiteContent } from '@formula/shared';
+
 import { Container } from '@/components/common/container';
 import { Reveal } from '@/components/common/reveal';
 import {
@@ -7,10 +9,9 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import { SECTION_IDS } from '@/features/site/constants';
-import { t } from '@/locales';
 
-export function Faq() {
-  const { title, items } = t.landing.faq;
+export function Faq({ content }: { content: SiteContent['faq'] }) {
+  const { title, items } = content;
 
   return (
     <section id={SECTION_IDS.faq} className="scroll-mt-28">
@@ -29,7 +30,7 @@ export function Faq() {
                 <AccordionTrigger className="text-h3 text-foreground items-center py-6 hover:no-underline">
                   {item.question}
                 </AccordionTrigger>
-                <AccordionContent className="text-body-md text-text-secondary pb-6">
+                <AccordionContent className="text-body-md text-text-secondary pb-6 whitespace-pre-line">
                   {item.answer}
                 </AccordionContent>
               </AccordionItem>

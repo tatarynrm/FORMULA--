@@ -70,6 +70,20 @@ check_env() {
     done
   fi
 
+  case "$(env_value STORAGE_DRIVER)" in
+    '' | local) ;;
+    s3)
+      for name in S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY; do
+        [ -n "$(env_value "$name")" ] || fail "$name is required with STORAGE_DRIVER=s3"
+      done
+      case "$(env_value S3_ENDPOINT)" in
+        '' | https://* | http://*) ;;
+        *) fail "S3_ENDPOINT must start with https://" ;;
+      esac
+      ;;
+    *) fail "STORAGE_DRIVER must be local or s3" ;;
+  esac
+
   if [ -n "$(env_value TELEGRAM_BOT_TOKEN)" ] && [ "$(env_value TELEGRAM_MODE)" != "polling" ]; then
     value="$(env_value TELEGRAM_WEBHOOK_SECRET)"
     [ "${#value}" -ge 16 ] || fail "TELEGRAM_WEBHOOK_SECRET must be 16+ characters in webhook mode"

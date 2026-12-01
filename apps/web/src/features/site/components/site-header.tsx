@@ -2,9 +2,10 @@ import Link from 'next/link';
 
 import { Container } from '@/components/common/container';
 import { Logo } from '@/components/common/logo';
+import { getSiteContent } from '@/features/site-content/server';
 import { t } from '@/locales';
 
-import { SITE_NAV } from '../constants';
+import { buildSiteNav } from '../constants';
 import { SiteAuthActions } from './site-auth-actions';
 import { SiteMobileNav } from './site-mobile-nav';
 
@@ -12,7 +13,9 @@ import { SiteMobileNav } from './site-mobile-nav';
  * Public header: frosted pill with logo, anchors and auth buttons (Figma "Header / Guest").
  * A signed-in visitor gets "into the cabinet" and "sign out" instead of the guest buttons.
  */
-export function SiteHeader() {
+export async function SiteHeader() {
+  const navItems = buildSiteNav((await getSiteContent()).header);
+
   return (
     <header className="sticky top-0 z-40 pt-4 md:pt-10">
       <Container>
@@ -20,7 +23,7 @@ export function SiteHeader() {
           <Logo animated />
 
           <nav aria-label={t.brand.name} className="hidden items-center gap-2 lg:flex">
-            {SITE_NAV.map((item) => (
+            {navItems.map((item) => (
               <Link
                 key={item.id}
                 href={item.href}
@@ -33,7 +36,7 @@ export function SiteHeader() {
 
           <div className="flex items-center gap-2">
             <SiteAuthActions layout="row" className="hidden md:flex" />
-            <SiteMobileNav />
+            <SiteMobileNav items={navItems} />
           </div>
         </div>
       </Container>

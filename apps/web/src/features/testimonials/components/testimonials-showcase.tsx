@@ -20,7 +20,15 @@ function Heading({ title }: { title: string }) {
  * The published testimonials of the landing page, in columns of stacked cards that scroll
  * sideways. Loaded in the browser, so a new approval shows up without rebuilding the page.
  */
-export function TestimonialsShowcase({ title }: { title: string }) {
+export function TestimonialsShowcase({
+  title,
+  emptyTitle,
+  emptyHint,
+}: {
+  title: string;
+  emptyTitle: string;
+  emptyHint: string;
+}) {
   const copy = t.testimonials.section;
   const query = usePublicTestimonials();
 
@@ -54,8 +62,8 @@ export function TestimonialsShowcase({ title }: { title: string }) {
     return (
       <div className="flex flex-col gap-3">
         <Heading title={title} />
-        <p className="text-h3 text-foreground">{copy.empty}</p>
-        <p className="text-body-md text-text-secondary">{copy.emptyHint}</p>
+        <p className="text-h3 text-foreground">{emptyTitle}</p>
+        <p className="text-body-md text-text-secondary">{emptyHint}</p>
       </div>
     );
   }

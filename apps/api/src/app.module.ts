@@ -25,6 +25,7 @@ import { PresenceModule } from './modules/presence/presence.module.js';
 import { ProgressModule } from './modules/progress/progress.module.js';
 import { RealtimeModule } from './modules/realtime/realtime.module.js';
 import { RedisModule } from './modules/redis/redis.module.js';
+import { SiteContentModule } from './modules/site-content/site-content.module.js';
 import { StaffModule } from './modules/staff/staff.module.js';
 import { StudentsModule } from './modules/students/students.module.js';
 import { TelegramModule } from './modules/telegram/telegram.module.js';
@@ -64,6 +65,7 @@ import { TestsModule } from './modules/tests/tests.module.js';
     ProgressModule,
     RealtimeModule,
     RedisModule,
+    SiteContentModule,
     StaffModule,
     StudentsModule,
     TelegramModule,

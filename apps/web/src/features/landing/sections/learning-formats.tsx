@@ -1,3 +1,4 @@
+import type { SiteContent } from '@formula/shared';
 import Image from 'next/image';
 
 import { Container } from '@/components/common/container';
@@ -6,10 +7,9 @@ import { ScrollCarousel } from '@/components/common/scroll-carousel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { SECTION_IDS } from '@/features/site/constants';
-import { t } from '@/locales';
 
-export function LearningFormats() {
-  const { title, items, detailsCta } = t.landing.learningFormats;
+export function LearningFormats({ content }: { content: SiteContent['learningFormats'] }) {
+  const { title, items, detailsCta } = content;
 
   return (
     <section id={SECTION_IDS.formats} className="scroll-mt-28">
@@ -19,9 +19,9 @@ export function LearningFormats() {
             title={title}
             columnsClassName="auto-cols-[85%] sm:auto-cols-[calc(50%-0.75rem)] lg:auto-cols-[calc((100%-3rem)/3)]"
           >
-            {items.map((item) => (
+            {items.map((item, index) => (
               <article
-                key={item.name}
+                key={index}
                 className="bg-card lift flex snap-start flex-col gap-4 rounded-2xl p-6"
               >
                 <div className="flex flex-col gap-4">
@@ -29,11 +29,13 @@ export function LearningFormats() {
                     <h3 className="text-h3 text-foreground">{item.name}</h3>
                     <Badge variant="brand">{item.badge}</Badge>
                   </div>
-                  <p className="text-body-md text-text-secondary">{item.description}</p>
+                  <p className="text-body-md text-text-secondary whitespace-pre-line">
+                    {item.description}
+                  </p>
                 </div>
                 <ul className="flex flex-1 flex-col gap-2">
-                  {item.features.map((feature) => (
-                    <li key={feature} className="flex items-center gap-2">
+                  {item.features.map((feature, featureIndex) => (
+                    <li key={featureIndex} className="flex items-center gap-2">
                       <Image
                         src="/landing/icon-check-1.svg"
                         alt=""

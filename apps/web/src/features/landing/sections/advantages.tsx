@@ -1,3 +1,4 @@
+import type { SiteContent } from '@formula/shared';
 import Image from 'next/image';
 
 import { Container } from '@/components/common/container';
@@ -9,7 +10,10 @@ import { SECTION_IDS } from '@/features/site/constants';
 
 import { PhoneMockup } from '../components/phone-mockup';
 
-type Advantage = (typeof t.landing.advantages.items)[number];
+/** The icons belong to the design: the n-th card always has the n-th icon. */
+const ICONS = t.landing.advantages.items.map((item) => item.icon);
+
+type Advantage = SiteContent['advantages']['items'][number] & { icon: string };
 
 function AdvantageCard({ item }: { item: Advantage }) {
   return (
@@ -19,21 +23,25 @@ function AdvantageCard({ item }: { item: Advantage }) {
       </div>
       <div className="flex flex-col gap-3">
         <h3 className="text-h3 text-foreground">{item.title}</h3>
-        <p className="text-body-md text-text-secondary">{item.description}</p>
+        <p className="text-body-md text-text-secondary whitespace-pre-line">{item.description}</p>
       </div>
     </article>
   );
 }
 
-export function Advantages() {
-  const { title, cta, previewAlt, items } = t.landing.advantages;
-  const [first, second, third, fourth, fifth] = items;
+export function Advantages({ content }: { content: SiteContent['advantages'] }) {
+  const { title, cta } = content;
+  // The api keeps exactly five cards, which is what this layout is drawn for.
+  const [first, second, third, fourth, fifth] = content.items.map((item, index) => ({
+    ...item,
+    icon: ICONS[index] ?? 'grid',
+  })) as [Advantage, Advantage, Advantage, Advantage, Advantage];
 
   return (
     <section id={SECTION_IDS.advantages} className="scroll-mt-28">
       <Container className="flex flex-col gap-10">
         <Reveal className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between md:gap-7">
-          <h2 className="text-h2 text-foreground max-w-155">{title}</h2>
+          <h2 className="text-h2 text-foreground max-w-155 whitespace-pre-line">{title}</h2>
           <LinkButton href="/register" className="self-start">
             {cta}
           </LinkButton>
@@ -46,7 +54,15 @@ export function Advantages() {
           </div>
           <div className="flex flex-col gap-6">
             <div className="bg-primary flex h-80 justify-center overflow-hidden rounded-2xl pt-6">
-              <PhoneMockup alt={previewAlt} />
+              <PhoneMockup
+                alt={t.landing.advantages.previewAlt}
+                preview={{
+                  name: content.previewName,
+                  course: content.previewCourse,
+                  toastTitle: content.previewToastTitle,
+                  toastBody: content.previewToastBody,
+                }}
+              />
             </div>
             <AdvantageCard item={third} />
           </div>
