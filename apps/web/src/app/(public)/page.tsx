@@ -2,8 +2,11 @@ import type { Metadata } from 'next';
 
 import { JsonLd } from '@/components/common/json-ld';
 import { SmoothScroll } from '@/components/common/smooth-scroll';
+import { LandingFx } from '@/components/fx/landing-fx';
+import { Marquee } from '@/components/fx/marquee';
 import { getLandingStructuredData } from '@/features/landing/structured-data';
 import { SiteHeader } from '@/features/site/components/site-header';
+import { SitePreviewBridge } from '@/features/site-content/components/site-preview-bridge';
 import { getLandingContent, getSiteContent } from '@/features/site-content/server';
 import {
   AboutAuthor,
@@ -60,12 +63,21 @@ export default async function LandingPage() {
     <>
       <JsonLd data={getLandingStructuredData(content)} />
       <SmoothScroll />
+      <LandingFx />
+      <SitePreviewBridge />
       <SiteHeader />
       <main className="flex flex-col gap-20 pt-10 pb-6 md:gap-30">
         <div className="flex flex-col gap-10">
           <Hero content={content.hero} />
           <KeyNumbers content={content.keyNumbers} />
         </div>
+        {/* Слова з першого екрана й назви форматів, великим біжучим рядком. */}
+        <Marquee
+          items={[
+            ...content.hero.badges,
+            ...content.learningFormats.items.map((item) => item.name),
+          ]}
+        />
         <Advantages content={content.advantages} />
         <LearningFormats content={content.learningFormats} />
         <AboutAuthor content={content.aboutAuthor} />

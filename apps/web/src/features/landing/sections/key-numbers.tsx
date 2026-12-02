@@ -7,11 +7,11 @@ import { parseStat } from '@/lib/format';
 
 export function KeyNumbers({ content }: { content: SiteContent['keyNumbers'] }) {
   return (
-    <Container>
+    <Container data-site-section="keyNumbers">
       <Reveal
         as="ul"
         group
-        className="bg-card flex flex-col items-center justify-between gap-6 rounded-3xl px-6 py-6 sm:flex-row md:px-16"
+        className="bg-card fx-beam flex flex-col items-center justify-between gap-6 rounded-3xl px-6 py-6 sm:flex-row md:px-16"
       >
         {content.items.map((item, index) => {
           const { to, suffix } = parseStat(item.value);

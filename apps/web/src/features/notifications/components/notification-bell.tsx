@@ -11,11 +11,7 @@ import { format, pluralizeUk } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { t } from '@/locales';
 
-import {
-  useMarkAllRead,
-  useNotificationSummary,
-  useNotificationsRealtime,
-} from '../hooks/use-notifications';
+import { useMarkAllRead, useNotificationSummary } from '../hooks/use-notifications';
 import { useUnreadTitle } from '../hooks/use-unread-title';
 import { formatBadge } from '../utils/notification-meta';
 import { NotificationList } from './notification-list';
@@ -38,7 +34,6 @@ export function NotificationBell({ className }: NotificationBellProps) {
   const [open, setOpen] = useState(false);
   const summary = useNotificationSummary();
   const markAll = useMarkAllRead();
-  useNotificationsRealtime();
 
   const unread = summary.data?.unread ?? 0;
   const badge = formatBadge(unread, copy.bell.overflow);

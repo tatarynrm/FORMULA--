@@ -49,9 +49,13 @@ export function useNotificationsList({
   enabled = true,
 }: NotificationsListOptions = {}) {
   const query = useInfiniteQuery({
-    queryKey: notificationKeys.list(unreadOnly),
+    queryKey: notificationKeys.list(unreadOnly, limit),
     queryFn: ({ pageParam }) =>
-      notificationsApi.list({ page: pageParam, limit: NOTIFICATIONS.PAGE_SIZE, unreadOnly }),
+      notificationsApi.list({
+        page: pageParam,
+        limit: limit ?? NOTIFICATIONS.PAGE_SIZE,
+        unreadOnly,
+      }),
     initialPageParam: 1,
     getNextPageParam: (last) =>
       last.meta.page < last.meta.totalPages ? last.meta.page + 1 : undefined,
@@ -61,9 +65,8 @@ export function useNotificationsList({
   });
 
   const items = useMemo(() => {
-    const all = query.data?.pages.flatMap((page) => page.items) ?? [];
-    return limit === undefined ? all : all.slice(0, limit);
-  }, [query.data, limit]);
+    return query.data?.pages.flatMap((page) => page.items) ?? [];
+  }, [query.data]);
 
   return {
     items,
@@ -114,8 +117,8 @@ export function useMarkAllRead() {
 /**
  * Подає живий потік у кеші: нове сповіщення потрапляє нагору кожного завантаженого списку
  * і виставляє значок, прочитання в іншій вкладці оновлює значок, refresh перезавантажує все.
- * Монтується дзвіночком; кожен обробник ідемпотентний, бо в DOM є і десктопний,
- * і мобільний дзвіночок.
+ * Підключається один раз на рівні кабінету, щоб прихований мобільний і видимий десктопний
+ * дзвіночки не повторювали обробку однієї події.
  */
 export function useNotificationsRealtime(): void {
   const queryClient = useQueryClient();

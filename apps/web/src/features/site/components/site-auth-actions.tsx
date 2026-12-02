@@ -4,6 +4,17 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 
 import { LinkButton } from '@/components/common/link-button';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { authApi } from '@/features/auth/api/auth-api';
@@ -20,13 +31,14 @@ interface SiteAuthActionsProps {
 
 /**
  * Кнопки авторизації публічного header. Гість бачить "увійти / зареєструватися"; користувач, що увійшов,
- * бачить вхід у свій кабінет (або адмінку) і кнопку виходу, яка лишає його на сторінці.
+ * бачить вхід у свій кабінет (або адмінку) і кнопку виходу з підтвердженням, яка лишає його на сторінці.
  */
 export function SiteAuthActions({ layout, onNavigate, className }: SiteAuthActionsProps) {
   const { data: user, isPending } = useCurrentUser();
   const queryClient = useQueryClient();
   const router = useRouter();
   const copy = t.site.nav;
+  const dialog = t.common.logoutDialog;
 
   const logout = useMutation({
     mutationFn: authApi.logout,
@@ -53,15 +65,31 @@ export function SiteAuthActions({ layout, onNavigate, className }: SiteAuthActio
     const isAdmin = user.role === 'admin';
     return (
       <div className={cn(row ? 'flex items-center gap-2' : 'flex flex-col gap-2', className)}>
-        <Button
-          type="button"
-          variant="secondary"
-          className={buttonClass}
-          disabled={logout.isPending}
-          onClick={() => logout.mutate()}
-        >
-          {copy.logout}
-        </Button>
+        {/* Вихід питає підтвердження, як і в кабінеті: випадковий клік не має розлогінювати. */}
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button
+              type="button"
+              variant="secondary"
+              className={buttonClass}
+              disabled={logout.isPending}
+            >
+              {copy.logout}
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{dialog.title}</AlertDialogTitle>
+              <AlertDialogDescription>{dialog.description}</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>{dialog.cancel}</AlertDialogCancel>
+              <AlertDialogAction onClick={() => logout.mutate()}>
+                {dialog.confirm}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
         <LinkButton href={isAdmin ? '/admin' : '/cabinet'} onClick={onNavigate}>
           {isAdmin ? copy.adminPanel : copy.cabinet}
         </LinkButton>

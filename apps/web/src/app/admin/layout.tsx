@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 
 import { AdminGuard } from '@/features/auth/components/admin-guard';
 import { DashboardShell } from '@/features/dashboard/components/dashboard-shell';
+import { NotificationRealtimeBridge } from '@/features/notifications/components/notification-realtime-bridge';
 import { RealtimeProvider } from '@/features/realtime/realtime-provider';
 import { t } from '@/locales';
 
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
     <RealtimeProvider>
+      <NotificationRealtimeBridge />
       <DashboardShell homeHref="/admin">
         <AdminGuard>{children}</AdminGuard>
       </DashboardShell>

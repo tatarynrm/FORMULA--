@@ -15,7 +15,8 @@ export const notificationKeys = {
   /** Префікс усіх списків (повна стрічка й лише непрочитані). */
   lists: ['notifications', 'list'] as const,
   /** Один нескінченний список на фільтр; дзвіночок показує початок повного. */
-  list: (unreadOnly: boolean) => ['notifications', 'list', { unread: unreadOnly }] as const,
+  list: (unreadOnly: boolean, pageSize?: number) =>
+    ['notifications', 'list', { unread: unreadOnly, pageSize: pageSize ?? null }] as const,
   summary: ['notifications', 'summary'] as const,
   /** Історія новин для адмінів (`/admin/news`). */
   news: ['admin', 'news'] as const,

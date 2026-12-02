@@ -3,6 +3,7 @@ import type { SiteContent } from '@formula/shared';
 import { CountUp } from '@/components/common/count-up';
 import { ImageSlot } from '@/components/common/image-slot';
 import { Reveal } from '@/components/common/reveal';
+import { SplitText } from '@/components/fx/split-text';
 import { SECTION_IDS } from '@/features/site/constants';
 import { parseStat } from '@/lib/format';
 import { t } from '@/locales';
@@ -11,7 +12,7 @@ export function AboutAuthor({ content }: { content: SiteContent['aboutAuthor'] }
   const { title, paragraphs, stats } = content;
 
   return (
-    <section id={SECTION_IDS.about} className="scroll-mt-28">
+    <section id={SECTION_IDS.about} data-site-section="aboutAuthor" className="scroll-mt-28">
       <Reveal
         group
         // `grid-cols-1` це minmax(0, 1fr): неявна колонка `auto` розрослась би до ширини
@@ -23,7 +24,7 @@ export function AboutAuthor({ content }: { content: SiteContent['aboutAuthor'] }
           className="aspect-square md:aspect-10/9"
         />
         <div className="flex min-w-0 flex-col gap-6">
-          <h2 className="text-h2 text-foreground whitespace-pre-line">{title}</h2>
+          <SplitText as="h2" onView text={title} className="text-h2 text-foreground" />
           <div className="text-body-md text-text-secondary flex flex-col whitespace-pre-line">
             {paragraphs.map((paragraph, index) => (
               <p key={index}>{paragraph}</p>

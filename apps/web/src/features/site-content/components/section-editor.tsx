@@ -2,10 +2,13 @@
 
 import {
   type AdminSiteSection,
+  SITE_SECTIONS,
   type SiteSection,
+  type SiteSectionKey,
   mergeSiteContent,
   validateSiteSection,
 } from '@formula/shared';
+import { Crosshair } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -21,6 +24,8 @@ import { t } from '@/locales';
 import { defaultSiteContent } from '../defaults';
 import { useSiteContentMutations } from '../hooks/use-admin-site-content';
 import { FieldsEditor } from './field-editors';
+import { StateDot } from './page-strip';
+import { SectionWireframe } from './section-wireframe';
 
 type Values = Record<string, unknown>;
 
@@ -39,17 +44,29 @@ function describeState(saved: AdminSiteSection | undefined): string {
     : format(copy.changedState, { date });
 }
 
-/** Форма одного розділу з власною чернеткою: на сайті нічого не змінюється, доки не натиснуто "зберегти". */
+/** Форма одного блоку з власною чернеткою: на сайті нічого не змінюється, доки не натиснуто "зберегти". */
 export function SectionEditor({
-  section,
+  sectionKey,
   saved,
+  position,
   onDirtyChange,
+  onDraftChange,
+  onSaved,
+  onLocate,
 }: {
-  section: SiteSection;
+  sectionKey: SiteSectionKey;
   saved: AdminSiteSection | undefined;
+  /** Номер блоку на сторінці; null, коли блок на сторінці не видно (дані для пошуковика). */
+  position: { index: number; total: number } | null;
   onDirtyChange: (dirty: boolean) => void;
+  /** Те, що зараз набрано, щоб поруч показати, як це виглядатиме. */
+  onDraftChange: (draft: Values) => void;
+  onSaved: () => void;
+  /** Показати цей блок на сайті (на вузьких екранах це перемикає на вкладку перегляду). */
+  onLocate: () => void;
 }) {
   const copy = t.siteContent;
+  const section = SITE_SECTIONS.find((item) => item.key === sectionKey) as SiteSection;
   const { save, reset } = useSiteContentMutations();
   const [baseline, setBaseline] = useState(() => currentValues(section, saved));
   const [draft, setDraft] = useState(baseline);
@@ -72,6 +89,9 @@ export function SectionEditor({
   useEffect(() => {
     onDirtyChange(dirty);
   }, [dirty, onDirtyChange]);
+  useEffect(() => {
+    onDraftChange(draft);
+  }, [draft, onDraftChange]);
 
   function replaceDraft(next: Values) {
     setBaseline(next);
@@ -99,6 +119,7 @@ export function SectionEditor({
         onSuccess: (published) => {
           replaceDraft(result.value);
           setMessage({ kind: 'done', text: published ? copy.saved : copy.savedLater });
+          onSaved();
         },
         onError: (error) =>
           setMessage({ kind: 'error', text: describeApiError(error, copy.saveError) }),
@@ -112,6 +133,7 @@ export function SectionEditor({
       onSuccess: () => {
         replaceDraft(currentValues(section, undefined));
         setMessage({ kind: 'done', text: copy.resetDone });
+        onSaved();
       },
       onError: (error) =>
         setMessage({ kind: 'error', text: describeApiError(error, copy.resetError) }),
@@ -119,7 +141,40 @@ export function SectionEditor({
   }
 
   return (
-    <SectionCard title={section.title} description={section.description}>
+    <SectionCard
+      title={section.title}
+      description={section.description}
+      actions={
+        position ? (
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={onLocate}
+            className="xl:hidden"
+          >
+            <Crosshair />
+            {copy.locate}
+          </Button>
+        ) : null
+      }
+    >
+      <div className="flex items-center gap-3">
+        <span className="bg-secondary text-primary h-10 w-16 shrink-0 overflow-hidden rounded-lg">
+          <SectionWireframe sectionKey={section.key} />
+        </span>
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <p className="text-body-sm text-foreground flex items-center gap-2 font-medium">
+            <StateDot state={dirty ? 'unsaved' : saved ? 'changed' : 'default'} />
+            {dirty ? copy.states.unsaved : saved ? copy.states.changed : copy.states.default}
+          </p>
+          <p className="text-body-xs text-muted-foreground">
+            {position
+              ? format(copy.blockPosition, { n: position.index, total: position.total })
+              : copy.notOnPage}
+          </p>
+        </div>
+      </div>
       <p className="text-body-xs text-muted-foreground">{describeState(saved)}</p>
 
       <form

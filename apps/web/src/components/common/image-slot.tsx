@@ -6,13 +6,13 @@ interface ImageSlotProps {
   label?: string;
 }
 
-/** Порожня рамка, що резервує місце під фото (у Figma це плоскі блоки). */
+/** Рамка, що резервує місце під фото. Замість плоского блоку це м'який градієнт із сіткою й блиском. */
 export function ImageSlot({ className, label }: ImageSlotProps) {
   return (
     <div
       role="img"
       aria-label={label}
-      className={cn('bg-surface-soft aspect-square w-full rounded-3xl', className)}
+      className={cn('fx-slot aspect-square w-full rounded-3xl', className)}
     />
   );
 }

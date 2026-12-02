@@ -4,12 +4,13 @@ import Image from 'next/image';
 import { Container } from '@/components/common/container';
 import { LinkButton } from '@/components/common/link-button';
 import { Reveal } from '@/components/common/reveal';
+import { FxCard } from '@/components/fx/fx-card';
 import { ScrollCarousel } from '@/components/common/scroll-carousel';
 import { SECTION_IDS } from '@/features/site/constants';
 import { t } from '@/locales';
 
 const PLAY_CLASS =
-  'bg-primary hover:bg-primary-hover flex items-center justify-center rounded-full p-5 transition-colors';
+  'bg-primary hover:bg-primary-hover fx-pulse flex items-center justify-center rounded-full p-5 transition-colors';
 
 /** Відкриває відео уроку; без посилання це лише частина картинки. */
 function PlayButton({ videoUrl, title }: { videoUrl: string; title: string }) {
@@ -37,7 +38,7 @@ export function TrialLessons({ content }: { content: SiteContent['trialLessons']
   const { title, cta, items } = content;
 
   return (
-    <section id={SECTION_IDS.trial} className="scroll-mt-28">
+    <section id={SECTION_IDS.trial} data-site-section="trialLessons" className="scroll-mt-28">
       <Container className="flex flex-col items-center gap-10">
         <Reveal className="w-full">
           <ScrollCarousel
@@ -47,12 +48,16 @@ export function TrialLessons({ content }: { content: SiteContent['trialLessons']
           >
             {items.map((item, index) => (
               <article key={index} className="flex snap-start flex-col gap-4">
-                <div className="bg-surface-soft lift relative flex h-62.5 items-center justify-center rounded-2xl">
+                <FxCard
+                  as="div"
+                  tilt={3}
+                  className="fx-slot relative flex h-62.5 items-center justify-center rounded-2xl"
+                >
                   <PlayButton videoUrl={item.videoUrl} title={item.title} />
                   <span className="bg-primary text-primary-foreground text-body-sm absolute right-4 bottom-4 rounded-3xl px-4 py-1.5 font-medium">
                     {item.duration}
                   </span>
-                </div>
+                </FxCard>
                 <div className="flex flex-col gap-2">
                   <h3 className="text-h3 text-foreground">{item.title}</h3>
                   <p className="text-body-md text-text-secondary whitespace-pre-line">

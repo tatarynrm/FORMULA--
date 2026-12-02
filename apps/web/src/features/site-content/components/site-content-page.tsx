@@ -1,40 +1,84 @@
 'use client';
 
-import { SITE_SECTIONS, type SiteSectionKey } from '@formula/shared';
+import type { SiteSectionKey } from '@formula/shared';
 import { ExternalLink } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 
+import { SegmentedControl } from '@/components/common/segmented-control';
 import { LogoLoader } from '@/components/common/logo-loader';
 import { Button } from '@/components/ui/button';
 import { AdminPageHeader } from '@/features/admin/components/admin-page-header';
 import { ErrorNotice } from '@/features/admin/components/error-notice';
+import { formatDateTime } from '@/features/admin/utils/format-date';
 import { cn } from '@/lib/utils';
+import { format } from '@/lib/format';
 import { t } from '@/locales';
 
+import { PAGE_ORDER } from '../editor-protocol';
 import { useAdminSiteContent } from '../hooks/use-admin-site-content';
+import { type BlockState, PageStrip } from './page-strip';
+import { PreviewPane } from './preview-pane';
 import { SectionEditor } from './section-editor';
+import { SeoPreview } from './seo-preview';
 
-/** `/admin/site`: вибрати розділ публічного сайту й відредагувати його тексти. */
+type Tab = 'edit' | 'preview';
+
+const SECTIONS = PAGE_ORDER.map((item) => item.key);
+
+/**
+ * `/admin/site`: редактор текстів публічного сайту. Зверху карта сторінки з мініатюрами блоків,
+ * ліворуч форма вибраного блоку, праворуч жива сторінка, де цей блок обведено рамкою.
+ */
 export function SiteContentPage() {
   const copy = t.siteContent;
   const content = useAdminSiteContent();
   const [selected, setSelected] = useState<SiteSectionKey>('hero');
+  const [tab, setTab] = useState<Tab>('edit');
+  const [dirty, setDirty] = useState(false);
+  const [reloadToken, setReloadToken] = useState(0);
+  const [draft, setDraft] = useState<Record<string, unknown> | null>(null);
   const dirtyRef = useRef(false);
-  const onDirtyChange = useCallback((dirty: boolean) => {
-    dirtyRef.current = dirty;
+  const selectedRef = useRef<SiteSectionKey>('hero');
+
+  const onDirtyChange = useCallback((value: boolean) => {
+    dirtyRef.current = value;
+    setDirty(value);
   }, []);
 
-  const section = SITE_SECTIONS.find((item) => item.key === selected) ?? SITE_SECTIONS[0];
+  // Стабільна функція: її отримує і карта сторінки, і сайт у рамці.
+  const select = useCallback(
+    (key: SiteSectionKey) => {
+      if (key === selectedRef.current) return;
+      if (dirtyRef.current && !window.confirm(copy.switchConfirm)) return;
+      dirtyRef.current = false;
+      setDirty(false);
+      selectedRef.current = key;
+      setSelected(key);
+    },
+    [copy.switchConfirm],
+  );
 
-  function select(key: SiteSectionKey) {
-    if (key === selected) return;
-    if (dirtyRef.current && !window.confirm(copy.switchConfirm)) return;
-    dirtyRef.current = false;
-    setSelected(key);
-  }
+  const saved = content.data;
+  const stateOf = (key: SiteSectionKey): BlockState =>
+    key === selected && dirty ? 'unsaved' : saved?.[key] ? 'changed' : 'default';
+
+  const changedCount = SECTIONS.filter((key) => saved?.[key]).length;
+  const lastChange = SECTIONS.map((key) => saved?.[key]?.updatedAt)
+    .filter((value): value is string => Boolean(value))
+    .sort()
+    .at(-1);
+
+  const index = PAGE_ORDER.findIndex((item) => item.key === selected);
+  const onPage = PAGE_ORDER[index]?.onPage ?? true;
+  const position = onPage
+    ? {
+        index: PAGE_ORDER.slice(0, index + 1).filter((item) => item.onPage).length,
+        total: PAGE_ORDER.filter((item) => item.onPage).length,
+      }
+    : null;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <AdminPageHeader
         title={copy.title}
         actions={
@@ -46,7 +90,17 @@ export function SiteContentPage() {
           </Button>
         }
       />
-      <p className="text-body-sm text-text-secondary max-w-3xl">{copy.intro}</p>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+        <p className="text-body-sm text-text-secondary max-w-3xl">{copy.intro}</p>
+        {saved ? (
+          <p className="text-body-sm text-muted-foreground">
+            {format(copy.summary, { changed: changedCount, total: SECTIONS.length })}
+            {lastChange
+              ? ` · ${format(copy.lastChange, { date: formatDateTime(lastChange) })}`
+              : ''}
+          </p>
+        ) : null}
+      </div>
 
       {content.isPending ? <LogoLoader size="lg" fill /> : null}
 
@@ -59,41 +113,53 @@ export function SiteContentPage() {
         </div>
       ) : null}
 
-      {content.data && section ? (
-        <div className="grid items-start gap-6 xl:grid-cols-[15rem_minmax(0,1fr)]">
-          <nav aria-label={copy.sectionsLabel} className="xl:sticky xl:top-6">
-            <ul className="flex flex-wrap gap-2 xl:flex-col xl:flex-nowrap">
-              {SITE_SECTIONS.map((item) => (
-                <li key={item.key}>
-                  <button
-                    type="button"
-                    onClick={() => select(item.key)}
-                    aria-current={item.key === selected ? 'true' : undefined}
-                    className={cn(
-                      'text-body-sm focus-visible:ring-ring flex w-full items-center justify-between gap-2 rounded-2xl px-4 py-2.5 text-left font-medium transition-colors outline-none focus-visible:ring-[3px]',
-                      item.key === selected
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-card text-foreground hover:bg-accent',
-                    )}
-                  >
-                    {item.title}
-                    {content.data[item.key] ? (
-                      <span className="text-body-xs shrink-0 opacity-70">{copy.changedBadge}</span>
-                    ) : null}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </nav>
+      {saved ? (
+        <>
+          <PageStrip selected={selected} stateOf={stateOf} onSelect={select} />
 
-          {/* Ключ дає кожному розділу власну чернетку. */}
-          <SectionEditor
-            key={section.key}
-            section={section}
-            saved={content.data[section.key]}
-            onDirtyChange={onDirtyChange}
+          <SegmentedControl
+            className="xl:hidden"
+            label={copy.tabsLabel}
+            value={tab}
+            onValueChange={setTab}
+            items={[
+              { id: 'edit', label: copy.tabs.edit },
+              { id: 'preview', label: copy.tabs.preview },
+            ]}
           />
-        </div>
+
+          <div className="grid items-start gap-6 xl:grid-cols-[26rem_minmax(0,1fr)]">
+            <div className={cn(tab === 'edit' ? 'block' : 'hidden xl:block')}>
+              {/* Ключ дає кожному блоку власну чернетку. */}
+              <SectionEditor
+                key={selected}
+                sectionKey={selected}
+                saved={saved[selected]}
+                position={position}
+                onDirtyChange={onDirtyChange}
+                onDraftChange={setDraft}
+                onSaved={() => setReloadToken((value) => value + 1)}
+                onLocate={() => setTab('preview')}
+              />
+            </div>
+
+            <div
+              className={cn('xl:sticky xl:top-6', tab === 'preview' ? 'block' : 'hidden xl:block')}
+            >
+              <PreviewPane
+                selected={selected}
+                onSelect={select}
+                reloadToken={reloadToken}
+                covered={!onPage}
+              >
+                <SeoPreview
+                  title={typeof draft?.title === 'string' ? draft.title : ''}
+                  description={typeof draft?.description === 'string' ? draft.description : ''}
+                />
+              </PreviewPane>
+            </div>
+          </div>
+        </>
       ) : null}
     </div>
   );

@@ -315,9 +315,142 @@ echo "TELEGRAM_WEBHOOK_SECRET=$(openssl rand -hex 24)"</code></pre></div>
   <ol>
     <li>У кабінеті <a href="https://resend.com" target="_blank" rel="noopener">Resend</a> додайте домен і створіть у DNS усі записи, які він покаже. Дочекайтесь статусу Verified.</li>
     <li>Створіть API key і впишіть у <code>RESEND_API_KEY</code>.</li>
-    <li><code>MAIL_FROM=Formula &lt;noreply@formulachem.com.ua&gt;</code> (без лапок), <code>MAIL_REPLY_TO</code>: пошта для відповідей.</li>
+    <li><code>MAIL_FROM=Formula &lt;info@palamarm.shop&gt;</code> (без лапок), <code>MAIL_REPLY_TO=support@palamarm.shop</code>: пошта для відповідей.</li>
   </ol>
+  <p>Повний план із прийомом листів на <code>support@</code> і відповідями з неї: <a href="#mail-domain">пошта домену</a>.</p>
   <p>Токен Google Search Console, якщо потрібен, іде в <code>GOOGLE_SITE_VERIFICATION</code> (метод «HTML tag»).</p>
+</section>
+
+<section id="mail-domain">
+  <h2>9а. Пошта домену: info@ і support@ безкоштовно</h2>
+  <p><b>Задача.</b> Адреса <code>info@palamarm.shop</code> лише <b>відправляє</b> листи сайту (реєстрація, новини, оновлення) і нічого не приймає. Адреса <code>support@palamarm.shop</code> <b>приймає</b> листи від студентів, і з неї ж ви відповідаєте як підтримка.</p>
+  <p><b>Так, це можна зробити безкоштовно.</b> Для невеликої школи вистачає такої схеми:</p>
+  <div class="table"><table>
+    <tr><th>Що</th><th>Чим</th><th>Ціна</th></tr>
+    <tr><td>Відправка з <code>info@</code> (реєстрація, новини)</td><td><a href="https://resend.com/pricing" target="_blank" rel="noopener">Resend</a>, вже підключений у сайті</td><td>$0: 3 000 листів на місяць, не більше 100 на добу, один домен</td></tr>
+    <tr><td>Прийом листів на <code>support@</code></td><td><a href="https://developers.cloudflare.com/email-routing/" target="_blank" rel="noopener">Cloudflare Email Routing</a></td><td>$0, пересилає листи у ваш Gmail</td></tr>
+    <tr><td>Відповіді з <code>support@</code></td><td>Gmail «Надсилати листи як» через SMTP Resend</td><td>$0 (ці листи рахуються в той самий ліміт Resend)</td></tr>
+  </table></div>
+  <div class="warn"><b>Ліміт 100 листів на добу.</b> Реєстрації, новини для всіх студентів і ваші відповіді підтримки діляться однією квотою. Розсилка новин іде пачками по 100 листів, і якщо Resend відмовив, сайт зупиняє розсилку й пише в лог <code>News emails stopped after N of M</code>: решта студентів лист не отримає. Поки студентів із ввімкненими новинами менше сотні, це не заважає. Коли їх стане більше, перейдіть на платний тариф Resend або напишіть мені, і я додам розсилку з продовженням наступного дня. Умови тарифів змінюються, тож перед налаштуванням звірте їх на сторінці сервісу.</div>
+
+  <h3>Що знадобиться</h3>
+  <ul>
+    <li>Доступ до DNS домену <code>palamarm.shop</code> (там, де його куплено).</li>
+    <li>Gmail-акаунт, куди приходитимуть листи підтримки (бажано окремий, наприклад <code>formula.support@gmail.com</code>, щоб до нього можна було пустити колег).</li>
+    <li>Безкоштовні акаунти на <a href="https://resend.com" target="_blank" rel="noopener">resend.com</a> і <a href="https://dash.cloudflare.com" target="_blank" rel="noopener">cloudflare.com</a>.</li>
+  </ul>
+
+  <h3>Крок 1. Перенести DNS у Cloudflare</h3>
+  <p>Cloudflare Email Routing працює, лише коли DNS домену веде Cloudflare. Це безкоштовно й не змінює сайт, але робиться уважно:</p>
+  <ol>
+    <li>У Cloudflare: <b>Add a site</b> → <code>palamarm.shop</code> → тариф <b>Free</b>. Cloudflare сам прочитає наявні записи.</li>
+    <li>Перевірте, що серед записів є <b>A-запис домену й <code>www</code> на IP вашого сервера</b> (<code>173.242.50.254</code>) та всі інші, які були. Додайте, чого бракує.</li>
+    <li><b>Для A-записів сайту ставте сіру хмарку (DNS only)</b>, а не помаранчеву. Тоді Cloudflare не стоїть між відвідувачем і вашим nginx, і сертифікат Let's Encrypt та Docker-схема лишаються як є.</li>
+    <li>У реєстратора домену замініть nameserver-и на два, які покаже Cloudflare. Дочекайтесь статусу <b>Active</b> (від кількох хвилин до доби).</li>
+    <li>Перевірте, що сайт відкривається: <code>https://palamarm.shop</code>.</li>
+  </ol>
+  <div class="note">Якщо DNS уже в Cloudflare, пропустіть цей крок.</div>
+
+  <h3>Крок 2. Resend: відправка з info@</h3>
+  <ol>
+    <li>Resend → <b>Domains → Add Domain</b> → <code>palamarm.shop</code>.</li>
+    <li>Resend покаже кілька записів (DKIM, SPF та MX для піддомену <code>send</code>). Додайте їх у DNS Cloudflare <b>точно такими, як показано</b> (значення різні для кожного акаунта). Вони не заважають прийому пошти, бо живуть на піддомені й на <code>resend._domainkey</code>.</li>
+    <li>Натисніть <b>Verify</b> і дочекайтесь статусу <b>Verified</b>.</li>
+    <li><b>API Keys → Create API Key</b>: назва <code>site</code>, право <b>Sending access</b>, домен <code>palamarm.shop</code>. Скопіюйте ключ (його показують один раз). <b>Не надсилайте його в чат і не коміть у git.</b></li>
+  </ol>
+
+  <h3>Крок 3. Cloudflare: прийом support@</h3>
+  <ol>
+    <li>Cloudflare → домен → <b>Email → Email Routing → Get started</b>. Cloudflare сам додасть три MX-записи та SPF; погодьтеся.</li>
+    <li><b>Routes → Custom addresses → Create address</b>: <code>support</code> → <b>Send to an email</b> → ваш Gmail. Підтвердіть адресу листом, який прийде в Gmail.</li>
+    <li><b>Адресу <code>info@</code> не створюйте і Catch-all не вмикайте.</b> Лист на <code>info@</code> тоді просто відхиляється, і нічого не приходить. Усі листи сайту мають <code>Reply-To: support@</code>, тож студенти відповідають саме туди.</li>
+    <li>Хочете, щоб листи підтримки бачили кілька людей: створіть у Gmail <b>Google Групу</b> і пересилайте <code>support@</code> на неї.</li>
+  </ol>
+
+  <h3>Крок 4. Gmail: відповідати з support@</h3>
+  <ol>
+    <li>Gmail → <b>Налаштування → Облікові записи та імпорт → Надсилати листи як → Додати іншу адресу</b>.</li>
+    <li>Ім'я: <code>Formula підтримка</code>, адреса: <code>support@palamarm.shop</code>, галочку «Вважати псевдонімом» залиште.</li>
+    <li>SMTP-сервер: <code>smtp.resend.com</code>, порт <code>465</code>, захищене з'єднання SSL. Ім'я користувача: <code>resend</code>. Пароль: ключ API з Resend (краще створіть для цього окремий ключ з правом Sending access).</li>
+    <li>Gmail надішле код підтвердження на <code>support@</code>, а він завдяки кроку 3 прийде вам же. Введіть код.</li>
+    <li>У тому ж розділі виберіть <b>«Відповідати з тієї ж адреси, на яку надійшов лист»</b>. Тоді відповіді студентам автоматично йдуть від <code>support@</code>.</li>
+  </ol>
+
+  <h3>Крок 5. Захист від спаму (DMARC)</h3>
+  <p>У DNS Cloudflare додайте TXT-запис <code>_dmarc</code> зі значенням (скористайтесь своєю адресою для звітів, наприклад support):</p>
+  <div class="code" data-where="DNS · Cloudflare"><pre><code>v=DMARC1; p=none; rua=mailto:support@palamarm.shop</code></pre></div>
+  <p>Через пару тижнів, коли звіти покажуть, що листи проходять перевірку, змініть <code>p=none</code> на <code>p=quarantine</code>.</p>
+
+  <h3>Крок 6. Підключити сайт</h3>
+  <p>У <code>.env.production</code> на сервері:</p>
+  <div class="code" data-where="Новий сервер · .env.production"><pre><code>RESEND_API_KEY=re_ВАШ_КЛЮЧ
+MAIL_FROM=Formula &lt;info@palamarm.shop&gt;
+MAIL_REPLY_TO=support@palamarm.shop</code></pre></div>
+  <div class="code" data-where="Новий сервер · /opt/formula"><pre><code>bash deploy/deploy.sh
+fc logs api | grep -i "email"</code></pre></div>
+  <p>Якщо в лозі немає рядка <code>Email is off</code>, пошта увімкнена. Без <code>RESEND_API_KEY</code> або <code>MAIL_FROM</code> сайт листи не надсилає, а решта працює.</p>
+
+  <h3>Крок 7. Перевірка</h3>
+  <div class="checklist" data-list="mail">
+    <label><input type="checkbox"><span>Resend показує домен як Verified</span></label>
+    <label><input type="checkbox"><span>Зареєструйте тестового користувача на сайті: на його пошту прийшов вітальний лист від <code>info@palamarm.shop</code> (перевірте й папку «Спам»)</span></label>
+    <label><input type="checkbox"><span>У Gmail відкрийте лист → «Показати оригінал»: <b>SPF, DKIM і DMARC</b> мають бути <b>PASS</b></span></label>
+    <label><input type="checkbox"><span>Натисніть «Відповісти» на вітальному листі: адресат <code>support@palamarm.shop</code></span></label>
+    <label><input type="checkbox"><span>З іншої пошти напишіть на <code>support@</code>: лист прийшов у ваш Gmail</span></label>
+    <label><input type="checkbox"><span>Відповідь із Gmail пішла від <code>support@palamarm.shop</code> і дійшла</span></label>
+    <label><input type="checkbox"><span>Лист на <code>info@</code> відхиляється, у вас нічого не зʼявляється</span></label>
+    <label><input type="checkbox"><span>Новина з адмінки дійшла студенту з увімкненими новинами, а в листі є посилання «Відписатися»</span></label>
+    <label><input type="checkbox"><span>Додатково: надішліть лист на адресу з <a href="https://www.mail-tester.com" target="_blank" rel="noopener">mail-tester.com</a>, результат має бути 9 із 10 або вище</span></label>
+  </div>
+
+  <h3>Альтернатива: справжня скринька support@</h3>
+  <p>Якщо потрібна окрема скринька з вебпоштою замість пересилання в Gmail, є безкоштовні тарифи на кшталт <a href="https://www.zoho.com/mail/zohomail-pricing.html" target="_blank" rel="noopener">Zoho Mail Free</a> (до 5 користувачів). Тоді MX-записи домену ведуть на Zoho замість Cloudflare, тож кроки 3 і 4 не потрібні, а відправка з <code>info@</code> через Resend лишається як є. Обмеження безкоштовного тарифу (зокрема доступ через IMAP) змінюються, тому спершу перегляньте їхні умови.</p>
+
+  <h3>Що не варто робити</h3>
+  <ul>
+    <li>Відправляти новини з особистого Gmail чи з SMTP хостингу: такі листи частіше потрапляють у спам.</li>
+    <li>Створювати <code>info@</code> як вхідну скриньку: тоді листи від студентів розсіються між двома адресами.</li>
+    <li>Ділитись ключем Resend. Якщо він десь засвітився, видаліть його в Resend і створіть новий.</li>
+  </ul>
+</section>
+
+<section id="static-assets">
+  <h2>Фото й відео на головній сторінці: куди їх класти</h2>
+  <p>Коротко: <b>маленькі картинки й оформлення йдуть у папку сайту, великі відео ніколи не кладуть ні в папку, ні в git</b>. R2 потрібен для файлів, які змінюють через адмінку.</p>
+  <div class="table"><table>
+    <tr><th>Що</th><th>Куди</th><th>Чому</th></tr>
+    <tr><td>Логотип, іконки, ілюстрації, картинки для соцмереж, фото, яке змінюється рідко (ви змінюєте його самі)</td><td><code>apps/web/public/…</code> або <code>apps/web/src/assets/…</code></td><td>Лежать у git, їдуть разом із сайтом, Next.js сам стискає їх у WebP/AVIF і віддає з кешем. Швидко й без окремого сервісу.</td></tr>
+    <tr><td>Фото, яке Мар'яна хоче міняти сама з адмінки</td><td>Публічний бакет R2 на власному піддомені (наприклад <code>cdn.palamarm.shop</code>) + поле «зображення» в адмінці</td><td>Змінюється без розробника й без деплою. <b>Ще не реалізовано</b>, див. нижче.</td></tr>
+    <tr><td>Пробні уроки на головній (публічні відео)</td><td>YouTube («за посиланням») або окрема публічна бібліотека Bunny, а посилання вставляється в адмінці «Пробні уроки»</td><td>Відео важке, трафік платний, а сервер не повинен його віддавати. Поле для посилання вже є.</td></tr>
+    <tr><td>Платні лекції для студентів</td><td>Bunny Stream із підписаним посиланням</td><td>Уже зроблено: доступ лише тим, хто має його до підтеми.</td></tr>
+    <tr><td>PDF та інші файли для студентів</td><td>Приватний R2 через сайт</td><td>Уже зроблено: з перевіркою доступу.</td></tr>
+  </table></div>
+
+  <h3>Чому не «R2 для всього» і чому не «public для всього»</h3>
+  <ul>
+    <li><b>Поточне файлове сховище сайту приватне.</b> Воно віддає файл за тимчасовим підписаним посиланням після перевірки доступу. Для головної сторінки це погано: посилання живе недовго, а сторінку кешують і індексують, тож картинка рано чи пізно «зламається», а пошуковик її не побачить. Для публічних картинок потрібен <b>окремий публічний</b> бакет із постійними адресами.</li>
+    <li><b>Папка <code>public</code> чи <code>src/assets</code> не підходить для відео й великих файлів.</b> Вони роздувають git, збільшують збірку Docker-образу, а віддавати їх доведеться вашому VPS.</li>
+  </ul>
+
+  <h3>public чи src/assets</h3>
+  <ul>
+    <li><b><code>src/assets</code> (імпорт у коді)</b> краще для фото на сторінці: Next.js сам знає розмір, дає розмиту заглушку й додає хеш до імені файлу, тож після заміни фото всі отримують нове, а не старе з кешу.</li>
+    <li><b><code>public</code></b> простіше для іконок, логотипів і файлів, на які посилаються за фіксованою адресою (наприклад, картинки для соцмереж). Якщо міняєте файл, змінюйте й ім'я (<code>author-2026-12.webp</code>), бо браузери довго тримають старий.</li>
+  </ul>
+
+  <h3>Як підготувати фото</h3>
+  <ul>
+    <li>Формат WebP або AVIF; для першого екрана до 200 КБ, для решти до 150 КБ.</li>
+    <li>Розмір вдвічі більший за показуваний (для блоку 600 px шириною файл 1200 px), далі Next.js підлаштує його під екран.</li>
+    <li>Фото першого екрана підключайте з <code>priority</code>, решту лишайте ледачими: так сторінка швидше показується.</li>
+    <li>Завжди заповнюйте <code>alt</code> українською: це допомагає пошуку й читалкам з екрана.</li>
+  </ul>
+
+  <h3>Що вже лишилось без фото</h3>
+  <p>Місця під фото зараз це заглушки: фото Мар'яни в «Про автора» і відео-постери в «Пробних уроках». Перший екран зараз малює жива молекулярна сцена, її можна лишити або замінити фото. Передайте мені файли, і я підключу їх за правилами вище.</p>
+
+  <h3>Якщо Мар'яна має міняти фото сама</h3>
+  <p>Це окрема робота: публічний бакет R2 із власним піддоменом і кешем Cloudflare, завантаження з адмінки «Керування сайтом» і дозвіл Next.js показувати картинки з цього домену. Вона доступна за вашим запитом.</p>
 </section>
 
 <!-- ───────────────────────── 5 ───────────────────────── -->

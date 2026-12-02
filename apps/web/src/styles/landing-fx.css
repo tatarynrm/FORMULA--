@@ -1,0 +1,503 @@
+/*
+ * Візуальні ефекти головної сторінки. Усе, що рухається, лежить під prefers-reduced-motion:
+ * no-preference, а те, що ховає контент до появи, ще й під (scripting: enabled), щоб без скриптів
+ * сторінка лишалась повністю видимою. Кольори беремо з токенів, тож темна тема працює сама.
+ */
+
+@property --beam-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* ---- Фон: великі м'які плями кольору й легке зерно ---- */
+
+.fx-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fx-ambient > i {
+  position: absolute;
+  border-radius: 9999px;
+  will-change: transform;
+}
+
+.fx-ambient > i:nth-child(1) {
+  top: -22vmax;
+  left: -22vmax;
+  width: 62vmax;
+  height: 62vmax;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--primary) 30%, transparent),
+    transparent
+  );
+}
+
+.fx-ambient > i:nth-child(2) {
+  top: 28vh;
+  right: -24vmax;
+  width: 58vmax;
+  height: 58vmax;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--accent-blue) 22%, transparent),
+    transparent
+  );
+}
+
+.fx-ambient > i:nth-child(3) {
+  bottom: -28vmax;
+  left: 18vw;
+  width: 50vmax;
+  height: 50vmax;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--primary) 18%, transparent),
+    transparent
+  );
+}
+
+.fx-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.dark .fx-grain {
+  opacity: 0.05;
+  mix-blend-mode: screen;
+}
+
+.fx-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 46;
+  height: 3px;
+  pointer-events: none;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--p, 0));
+  background: linear-gradient(90deg, var(--accent-blue), var(--primary));
+}
+
+.fx-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 560px;
+  height: 560px;
+  margin: -280px 0 0 -280px;
+  border-radius: 9999px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s;
+  will-change: transform;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--primary) 26%, transparent),
+    transparent
+  );
+}
+
+/* ---- Заголовки по словах: кожне слово виїжджає з-під маски ---- */
+
+.split-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0.08em 0 0.16em;
+  margin: -0.08em 0 -0.16em;
+}
+
+.split-word > span {
+  display: inline-block;
+}
+
+@keyframes word-up {
+  from {
+    transform: translateY(110%) rotate(5deg);
+  }
+}
+
+/* ---- Підсвітка картки за курсором і легкий нахил ---- */
+
+.fx-card {
+  position: relative;
+  --mx: 50%;
+  --my: 50%;
+  transition:
+    transform 0.6s var(--motion-ease),
+    box-shadow 0.4s var(--motion-ease);
+}
+
+.fx-card::before,
+.fx-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+
+.fx-card::before {
+  background: radial-gradient(
+    420px circle at var(--mx) var(--my),
+    color-mix(in srgb, var(--primary) 14%, transparent),
+    transparent 65%
+  );
+}
+
+.fx-card::after {
+  padding: 1px;
+  background: radial-gradient(
+    240px circle at var(--mx) var(--my),
+    color-mix(in srgb, var(--primary) 85%, transparent),
+    transparent 70%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+/* ---- Жива рамка навколо блоку з цифрами ---- */
+
+.fx-beam {
+  position: relative;
+}
+
+.fx-beam::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0 62%,
+    color-mix(in srgb, var(--accent-blue) 70%, transparent) 80%,
+    var(--primary) 92%,
+    transparent
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+/* ---- Біжучий рядок ---- */
+
+.marquee {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+}
+
+.marquee-group {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.marquee-item {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  padding-right: clamp(1.25rem, 3vw, 2.5rem);
+  font-size: clamp(2.5rem, 7vw, 5.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: var(--foreground);
+}
+
+.marquee-item--outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--foreground) 55%, transparent);
+}
+
+.marquee-hex {
+  flex-shrink: 0;
+  width: clamp(1.1rem, 2.2vw, 1.75rem);
+  height: auto;
+  color: var(--primary);
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---- Сцена з молекулами в першому екрані ---- */
+
+.fx-scene {
+  background:
+    radial-gradient(
+      90% 70% at 18% 12%,
+      color-mix(in srgb, var(--primary) 20%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      80% 70% at 88% 90%,
+      color-mix(in srgb, var(--accent-blue) 22%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--surface-raised) 92%, transparent),
+      color-mix(in srgb, var(--surface-soft) 92%, transparent)
+    );
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--surface-raised) 75%, transparent),
+    var(--shadow-lift);
+}
+
+.fx-chip {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--surface-raised) 62%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--surface-raised) 80%, transparent),
+    0 0.75rem 1.5rem -0.75rem color-mix(in srgb, var(--foreground) 35%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.fx-chip i {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: var(--primary);
+}
+
+.fx-seal text {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  fill: var(--foreground);
+}
+
+/* ---- Заглушка під фото: не пласка рамка, а м'який градієнт з блиском ---- */
+
+.fx-slot {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      75% 60% at 25% 18%,
+      color-mix(in srgb, var(--primary) 26%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      70% 60% at 82% 86%,
+      color-mix(in srgb, var(--accent-blue) 24%, transparent),
+      transparent 70%
+    ),
+    var(--surface-soft);
+}
+
+.fx-slot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97' fill='none' stroke='%23ffffff' stroke-opacity='.55'%3E%3Cpath d='M28 1 55 16.5v31L28 63 1 47.5v-31zM28 63v33M1 47.5 28 63 55 47.5'/%3E%3C/svg%3E");
+  background-size: 56px 97px;
+  -webkit-mask-image: radial-gradient(closest-side, #000, transparent);
+  mask-image: radial-gradient(closest-side, #000, transparent);
+}
+
+.fx-slot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    color-mix(in srgb, #fff 45%, transparent) 50%,
+    transparent 65%
+  );
+  background-size: 250% 100%;
+  background-position: 120% 0;
+}
+
+/* ---- Кнопка відтворення: пульсує хвилею ---- */
+
+.fx-pulse {
+  position: relative;
+}
+
+.fx-pulse::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 55%, transparent);
+}
+
+/* ---- Усе, що рухається ---- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .fx-ambient > i:nth-child(1) {
+    animation: drift-a 28s ease-in-out infinite alternate;
+  }
+  .fx-ambient > i:nth-child(2) {
+    animation: drift-b 34s ease-in-out infinite alternate;
+  }
+  .fx-ambient > i:nth-child(3) {
+    animation: drift-c 31s ease-in-out infinite alternate;
+  }
+
+  .split-word > span {
+    animation: word-up 0.95s var(--motion-ease) backwards;
+    animation-delay: calc(var(--split-delay, 0ms) + var(--i, 0) * 55ms);
+  }
+
+  .fx-beam::before {
+    animation: beam-spin 7s linear infinite;
+  }
+
+  .marquee-track {
+    animation: marquee 46s linear infinite;
+  }
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+
+  .fx-chip {
+    animation: chip-float 7s ease-in-out infinite;
+    animation-delay: var(--d, 0s);
+  }
+
+  .fx-seal-spin {
+    animation: seal-spin 26s linear infinite;
+  }
+
+  .fx-slot::after {
+    animation: slot-shine 5.5s ease-in-out infinite;
+  }
+
+  .fx-pulse::after {
+    animation: pulse-ring 2.6s var(--motion-ease) infinite;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .split[data-view]:not([data-visible='true']) .split-word > span {
+    animation-play-state: paused;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .fx-card:hover {
+    box-shadow: var(--shadow-lift);
+  }
+  .fx-card:hover::before,
+  .fx-card:hover::after {
+    opacity: 1;
+  }
+  /* Поки курсор рухається по картці, нахил має встигати за ним. */
+  .fx-card[data-hover] {
+    transform: perspective(900px) translateY(-0.25rem) rotateX(var(--rx, 0deg))
+      rotateY(var(--ry, 0deg));
+    transition:
+      transform 0.14s ease-out,
+      box-shadow 0.4s var(--motion-ease);
+  }
+}
+
+@keyframes drift-a {
+  to {
+    transform: translate3d(9vmax, 7vmax, 0) scale(1.12);
+  }
+}
+
+@keyframes drift-b {
+  to {
+    transform: translate3d(-10vmax, -6vmax, 0) scale(0.92);
+  }
+}
+
+@keyframes drift-c {
+  to {
+    transform: translate3d(7vmax, -8vmax, 0) scale(1.1);
+  }
+}
+
+@keyframes beam-spin {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+@keyframes chip-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translate3d(0.25rem, -0.7rem, 0) rotate(1.5deg);
+  }
+}
+
+@keyframes seal-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes slot-shine {
+  0%,
+  45% {
+    background-position: 120% 0;
+  }
+  100% {
+    background-position: -120% 0;
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 55%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 1.1rem transparent;
+  }
+}

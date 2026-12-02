@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 
+import { SplitText } from '@/components/fx/split-text';
 import { cn } from '@/lib/utils';
 import { t } from '@/locales';
 
@@ -55,7 +56,7 @@ export function ScrollCarousel({
   return (
     <div className={cn('flex flex-col gap-10', className)}>
       <div className="flex items-center justify-between gap-4">
-        <h2 className="text-h2 text-foreground">{title}</h2>
+        <SplitText as="h2" onView text={title} className="text-h2 text-foreground" />
         <div className="flex gap-2">
           <ArrowButton direction="prev" disabled={!canPrev} onClick={() => scrollByOne(-1)} />
           <ArrowButton direction="next" disabled={!canNext} onClick={() => scrollByOne(1)} />

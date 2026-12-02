@@ -2,6 +2,8 @@ import type { SiteContent } from '@formula/shared';
 import Image from 'next/image';
 
 import { Container } from '@/components/common/container';
+import { FxCard } from '@/components/fx/fx-card';
+import { SplitText } from '@/components/fx/split-text';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -15,18 +17,20 @@ export function SocialBlock({ content }: { content: SiteContent['social'] }) {
   const { title, subtitle, open, channels } = content;
 
   return (
-    <Container>
+    <Container data-site-section="social">
       <div className="bg-card flex flex-col gap-6 rounded-3xl p-6 md:p-10">
         <div className="flex flex-col gap-3">
-          <h2 className="text-h2 text-foreground">{title}</h2>
+          <SplitText as="h2" onView text={title} className="text-h2 text-foreground" />
           {subtitle ? <p className="text-body-lg text-text-secondary">{subtitle}</p> : null}
         </div>
         <ul className="flex flex-col gap-4 md:flex-row">
           {channels.map((channel, index) => {
             const style = CHANNEL_STYLES[index];
             return (
-              <li
+              <FxCard
+                as="li"
                 key={index}
+                tilt={0}
                 className="bg-background flex flex-1 items-center gap-3 rounded-full p-4"
               >
                 {style ? (
@@ -50,7 +54,7 @@ export function SocialBlock({ content }: { content: SiteContent['social'] }) {
                     {open}
                   </a>
                 </Button>
-              </li>
+              </FxCard>
             );
           })}
         </ul>

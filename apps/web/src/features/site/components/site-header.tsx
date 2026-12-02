@@ -17,7 +17,7 @@ export async function SiteHeader() {
   const navItems = buildSiteNav((await getSiteContent()).header);
 
   return (
-    <header className="sticky top-0 z-40 pt-4 md:pt-10">
+    <header data-site-section="header" className="sticky top-0 z-40 pt-4 md:pt-10">
       <Container>
         <div className="bg-surface-raised/50 flex items-center justify-between gap-4 rounded-full px-4 py-3 backdrop-blur-md md:px-6 md:py-4">
           <Logo animated />

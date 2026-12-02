@@ -13,7 +13,7 @@ export async function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer id={SECTION_IDS.contacts} className="scroll-mt-28">
+    <footer id={SECTION_IDS.contacts} data-site-section="footer" className="scroll-mt-28">
       <Container>
         <div className="bg-card flex flex-col gap-16 rounded-3xl p-6 md:p-10">
           <div className="grid gap-10 md:grid-cols-[2fr_1fr_1fr]">

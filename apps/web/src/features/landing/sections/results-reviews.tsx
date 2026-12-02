@@ -18,7 +18,7 @@ export function ResultsReviews({
     content;
 
   return (
-    <section id={SECTION_IDS.reviews} className="scroll-mt-28">
+    <section id={SECTION_IDS.reviews} data-site-section="resultsReviews" className="scroll-mt-28">
       <Container className="flex flex-col gap-6">
         <Reveal>
           <TestimonialsShowcase

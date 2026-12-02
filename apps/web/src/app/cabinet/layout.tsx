@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { DashboardShell } from '@/features/dashboard/components/dashboard-shell';
 import { StartTestProvider } from '@/features/learning/components/start/start-test-provider';
 import { AccessUnlockDialog } from '@/features/notifications/components/access-unlock-dialog';
+import { NotificationRealtimeBridge } from '@/features/notifications/components/notification-realtime-bridge';
 import { RealtimeProvider } from '@/features/realtime/realtime-provider';
 import { t } from '@/locales';
 
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
 export default function CabinetLayout({ children }: { children: ReactNode }) {
   return (
     <RealtimeProvider>
+      <NotificationRealtimeBridge />
       <DashboardShell homeHref="/cabinet">
         <StartTestProvider>{children}</StartTestProvider>
       </DashboardShell>

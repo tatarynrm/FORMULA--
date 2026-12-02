@@ -3,6 +3,9 @@ import Image from 'next/image';
 
 import { Container } from '@/components/common/container';
 import { LinkButton } from '@/components/common/link-button';
+import { FxCard } from '@/components/fx/fx-card';
+import { Magnetic } from '@/components/fx/magnetic';
+import { SplitText } from '@/components/fx/split-text';
 import { Reveal } from '@/components/common/reveal';
 import { t } from '@/locales';
 
@@ -17,7 +20,7 @@ type Advantage = SiteContent['advantages']['items'][number] & { icon: string };
 
 function AdvantageCard({ item }: { item: Advantage }) {
   return (
-    <article className="bg-card lift flex flex-1 flex-col gap-4 rounded-2xl p-6">
+    <FxCard className="bg-card flex flex-1 flex-col gap-4 rounded-2xl p-6">
       <div className="bg-primary/10 flex size-11 items-center justify-center rounded-3xl">
         <Image src={`/landing/icon-${item.icon}.svg`} alt="" width={24} height={24} unoptimized />
       </div>
@@ -25,7 +28,7 @@ function AdvantageCard({ item }: { item: Advantage }) {
         <h3 className="text-h3 text-foreground">{item.title}</h3>
         <p className="text-body-md text-text-secondary whitespace-pre-line">{item.description}</p>
       </div>
-    </article>
+    </FxCard>
   );
 }
 
@@ -38,13 +41,13 @@ export function Advantages({ content }: { content: SiteContent['advantages'] }) 
   })) as [Advantage, Advantage, Advantage, Advantage, Advantage];
 
   return (
-    <section id={SECTION_IDS.advantages} className="scroll-mt-28">
+    <section id={SECTION_IDS.advantages} data-site-section="advantages" className="scroll-mt-28">
       <Container className="flex flex-col gap-10">
         <Reveal className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between md:gap-7">
-          <h2 className="text-h2 text-foreground max-w-155 whitespace-pre-line">{title}</h2>
-          <LinkButton href="/register" className="self-start">
-            {cta}
-          </LinkButton>
+          <SplitText as="h2" onView text={title} className="text-h2 text-foreground max-w-155" />
+          <Magnetic className="self-start">
+            <LinkButton href="/register">{cta}</LinkButton>
+          </Magnetic>
         </Reveal>
 
         <Reveal group className="grid gap-6 md:grid-cols-3">
