@@ -15,7 +15,7 @@ const CHIPS = [
 function Seal({ text }: { text: string }) {
   return (
     <div
-      className="bg-surface-raised/70 absolute right-3 bottom-3 size-28 rounded-full backdrop-blur-md md:right-5 md:bottom-5 md:size-32"
+      className="bg-surface-raised/70 absolute right-3 bottom-3 z-3 size-28 rounded-full backdrop-blur-md md:right-5 md:bottom-5 md:size-32"
       aria-hidden
     >
       <div className="fx-seal-spin size-full">
@@ -40,7 +40,7 @@ function Seal({ text }: { text: string }) {
 /** Картинка першого екрана: жива молекулярна сцена з плашками й печаткою замість порожньої рамки. */
 export function HeroArt({ label, sealText }: { label: string; sealText: string }) {
   return (
-    <MoleculeScene label={label}>
+    <MoleculeScene label={label} className="md:scale-[1.08]">
       {CHIPS.map((chip) => (
         <span key={chip.text} className="fx-chip" style={chip.style as CSSProperties} aria-hidden>
           <i />

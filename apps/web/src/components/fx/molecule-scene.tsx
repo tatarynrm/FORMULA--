@@ -65,7 +65,7 @@ function withAlpha(hex: string, alpha: number): string {
 
 function buildScene(width: number, height: number) {
   const side = Math.min(width, height);
-  const count = Math.round(Math.min(40, Math.max(16, (width * height) / 11000)));
+  const count = Math.round(Math.min(58, Math.max(24, (width * height) / 7800)));
   const atoms: Atom[] = Array.from({ length: count }, (_, index) => ({
     x: Math.random() * width,
     y: Math.random() * height,
@@ -85,10 +85,12 @@ function buildScene(width: number, height: number) {
     depth,
   });
   const rings = [
-    ring(0.5, 0.5, 0.2, 0.07, 1),
-    ring(0.2, 0.24, 0.12, -0.1, 0.6),
-    ring(0.8, 0.74, 0.14, 0.09, 0.8),
-    ring(0.82, 0.2, 0.07, -0.13, 0.4),
+    ring(0.48, 0.48, 0.19, 0.07, 1),
+    ring(0.19, 0.22, 0.11, -0.1, 0.6),
+    ring(0.78, 0.73, 0.13, 0.09, 0.8),
+    ring(0.82, 0.2, 0.065, -0.13, 0.4),
+    ring(0.2, 0.75, 0.075, 0.11, 0.5),
+    ring(0.7, 0.38, 0.06, -0.08, 0.45),
   ];
   return { atoms, rings };
 }
@@ -123,14 +125,6 @@ export function MoleculeScene({ label, className, children }: MoleculeSceneProps
     function draw() {
       if (!ctx) return;
       ctx.clearRect(0, 0, width, height);
-
-      if (mouse.power > 0.01) {
-        const halo = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 190);
-        halo.addColorStop(0, withAlpha(palette.pink, 0.22 * mouse.power));
-        halo.addColorStop(1, withAlpha(palette.pink, 0));
-        ctx.fillStyle = halo;
-        ctx.fillRect(0, 0, width, height);
-      }
 
       // Звʼязки між атомами: чим ближче, тим чіткіші, а біля курсора рожеві.
       ctx.lineWidth = 1;
@@ -365,12 +359,13 @@ export function MoleculeScene({ label, className, children }: MoleculeSceneProps
       ref={boxRef}
       role="img"
       aria-label={label}
-      className={cn(
-        'fx-scene relative aspect-square w-full overflow-hidden rounded-3xl',
-        className,
-      )}
+      className={cn('fx-scene relative aspect-square w-full overflow-visible', className)}
     >
-      <canvas ref={canvasRef} className="absolute inset-0 size-full" aria-hidden />
+      <canvas
+        ref={canvasRef}
+        className="pointer-events-none absolute inset-0 z-1 size-full"
+        aria-hidden
+      />
       {children}
     </div>
   );

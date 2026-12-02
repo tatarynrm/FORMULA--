@@ -1,40 +1,32 @@
-import { API_PREFIX } from '@formula/shared';
+﻿import { API_PREFIX } from '@formula/shared';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import nodemailer, { type Transporter } from 'nodemailer';
 
 import type { Env } from '../../config/env.js';
-import { type RenderedEmail, newsEmail, welcomeEmail } from './mail-templates.js';
+import {
+  type RenderedEmail,
+  newsEmail,
+  passwordChangedEmail,
+  passwordResetEmail,
+  welcomeEmail,
+} from './mail-templates.js';
 import { MailRepository } from './mail.repository.js';
 import { createUnsubscribeToken, isValidUnsubscribeToken } from './unsubscribe-token.js';
-
-const RESEND_URL = 'https://api.resend.com';
-/** Resend приймає до 100 листів в одному batch-запиті. */
-const BATCH_SIZE = 100;
-/** Resend дозволяє 2 запити на секунду; один batch на секунду залишає добрий запас. */
-const BATCH_PAUSE_MS = 1000;
-const REQUEST_TIMEOUT_MS = 15_000;
 
 interface OutgoingEmail extends RenderedEmail {
   to: string;
   headers?: Record<string, string>;
 }
 
-interface PostResult {
-  ok: boolean;
-  status: number;
-}
-
-/**
- * Надсилає листи платформи через Resend. Без `RESEND_API_KEY` і `MAIL_FROM` він неактивний:
- * кожен виклик тихо повертається. Надсилання ніколи не кидає помилку, невдалий лист не повинен
- * ламати дію, яка його спричинила (реєстрацію, розсилку новин).
- */
 @Injectable()
 export class MailService {
   private readonly logger = new Logger(MailService.name);
-  private readonly apiKey: string | undefined;
+  private readonly transporter: Transporter | null;
   private readonly from: string | undefined;
   private readonly replyTo: string | undefined;
+  private readonly newsTransporter: Transporter | null;
+  private readonly newsFrom: string | undefined;
   private readonly secret: string;
   private readonly webUrl: string;
   private readonly apiUrl: string;
@@ -43,9 +35,9 @@ export class MailService {
     private readonly repository: MailRepository,
     config: ConfigService<Env, true>,
   ) {
-    this.apiKey = config.get('RESEND_API_KEY', { infer: true });
     this.from = config.get('MAIL_FROM', { infer: true });
     this.replyTo = config.get('MAIL_REPLY_TO', { infer: true });
+    this.newsFrom = config.get('NEWS_MAIL_FROM', { infer: true });
     this.secret = config.get('JWT_ACCESS_SECRET', { infer: true });
     const explicit = config.get('WEB_URL', { infer: true });
     this.webUrl = (explicit ?? config.get('CORS_ORIGINS', { infer: true })[0] ?? '').replace(
@@ -53,17 +45,44 @@ export class MailService {
       '',
     );
     this.apiUrl = config.get('API_PUBLIC_URL', { infer: true }).replace(/\/$/, '');
-
-    if (!this.enabled) {
-      this.logger.log('Email is off: set RESEND_API_KEY and MAIL_FROM to send emails');
-    }
+    const host = config.get('SMTP_HOST', { infer: true });
+    const user = config.get('SMTP_USER', { infer: true });
+    const pass = config.get('SMTP_PASS', { infer: true });
+    this.transporter =
+      host && user && pass
+        ? nodemailer.createTransport({
+            host,
+            port: config.get('SMTP_PORT', { infer: true }),
+            secure: config.get('SMTP_SECURE', { infer: true }),
+            auth: { user, pass },
+            connectionTimeout: 10_000,
+            greetingTimeout: 10_000,
+            socketTimeout: 20_000,
+          })
+        : null;
+    const newsHost = config.get('NEWS_SMTP_HOST', { infer: true });
+    const newsUser = config.get('NEWS_SMTP_USER', { infer: true });
+    const newsPass = config.get('NEWS_SMTP_PASS', { infer: true });
+    this.newsTransporter =
+      newsHost && newsUser && newsPass
+        ? nodemailer.createTransport({
+            host: newsHost,
+            port: config.get('NEWS_SMTP_PORT', { infer: true }),
+            secure: config.get('NEWS_SMTP_SECURE', { infer: true }),
+            auth: { user: newsUser, pass: newsPass },
+            connectionTimeout: 10_000,
+            greetingTimeout: 10_000,
+            socketTimeout: 20_000,
+          })
+        : null;
+    if (!this.enabled)
+      this.logger.log('Email is off: configure SMTP_HOST, SMTP_USER, SMTP_PASS and MAIL_FROM');
   }
 
   get enabled(): boolean {
-    return Boolean(this.apiKey && this.from);
+    return Boolean(this.transporter && this.from);
   }
 
-  /** Вітальний лист після реєстрації. Fire and forget: той, хто викликає, його не чекає. */
   sendWelcome(user: { email: string; name: string }): void {
     if (!this.enabled) return;
     const email = welcomeEmail({
@@ -74,20 +93,42 @@ export class MailService {
       privacyUrl: `${this.webUrl}/privacy`,
       supportEmail: this.replyTo ?? null,
     });
-    void this.post('/emails', this.toPayload({ to: user.email, ...email })).then((result) => {
-      if (!result.ok) this.logger.warn(`Welcome email to a new user failed (${result.status})`);
+    void this.deliver({ to: user.email, ...email }).catch((error: Error) => {
+      this.logger.warn(`Welcome email delivery failed: ${error.message}`);
     });
   }
 
-  /** Новини від адміна всім, хто не відписався. Працює у фоні, batch-ами. */
-  sendNews(news: { title: string; body: string; link: string | null }): void {
+  sendPasswordChanged(user: { email: string; name: string }): void {
     if (!this.enabled) return;
+    void this.deliver({ to: user.email, ...passwordChangedEmail(user.name, this.webUrl) }).catch(
+      (error: Error) => {
+        this.logger.warn(`Password change email delivery failed: ${error.message}`);
+      },
+    );
+  }
+
+  sendPasswordReset(user: { email: string; name: string }, token: string): void {
+    if (!this.enabled) return;
+    const resetUrl = `${this.webUrl}/reset-password?token=${encodeURIComponent(token)}`;
+    void this.deliver({ to: user.email, ...passwordResetEmail(user.name, resetUrl) }).catch(
+      (error: Error) => {
+        this.logger.warn(`Password reset email delivery failed: ${error.message}`);
+      },
+    );
+  }
+
+  sendNews(news: { title: string; body: string; link: string | null }): void {
+    if (!this.newsTransporter || !this.newsFrom) {
+      this.logger.warn(
+        'News email is disabled: configure NEWS_SMTP_* with a campaign email provider',
+      );
+      return;
+    }
     void this.deliverNews(news).catch((error: Error) => {
       this.logger.warn(`News emails failed: ${error.message}`);
     });
   }
 
-  /** Посилання у футері відписки в листі з новинами. */
   unsubscribeUrl(userId: string): string {
     const token = createUnsubscribeToken(this.secret, userId);
     return `${this.apiUrl}/${API_PREFIX}/mail/unsubscribe?u=${userId}&t=${token}`;
@@ -109,69 +150,50 @@ export class MailService {
     const recipients = await this.repository.listNewsRecipients();
     const url = news.link ? `${this.webUrl}${news.link}` : null;
     let sent = 0;
-
-    for (let start = 0; start < recipients.length; start += BATCH_SIZE) {
-      const batch = recipients.slice(start, start + BATCH_SIZE).map((recipient) => {
-        const unsubscribeUrl = this.unsubscribeUrl(recipient.id);
-        return this.toPayload({
+    for (const recipient of recipients) {
+      const unsubscribeUrl = this.unsubscribeUrl(recipient.id);
+      try {
+        await this.deliverNewsMessage({
           to: recipient.email,
           ...newsEmail({ title: news.title, body: news.body, url, unsubscribeUrl }),
-          // Відписка в один клік (RFC 8058): поштові клієнти показують власну кнопку "Unsubscribe".
           headers: {
             'List-Unsubscribe': `<${unsubscribeUrl}>`,
             'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
           },
         });
-      });
-
-      const result = await this.post('/emails/batch', batch);
-      if (!result.ok) {
-        // Найчастіше це денна квота тарифу: наступні batch-і впадуть так само.
-        this.logger.warn(
-          `News emails stopped after ${sent} of ${recipients.length} (Resend answered ${result.status})`,
-        );
-        return;
+        sent += 1;
+      } catch (error) {
+        this.logger.warn(`News email to a recipient failed: ${(error as Error).message}`);
       }
-      sent += batch.length;
-      if (start + BATCH_SIZE < recipients.length) await sleep(BATCH_PAUSE_MS);
+      if (sent < recipients.length) await sleep(250);
     }
-
-    this.logger.log(`News emails sent: ${sent}`);
+    this.logger.log(`News emails sent: ${sent} of ${recipients.length}`);
   }
 
-  private toPayload(email: OutgoingEmail): Record<string, unknown> {
-    return {
+  private async deliver(email: OutgoingEmail): Promise<void> {
+    if (!this.transporter || !this.from) throw new Error('Outgoing SMTP is not configured');
+    await this.transporter.sendMail({
       from: this.from,
-      to: [email.to],
+      to: email.to,
+      replyTo: this.replyTo,
       subject: email.subject,
       html: email.html,
       text: email.text,
-      ...(this.replyTo ? { reply_to: this.replyTo } : {}),
-      ...(email.headers ? { headers: email.headers } : {}),
-    };
+      headers: email.headers,
+    });
   }
 
-  private async post(path: string, body: unknown): Promise<PostResult> {
-    try {
-      const response = await fetch(`${RESEND_URL}${path}`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${this.apiKey}`,
-          'Content-Type': 'application/json',
-          'User-Agent': 'formula-api',
-        },
-        body: JSON.stringify(body),
-        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-      });
-      if (!response.ok) {
-        const detail = await response.text().catch(() => '');
-        this.logger.warn(`Resend ${path} answered ${response.status}: ${detail.slice(0, 300)}`);
-      }
-      return { ok: response.ok, status: response.status };
-    } catch (error) {
-      this.logger.warn(`Resend ${path} failed: ${(error as Error).message}`);
-      return { ok: false, status: 0 };
-    }
+  private async deliverNewsMessage(email: OutgoingEmail): Promise<void> {
+    if (!this.newsTransporter || !this.newsFrom) throw new Error('Campaign SMTP is not configured');
+    await this.newsTransporter.sendMail({
+      from: this.newsFrom,
+      to: email.to,
+      replyTo: this.replyTo,
+      subject: email.subject,
+      html: email.html,
+      text: email.text,
+      headers: email.headers,
+    });
   }
 }
 

@@ -16,6 +16,20 @@ export const authApi = {
   changePassword: (input: ChangePasswordInput) =>
     apiFetch<AuthSession>('/auth/password', { method: 'PUT', body: input }),
 
+  requestPasswordReset: (email: string) =>
+    apiFetch<{ accepted: true }>('/auth/password/forgot', {
+      method: 'POST',
+      body: { email },
+      skipRefresh: true,
+    }),
+
+  resetPassword: (token: string, newPassword: string) =>
+    apiFetch<{ reset: true }>('/auth/password/reset', {
+      method: 'POST',
+      body: { token, newPassword },
+      skipRefresh: true,
+    }),
+
   /** Поточний користувач. 401 спершу пробує оновити сесію, а тоді вже падає по-справжньому. */
   me: () => apiFetch<AuthSession>('/auth/me'),
 };

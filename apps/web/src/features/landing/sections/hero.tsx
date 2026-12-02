@@ -2,7 +2,6 @@ import type { SiteContent } from '@formula/shared';
 
 import { Container } from '@/components/common/container';
 import { LinkButton } from '@/components/common/link-button';
-import { Magnetic } from '@/components/fx/magnetic';
 import { Parallax } from '@/components/fx/parallax';
 import { SplitText } from '@/components/fx/split-text';
 import { Badge } from '@/components/ui/badge';
@@ -18,7 +17,7 @@ export function Hero({ content }: { content: SiteContent['hero'] }) {
   return (
     <Container
       data-site-section="hero"
-      className="hero-stagger grid items-center gap-8 md:min-h-150 md:grid-cols-2 md:gap-16"
+      className="hero-stagger grid items-center gap-8 overflow-x-clip md:min-h-150 md:grid-cols-2 md:gap-16"
     >
       <div className="hero-stagger flex flex-col items-start gap-7">
         <ul className="flex flex-wrap gap-2">
@@ -33,14 +32,10 @@ export function Hero({ content }: { content: SiteContent['hero'] }) {
           <p className="text-body-xl text-text-secondary whitespace-pre-line">{subtitle}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Magnetic>
-            <LinkButton href="/register">{primaryCta}</LinkButton>
-          </Magnetic>
-          <Magnetic>
-            <LinkButton href="/register" variant="secondary">
-              {secondaryCta}
-            </LinkButton>
-          </Magnetic>
+          <LinkButton href="/register">{primaryCta}</LinkButton>
+          <LinkButton href="/register" variant="secondary">
+            {secondaryCta}
+          </LinkButton>
         </div>
       </div>
       <Parallax speed={0.04}>

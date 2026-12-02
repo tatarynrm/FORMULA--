@@ -80,12 +80,32 @@ const envSchema = z.object({
   TELEGRAM_MODE: z.enum(['polling', 'webhook']).default('polling'),
   // Секрет, який Telegram надсилає з кожним викликом webhook; без нього webhook закритий.
   TELEGRAM_WEBHOOK_SECRET: optionalText(16),
-  // Пошта через Resend. Усе, що з нею пов'язано, вимкнено, доки не задано і ключ, і відправника.
-  RESEND_API_KEY: optionalText(),
-  // Відправник, якого бачать люди, наприклад `Formula <noreply@formulachem.com.ua>` (домен має бути підтверджений у Resend).
+  // Відправлення системних листів через SMTP доменної пошти.
+  SMTP_HOST: optionalText(),
+  SMTP_PORT: z.coerce.number().int().positive().default(465),
+  SMTP_SECURE: z.preprocess((value) => value === 'true' || value === '1', z.boolean()),
+  SMTP_USER: optionalText(),
+  SMTP_PASS: optionalText(),
+  // Відправник, якого бачать люди, наприклад `Formula <info@palamarm.shop>`.
   MAIL_FROM: optionalText(),
   // Куди йдуть відповіді, наприклад support@formulachem.com.ua.
   MAIL_REPLY_TO: optionalText(),
+  // Масові новини надсилаються лише через окремий сервіс кампаній, не через ZeptoMail.
+  NEWS_SMTP_HOST: optionalText(),
+  NEWS_SMTP_PORT: z.coerce.number().int().positive().default(465),
+  NEWS_SMTP_SECURE: z.preprocess((value) => value === 'true' || value === '1', z.boolean()),
+  NEWS_SMTP_USER: optionalText(),
+  NEWS_SMTP_PASS: optionalText(),
+  NEWS_MAIL_FROM: optionalText(),
+  MAILBOX_ADDRESS: optionalText(),
+  MAILBOX_IMAP_HOST: optionalText(),
+  MAILBOX_IMAP_PORT: z.coerce.number().int().positive().default(993),
+  MAILBOX_IMAP_USER: optionalText(),
+  MAILBOX_IMAP_PASS: optionalText(),
+  MAILBOX_SMTP_HOST: optionalText(),
+  MAILBOX_SMTP_PORT: z.coerce.number().int().positive().default(465),
+  MAILBOX_SMTP_USER: optionalText(),
+  MAILBOX_SMTP_PASS: optionalText(),
   THROTTLE_TTL_MS: z.coerce.number().int().positive().default(60_000),
   THROTTLE_LIMIT: z.coerce.number().int().positive().default(100),
 });
@@ -122,6 +142,55 @@ export function validateEnv(config: Record<string, unknown>): Env {
             path: [key],
             message: 'is required when STORAGE_DRIVER=s3',
           });
+        }
+      }
+    })
+    .superRefine((env, context) => {
+      const smtp = ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASS', 'MAIL_FROM'] as const;
+      if (env.SMTP_HOST || env.SMTP_PASS) {
+        for (const key of smtp) {
+          if (!env[key])
+            context.addIssue({ code: 'custom', path: [key], message: 'required for SMTP sending' });
+        }
+      }
+      const newsSmtp = [
+        'NEWS_SMTP_HOST',
+        'NEWS_SMTP_USER',
+        'NEWS_SMTP_PASS',
+        'NEWS_MAIL_FROM',
+      ] as const;
+      if (env.NEWS_SMTP_HOST || env.NEWS_SMTP_PASS) {
+        for (const key of newsSmtp) {
+          if (!env[key])
+            context.addIssue({
+              code: 'custom',
+              path: [key],
+              message: 'required for campaign email sending',
+            });
+        }
+      }
+      const mailbox = [
+        'MAILBOX_ADDRESS',
+        'MAILBOX_IMAP_HOST',
+        'MAILBOX_IMAP_USER',
+        'MAILBOX_IMAP_PASS',
+        'MAILBOX_SMTP_HOST',
+        'MAILBOX_SMTP_USER',
+        'MAILBOX_SMTP_PASS',
+      ] as const;
+      if (
+        env.MAILBOX_IMAP_HOST ||
+        env.MAILBOX_IMAP_PASS ||
+        env.MAILBOX_SMTP_HOST ||
+        env.MAILBOX_SMTP_PASS
+      ) {
+        for (const key of mailbox) {
+          if (!env[key])
+            context.addIssue({
+              code: 'custom',
+              path: [key],
+              message: 'required for the admin mailbox',
+            });
         }
       }
     })

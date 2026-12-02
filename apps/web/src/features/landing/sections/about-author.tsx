@@ -1,10 +1,10 @@
 import type { SiteContent } from '@formula/shared';
 
 import { CountUp } from '@/components/common/count-up';
-import { ImageSlot } from '@/components/common/image-slot';
 import { Reveal } from '@/components/common/reveal';
 import { SplitText } from '@/components/fx/split-text';
 import { SECTION_IDS } from '@/features/site/constants';
+import { MoleculeReveal } from '@/features/landing/components/molecule-reveal';
 import { parseStat } from '@/lib/format';
 import { t } from '@/locales';
 
@@ -19,11 +19,7 @@ export function AboutAuthor({ content }: { content: SiteContent['aboutAuthor'] }
         // рядка зі статистикою й розтягнула б усю сторінку ширше за екран телефона.
         className="mx-auto grid w-full max-w-318 grid-cols-1 items-center gap-8 px-4 md:grid-cols-2 md:gap-16 md:px-6"
       >
-        <ImageSlot
-          label={t.landing.aboutAuthor.imageAlt}
-          src={photoFileId}
-          className="aspect-square md:aspect-10/9"
-        />
+        <MoleculeReveal label={t.landing.aboutAuthor.imageAlt} src={photoFileId} />
         <div className="flex min-w-0 flex-col gap-6">
           <SplitText as="h2" onView text={title} className="text-h2 text-foreground" />
           <div className="text-body-md text-text-secondary flex flex-col whitespace-pre-line">

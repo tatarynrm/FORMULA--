@@ -34,6 +34,7 @@ import type { RefreshPrincipal, RequestUser } from './auth.types.js';
 import { CurrentRefresh, CurrentUser } from './current-user.decorator.js';
 import { AuthSessionDto } from './dto/auth-session.dto.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
+import { ForgotPasswordDto, ResetPasswordDto } from './dto/forgot-password.dto.js';
 import { GoogleAuthService } from './google-auth.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
@@ -148,6 +149,22 @@ export class AuthController {
     const { user, tokens } = await this.authService.login(dto);
     this.cookies.set(response, tokens);
     return { user };
+  }
+
+  @Post('password/forgot')
+  @HttpCode(HttpStatus.OK)
+  @Throttle(CREDENTIALS_THROTTLE)
+  @ApiOperation({ summary: 'Send a short-lived password reset link if the account exists' })
+  requestPasswordReset(@Body() dto: ForgotPasswordDto): Promise<{ accepted: true }> {
+    return this.authService.requestPasswordReset(dto.email);
+  }
+
+  @Post('password/reset')
+  @HttpCode(HttpStatus.OK)
+  @Throttle(CREDENTIALS_THROTTLE)
+  @ApiOperation({ summary: 'Set a new password using a one-time reset token' })
+  resetPassword(@Body() dto: ResetPasswordDto): Promise<{ reset: true }> {
+    return this.authService.resetPassword(dto.token, dto.newPassword);
   }
 
   @Post('refresh')

@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 
 import { type AdminLevel, type AuthUser, ERROR_CODES, type JwtPayload } from '@formula/shared';
 import {
@@ -90,6 +90,40 @@ export class AuthService {
     await this.users.markLoggedIn(user.id);
     await this.presence.touch(user.id);
     return this.startSession(user, randomUUID());
+  }
+
+  async requestPasswordReset(email: string): Promise<{ accepted: true }> {
+    const user = await this.users.findByEmail(email);
+    if (user) {
+      const token = randomBytes(32).toString('base64url');
+      const tokenHash = createHash('sha256').update(token).digest('hex');
+      await this.users.createPasswordResetToken(
+        user.id,
+        tokenHash,
+        new Date(Date.now() + 30 * 60_000),
+      );
+      this.mail.sendPasswordReset(user, token);
+    }
+    // Always return the same result so the endpoint does not reveal registered email addresses.
+    return { accepted: true };
+  }
+
+  async resetPassword(token: string, newPassword: string): Promise<{ reset: true }> {
+    const tokenHash = createHash('sha256').update(token).digest('hex');
+    const userId = await this.users.consumePasswordResetToken(tokenHash);
+    if (!userId) {
+      throw new BadRequestException({
+        code: ERROR_CODES.UNAUTHORIZED,
+        message: 'Reset link is invalid or expired',
+      });
+    }
+    const user = await this.users.findById(userId);
+    if (!user) throw this.sessionExpired();
+    await this.users.updatePasswordHash(userId, await this.passwords.hash(newPassword));
+    await this.users.revokePasswordResetTokens(userId);
+    await this.refreshTokens.revokeAllForUser(userId);
+    this.mail.sendPasswordChanged(user);
+    return { reset: true };
   }
 
   /**
@@ -204,7 +238,9 @@ export class AuthService {
     }
 
     await this.users.updatePasswordHash(userId, await this.passwords.hash(newPassword));
+    await this.users.revokePasswordResetTokens(userId);
     await this.refreshTokens.revokeAllForUser(userId);
+    this.mail.sendPasswordChanged(user);
     return this.startSession(user, randomUUID());
   }
 

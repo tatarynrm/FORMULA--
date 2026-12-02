@@ -83,4 +83,30 @@ export class UsersRepository {
       passwordHash,
     ]);
   }
+
+  async createPasswordResetToken(
+    userId: string,
+    tokenHash: string,
+    expiresAt: Date,
+  ): Promise<void> {
+    await this.database.query('DELETE FROM password_reset_tokens WHERE user_id = $1', [userId]);
+    await this.database.query(
+      'INSERT INTO password_reset_tokens (token_hash, user_id, expires_at) VALUES ($1, $2, $3)',
+      [tokenHash, userId, expiresAt],
+    );
+  }
+
+  async consumePasswordResetToken(tokenHash: string): Promise<string | null> {
+    const row = await this.database.queryOne<{ user_id: string }>(
+      `UPDATE password_reset_tokens SET used_at = now()
+       WHERE token_hash = $1 AND used_at IS NULL AND expires_at > now()
+       RETURNING user_id`,
+      [tokenHash],
+    );
+    return row?.user_id ?? null;
+  }
+
+  async revokePasswordResetTokens(userId: string): Promise<void> {
+    await this.database.query('DELETE FROM password_reset_tokens WHERE user_id = $1', [userId]);
+  }
 }

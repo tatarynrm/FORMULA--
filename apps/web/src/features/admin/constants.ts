@@ -18,6 +18,7 @@ const ROUTE_SECTIONS: ReadonlyArray<{ prefix: string; sections: readonly string[
   { prefix: '/admin/news', sections: ['news'] },
   { prefix: '/admin/testimonials', sections: ['testimonials'] },
   { prefix: '/admin/site', sections: ['site'] },
+  { prefix: '/admin/mail', sections: ['mail'] },
   { prefix: '/admin/catalogs', sections: ['catalogs'] },
   // Власна стрічка сповіщень адміна (дзвіночок): будь-який адмін.
   { prefix: '/admin/inbox', sections: [] },

@@ -61,6 +61,8 @@ class FakeUsers {
     const user = this.rows.find((candidate) => candidate.id === id);
     if (user) user.passwordHash = passwordHash;
   }
+
+  async revokePasswordResetTokens() {}
 }
 
 /** Імітує таблицю `admins`: адмінами є лише id із цього списку. */

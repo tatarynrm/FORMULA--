@@ -111,7 +111,7 @@ export function LoginForm({ redirectTo, notice }: LoginFormProps) {
             )}
           />
           {/* TODO: потік скидання пароля (потрібне надсилання листів). */}
-          <Link href="#" className="text-primary text-body-xs hover:underline">
+          <Link href="/forgot-password" className="text-primary text-body-xs hover:underline">
             {t.auth.forgotPassword}
           </Link>
         </div>

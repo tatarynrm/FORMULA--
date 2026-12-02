@@ -88,6 +88,36 @@ export interface RenderedEmail {
   text: string;
 }
 
+export function passwordChangedEmail(name: string, siteUrl: string): RenderedEmail {
+  const subject = 'Пароль до Formula змінено';
+  const heading = 'Пароль успішно змінено';
+  const message = `Вітаємо, ${name}. Пароль вашого облікового запису Formula щойно було змінено. Якщо це зробили не ви, негайно напишіть у підтримку: ${siteUrl}/#contacts.`;
+  return {
+    subject,
+    html: layout({
+      preheader: subject,
+      content: `<h1 style="margin:0 0 12px;font-size:24px;color:${COLORS.text};">${escapeHtml(heading)}</h1>${paragraphs(message)}`,
+      footer: 'Це автоматичне повідомлення про безпеку облікового запису.',
+    }),
+    text: `${heading}\n\n${message}`,
+  };
+}
+
+export function passwordResetEmail(name: string, resetUrl: string): RenderedEmail {
+  const subject = 'Відновлення пароля Formula';
+  const lead =
+    'Ми отримали запит на зміну пароля вашого облікового запису. Посилання діє 30 хвилин і може бути використане лише один раз.';
+  return {
+    subject,
+    html: layout({
+      preheader: subject,
+      content: `<h1 style="margin:0 0 12px;font-size:24px;color:${COLORS.text};">Відновлення пароля</h1>${paragraphs(`Вітаємо, ${name}. ${lead}`)}${button('Створити новий пароль', resetUrl)}${paragraphs('Якщо ви не надсилали запит, просто проігноруйте цей лист.')}`,
+      footer: 'Посилання на відновлення доступне обмежений час.',
+    }),
+    text: `Відновлення пароля\n\nВітаємо, ${name}. ${lead}\n\nПосилання: ${resetUrl}\n\nЯкщо ви не надсилали запит, проігноруйте цей лист.`,
+  };
+}
+
 const WELCOME_STEPS = [
   {
     title: 'Заповніть профіль',

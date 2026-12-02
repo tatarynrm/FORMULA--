@@ -17,11 +17,16 @@ export const metadata: Metadata = createPageMetadata({
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; error?: string }>;
+  searchParams: Promise<{ next?: string; error?: string; password?: string }>;
 }) {
-  const { next, error } = await searchParams;
+  const { next, error, password } = await searchParams;
   // Api відправляє браузер сюди з `?error=google`, коли вхід через Google не вдався.
-  const notice = error === 'google' ? t.auth.errors.google : null;
+  const notice =
+    error === 'google'
+      ? t.auth.errors.google
+      : password === 'changed'
+        ? 'Пароль оновлено. Увійдіть із новим паролем.'
+        : null;
 
   return (
     <AuthCard active="login" title={t.auth.loginTitle} subtitle={t.auth.loginSubtitle}>

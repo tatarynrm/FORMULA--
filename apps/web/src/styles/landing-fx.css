@@ -254,29 +254,33 @@
 /* ---- Сцена з молекулами в першому екрані ---- */
 
 .fx-scene {
+  isolation: isolate;
+}
+
+.fx-scene::before {
+  position: absolute;
+  z-index: -1;
+  inset: 9%;
+  border-radius: 50%;
   background:
     radial-gradient(
-      90% 70% at 18% 12%,
-      color-mix(in srgb, var(--primary) 20%, transparent),
-      transparent 70%
+      ellipse at 28% 30%,
+      color-mix(in srgb, var(--primary) 22%, transparent),
+      transparent 58%
     ),
     radial-gradient(
-      80% 70% at 88% 90%,
-      color-mix(in srgb, var(--accent-blue) 22%, transparent),
-      transparent 70%
-    ),
-    linear-gradient(
-      160deg,
-      color-mix(in srgb, var(--surface-raised) 92%, transparent),
-      color-mix(in srgb, var(--surface-soft) 92%, transparent)
+      ellipse at 72% 68%,
+      color-mix(in srgb, var(--accent-blue) 23%, transparent),
+      transparent 62%
     );
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--surface-raised) 75%, transparent),
-    var(--shadow-lift);
+  filter: blur(30px);
+  content: '';
+  pointer-events: none;
 }
 
 .fx-chip {
   position: absolute;
+  z-index: 2;
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -293,6 +297,7 @@
     0 0.75rem 1.5rem -0.75rem color-mix(in srgb, var(--foreground) 35%, transparent);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
+  pointer-events: none;
 }
 
 .fx-chip i {
@@ -394,9 +399,6 @@
   .marquee-track {
     animation: marquee 46s linear infinite;
   }
-  .marquee:hover .marquee-track {
-    animation-play-state: paused;
-  }
 
   .fx-chip {
     animation: chip-float 7s ease-in-out infinite;
@@ -497,5 +499,80 @@
   70%,
   100% {
     box-shadow: 0 0 0 1.1rem transparent;
+  }
+}
+
+.molecule-reveal__field {
+  overflow: visible;
+}
+
+.molecule-reveal__veil {
+  fill: #f3eaf5;
+  opacity: 1;
+  transition: opacity 1450ms cubic-bezier(0.22, 1, 0.36, 1) 300ms;
+}
+
+.molecule-reveal__tiles rect {
+  fill: #f7eafa;
+  stroke: rgb(255 255 255 / 75%);
+  stroke-width: 0.18;
+  transform-box: view-box;
+  transform-origin: center;
+  transition:
+    opacity 1350ms cubic-bezier(0.22, 1, 0.36, 1) var(--tile-delay),
+    transform 2050ms cubic-bezier(0.16, 1, 0.3, 1) var(--tile-delay);
+}
+
+.molecule-reveal__tiles rect:nth-child(3n) {
+  fill: #e5edff;
+}
+
+.molecule-reveal__tiles rect:nth-child(4n) {
+  fill: #fce0ed;
+}
+
+.molecule-reveal__bonds,
+.molecule-reveal__atoms {
+  transition:
+    opacity 1250ms cubic-bezier(0.22, 1, 0.36, 1) 120ms,
+    transform 1900ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.molecule-reveal__bonds {
+  stroke: #8c82ea;
+  stroke-width: 0.45;
+  opacity: 0.8;
+}
+
+.molecule-reveal__atoms circle {
+  fill: #e4739f;
+  stroke: white;
+  stroke-width: 0.4;
+}
+
+.molecule-reveal.is-revealed .molecule-reveal__veil {
+  opacity: 0;
+}
+
+.molecule-reveal.is-revealed .molecule-reveal__tiles rect {
+  opacity: 0;
+  transform: translate(var(--tile-shift)) rotate(18deg) scale(0.5);
+}
+
+.molecule-reveal.is-revealed .molecule-reveal__bonds,
+.molecule-reveal.is-revealed .molecule-reveal__atoms {
+  opacity: 0;
+  transform: translate(4%, -3%) scale(1.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .molecule-reveal__veil,
+  .molecule-reveal__tiles rect,
+  .molecule-reveal__bonds,
+  .molecule-reveal__atoms {
+    transition-duration: 1ms;
+    transition-delay: 0ms;
   }
 }

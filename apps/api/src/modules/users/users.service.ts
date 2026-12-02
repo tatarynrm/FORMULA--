@@ -58,4 +58,16 @@ export class UsersService {
   updatePasswordHash(id: string, passwordHash: string): Promise<void> {
     return this.repository.updatePasswordHash(id, passwordHash);
   }
+
+  createPasswordResetToken(userId: string, tokenHash: string, expiresAt: Date): Promise<void> {
+    return this.repository.createPasswordResetToken(userId, tokenHash, expiresAt);
+  }
+
+  consumePasswordResetToken(tokenHash: string): Promise<string | null> {
+    return this.repository.consumePasswordResetToken(tokenHash);
+  }
+
+  revokePasswordResetTokens(userId: string): Promise<void> {
+    return this.repository.revokePasswordResetTokens(userId);
+  }
 }
