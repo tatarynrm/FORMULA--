@@ -43,6 +43,6 @@ find "$BACKUP_DIR" -maxdepth 1 -type f \( -name 'db-*.sql.gz' -o -name 'uploads-
 echo "Backup done:"
 ls -lh "$DB_FILE" "$FILES_FILE"
 
-if [ "$(env_value STORAGE_DRIVER)" = "s3" ]; then
-  warn "STORAGE_DRIVER=s3: the files in the bucket are NOT in this backup. Copy the bucket separately (DEPLOY.html, \"Файлове сховище\")."
+if [ "$(env_value STORAGE_DRIVER)" = "s3" ] || [ "$(env_value STORAGE_DRIVER)" = "adm" ]; then
+  warn "STORAGE_DRIVER is remote: files in object storage are NOT in this backup. Copy remote storage separately."
 fi

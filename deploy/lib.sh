@@ -71,7 +71,11 @@ check_env() {
   fi
 
   case "$(env_value STORAGE_DRIVER)" in
-    '' | local) ;;
+    adm)
+      for name in ADM_STORAGE_HOST ADM_STORAGE_USER ADM_STORAGE_PASSWORD; do
+        [ -n "$(env_value "$name")" ] || fail "$name is required with STORAGE_DRIVER=adm"
+      done
+      ;;
     s3)
       for name in S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY; do
         [ -n "$(env_value "$name")" ] || fail "$name is required with STORAGE_DRIVER=s3"
@@ -81,7 +85,7 @@ check_env() {
         *) fail "S3_ENDPOINT must start with https://" ;;
       esac
       ;;
-    *) fail "STORAGE_DRIVER must be local or s3" ;;
+    *) fail "STORAGE_DRIVER must be adm or s3 for production (local storage is disabled)" ;;
   esac
 
   if [ -n "$(env_value TELEGRAM_BOT_TOKEN)" ] && [ "$(env_value TELEGRAM_MODE)" != "polling" ]; then

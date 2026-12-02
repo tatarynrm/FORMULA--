@@ -49,6 +49,16 @@ export class SiteContentController {
     @Res() response: Response,
   ): Promise<void> {
     const file = await this.files.getPublicSiteMedia(id);
+    const signedUrl = await this.storage.signedUrl(file.storageKey, {
+      contentType: file.mimeType,
+      disposition: 'inline',
+      expiresInSeconds: 3600,
+    });
+    if (signedUrl) {
+      response.setHeader('Cache-Control', 'public, max-age=300');
+      response.redirect(302, signedUrl);
+      return;
+    }
     const size = await this.storage.size(file.storageKey);
     const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader ?? '');
     let range: { start: number; end: number } | null = null;

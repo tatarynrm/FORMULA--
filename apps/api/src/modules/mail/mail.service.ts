@@ -24,6 +24,8 @@ export class MailService {
   private readonly logger = new Logger(MailService.name);
   private readonly transporter: Transporter | null;
   private readonly from: string | undefined;
+  private readonly authTransporter: Transporter | null;
+  private readonly authFrom: string | undefined;
   private readonly replyTo: string | undefined;
   private readonly newsTransporter: Transporter | null;
   private readonly newsFrom: string | undefined;
@@ -36,6 +38,7 @@ export class MailService {
     config: ConfigService<Env, true>,
   ) {
     this.from = config.get('MAIL_FROM', { infer: true });
+    this.authFrom = config.get('AUTH_MAIL_FROM', { infer: true });
     this.replyTo = config.get('MAIL_REPLY_TO', { infer: true });
     this.newsFrom = config.get('NEWS_MAIL_FROM', { infer: true });
     this.secret = config.get('JWT_ACCESS_SECRET', { infer: true });
@@ -60,6 +63,21 @@ export class MailService {
             socketTimeout: 20_000,
           })
         : null;
+    const authHost = config.get('AUTH_SMTP_HOST', { infer: true });
+    const authUser = config.get('AUTH_SMTP_USER', { infer: true });
+    const authPass = config.get('AUTH_SMTP_PASS', { infer: true });
+    this.authTransporter =
+      authHost && authUser && authPass
+        ? nodemailer.createTransport({
+            host: authHost,
+            port: config.get('AUTH_SMTP_PORT', { infer: true }),
+            secure: config.get('AUTH_SMTP_SECURE', { infer: true }),
+            auth: { user: authUser, pass: authPass },
+            connectionTimeout: 10_000,
+            greetingTimeout: 10_000,
+            socketTimeout: 20_000,
+          })
+        : null;
     const newsHost = config.get('NEWS_SMTP_HOST', { infer: true });
     const newsUser = config.get('NEWS_SMTP_USER', { infer: true });
     const newsPass = config.get('NEWS_SMTP_PASS', { infer: true });
@@ -76,11 +94,11 @@ export class MailService {
           })
         : null;
     if (!this.enabled)
-      this.logger.log('Email is off: configure SMTP_HOST, SMTP_USER, SMTP_PASS and MAIL_FROM');
+      this.logger.log('Email is off: configure SMTP_* or AUTH_SMTP_* and the matching sender');
   }
 
   get enabled(): boolean {
-    return Boolean(this.transporter && this.from);
+    return Boolean((this.authTransporter && this.authFrom) || (this.transporter && this.from));
   }
 
   sendWelcome(user: { email: string; name: string }): void {
@@ -93,28 +111,30 @@ export class MailService {
       privacyUrl: `${this.webUrl}/privacy`,
       supportEmail: this.replyTo ?? null,
     });
-    void this.deliver({ to: user.email, ...email }).catch((error: Error) => {
+    void this.deliverAccount({ to: user.email, ...email }).catch((error: Error) => {
       this.logger.warn(`Welcome email delivery failed: ${error.message}`);
     });
   }
 
   sendPasswordChanged(user: { email: string; name: string }): void {
     if (!this.enabled) return;
-    void this.deliver({ to: user.email, ...passwordChangedEmail(user.name, this.webUrl) }).catch(
-      (error: Error) => {
-        this.logger.warn(`Password change email delivery failed: ${error.message}`);
-      },
-    );
+    void this.deliverAccount({
+      to: user.email,
+      ...passwordChangedEmail(user.name, this.webUrl),
+    }).catch((error: Error) => {
+      this.logger.warn(`Password change email delivery failed: ${error.message}`);
+    });
   }
 
   sendPasswordReset(user: { email: string; name: string }, token: string): void {
     if (!this.enabled) return;
     const resetUrl = `${this.webUrl}/reset-password?token=${encodeURIComponent(token)}`;
-    void this.deliver({ to: user.email, ...passwordResetEmail(user.name, resetUrl) }).catch(
-      (error: Error) => {
-        this.logger.warn(`Password reset email delivery failed: ${error.message}`);
-      },
-    );
+    void this.deliverAccount({
+      to: user.email,
+      ...passwordResetEmail(user.name, resetUrl),
+    }).catch((error: Error) => {
+      this.logger.warn(`Password reset email delivery failed: ${error.message}`);
+    });
   }
 
   sendNews(news: { title: string; body: string; link: string | null }): void {
@@ -181,6 +201,22 @@ export class MailService {
       text: email.text,
       headers: email.headers,
     });
+  }
+
+  private async deliverAccount(email: OutgoingEmail): Promise<void> {
+    if (this.authTransporter && this.authFrom) {
+      await this.authTransporter.sendMail({
+        from: this.authFrom,
+        to: email.to,
+        replyTo: this.replyTo,
+        subject: email.subject,
+        html: email.html,
+        text: email.text,
+        headers: email.headers,
+      });
+      return;
+    }
+    await this.deliver(email);
   }
 
   private async deliverNewsMessage(email: OutgoingEmail): Promise<void> {

@@ -14,9 +14,11 @@ import { resolve, sep } from 'node:path';
 import pg from 'pg';
 
 import { openBucket } from './lib/s3.mjs';
+import { openAdmStorage } from './lib/adm-storage.mjs';
 
 const check = process.argv.includes('--check');
 const download = process.argv.includes('--download');
+const useAdm = process.env.STORAGE_TARGET === 'adm' || process.env.STORAGE_DRIVER === 'adm';
 if (check && download) {
   console.error('Use either --check or --download');
   process.exit(1);
@@ -27,13 +29,24 @@ if (!process.env.DATABASE_URL) {
 }
 
 const storageDir = resolve(process.env.STORAGE_DIR ?? './storage');
-const bucket = openBucket();
+const siteMediaDir = resolve(process.env.SITE_MEDIA_DIR ?? './storage/uploads');
+const bucket = useAdm ? null : openBucket();
+const adm = useAdm ? openAdmStorage() : null;
 const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
 
 function localPath(key) {
-  const path = resolve(storageDir, key);
-  if (!path.startsWith(storageDir + sep)) throw new Error(`Invalid storage key: ${key}`);
+  const isSiteMedia = key.startsWith('site-media/');
+  const root = isSiteMedia ? siteMediaDir : storageDir;
+  const relativeKey = isSiteMedia ? key.slice('site-media/'.length) : key;
+  const path = resolve(root, relativeKey);
+  if (path !== root && !path.startsWith(root + sep)) throw new Error(`Invalid storage key: ${key}`);
   return path;
+}
+
+async function remoteSize(key) {
+  if (adm) return adm.size(key);
+  const item = (await bucket.list()).get(key);
+  return item?.size ?? null;
 }
 
 async function localSize(key) {
@@ -53,33 +66,37 @@ try {
   const { rows } = await client.query(
     'SELECT storage_key, mime_type, size_bytes FROM files ORDER BY created_at',
   );
-  const remote = await bucket.list();
-  console.log(`Files in the database: ${rows.length}\nBucket: ${bucket.name}\n`);
+  console.log(
+    `Files in the database: ${rows.length}\nRemote storage: ${adm ? process.env.ADM_STORAGE_HOST : bucket.name}\n`,
+  );
 
   for (const [index, row] of rows.entries()) {
     const key = row.storage_key;
     const expected = Number(row.size_bytes);
-    const inBucket = remote.get(key)?.size === expected;
+    const remoteFileSize = await remoteSize(key);
+    const inBucket = remoteFileSize === expected;
     const progress = `[${index + 1}/${rows.length}] ${key}`;
 
     try {
       if (download) {
         if ((await localSize(key)) === expected) present += 1;
-        else if (!inBucket) problems.push(`${key}: not in the bucket`);
+        else if (!inBucket) problems.push(`${key}: not in remote storage (or has another size)`);
         else {
-          await bucket.download(key, localPath(key));
+          if (adm) await adm.download(key, localPath(key));
+          else await bucket.download(key, localPath(key));
           copied += 1;
           console.log(`${progress} downloaded`);
         }
       } else if (inBucket) present += 1;
-      else if (check) problems.push(`${key}: not in the bucket (or has another size)`);
+      else if (check) problems.push(`${key}: not in remote storage (or has another size)`);
       else {
         const size = await localSize(key);
         if (size === null) problems.push(`${key}: not found in ${storageDir}`);
         else if (size !== expected) {
           problems.push(`${key}: ${size} bytes on disk, ${expected} in the database`);
         } else {
-          await bucket.upload(localPath(key), key, row.mime_type);
+          if (adm) await adm.upload(localPath(key), key);
+          else await bucket.upload(localPath(key), key, row.mime_type);
           copied += 1;
           console.log(`${progress} uploaded`);
         }
@@ -91,10 +108,9 @@ try {
 
   // Питаємо bucket ще раз, а не вважаємо, що кожне завантаження дійшло повністю.
   if (!check && !download && copied > 0) {
-    const after = await bucket.list();
     for (const row of rows) {
-      const size = after.get(row.storage_key)?.size;
-      if (size !== undefined && size !== Number(row.size_bytes)) {
+      const size = await remoteSize(row.storage_key);
+      if (size !== Number(row.size_bytes)) {
         problems.push(`${row.storage_key}: wrong size in the bucket after the upload`);
       }
     }

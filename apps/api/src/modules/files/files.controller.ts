@@ -105,8 +105,6 @@ export class FilesController {
     const disposition = `${isMedia ? 'inline' : 'attachment'}; filename*=UTF-8''${encodedName}`;
 
     // У розробці вебзастосунок на іншому порту (той самий сайт), а helmet за замовчуванням заблокував би вбудовування.
-    response.setHeader('Cross-Origin-Resource-Policy', 'same-site');
-
     // З S3 право на файл перевірено вище, а байти йдуть із самого bucket
     // (разом із Range-запитами), тож через цей сервер вони не проходять.
     const signedUrl = await this.storage.signedUrl(file.storageKey, {
@@ -119,6 +117,8 @@ export class FilesController {
       response.redirect(302, signedUrl);
       return;
     }
+
+    response.setHeader('Cross-Origin-Resource-Policy', 'same-site');
 
     const size = await this.storage.size(file.storageKey);
     const range = parseRange(rangeHeader, size);

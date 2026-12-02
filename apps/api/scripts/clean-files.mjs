@@ -11,6 +11,7 @@ import { join, relative, resolve, sep } from 'node:path';
 import pg from 'pg';
 
 import { openBucket } from './lib/s3.mjs';
+import { openAdmStorage } from './lib/adm-storage.mjs';
 
 const apply = process.argv.includes('--apply');
 const graceArgument = process.argv.find((argument) => argument.startsWith('--grace-hours='));
@@ -27,6 +28,7 @@ if (!process.env.DATABASE_URL) {
 
 const storageDir = resolve(process.env.STORAGE_DIR ?? './storage');
 const graceMs = graceHours * 60 * 60 * 1000;
+const adm = process.env.STORAGE_DRIVER === 'adm' ? openAdmStorage() : null;
 const bucket = process.env.STORAGE_DRIVER === 's3' ? openBucket() : null;
 /** Ключі, які пише api. Усе інше в bucket не наше, його не видаляємо. */
 const OWN_KEY = /^\d{4}-\d{2}\/[0-9a-f-]{36}(\.\w{1,9})?$/;
@@ -50,7 +52,7 @@ async function listFiles(directory) {
 }
 
 const removeBytes = (key) =>
-  bucket ? bucket.remove(key) : rm(join(storageDir, key), { force: true });
+  adm ? adm.remove(key) : bucket ? bucket.remove(key) : rm(join(storageDir, key), { force: true });
 
 /** Збережені файли з часом останньої зміни. */
 async function listStored() {

@@ -279,8 +279,8 @@ echo "TELEGRAM_WEBHOOK_SECRET=$(openssl rand -hex 24)"</code></pre></div>
     <tr><td><code>GOOGLE_CLIENT_ID</code>, <code>GOOGLE_CLIENT_SECRET</code></td><td>обидва або жодного (<a href="#google">Google</a>)</td></tr>
     <tr><td><code>TELEGRAM_*</code></td><td>порожній токен вимикає бота (<a href="#telegram">Telegram</a>)</td></tr>
     <tr><td><code>RESEND_API_KEY</code>, <code>MAIL_*</code></td><td>порожній ключ вимикає листи (<a href="#email">Пошта</a>)</td></tr>
-    <tr><td><code>BUNNY_STREAM_*</code></td><td>відеоуроки в Bunny Stream: три ключі разом або жодного (<a href="#video-bunny">Відеоуроки</a>)</td></tr>
-    <tr><td><code>STORAGE_DRIVER</code>, <code>S3_*</code></td><td>де лежать файли: <code>local</code> або <code>s3</code> (<a href="#storage-choice">сховище</a>). Якщо файли вже є, спершу <a href="#storage-move">перенесіть їх</a></td></tr>
+    <tr><td><code>STORAGE_DRIVER=adm</code>, <code>ADM_STORAGE_*</code></td><td>ADM.Tools зберігає всі файли, аватари та відео; production не запускається з локальним сховищем (<a href="#storage-r2">налаштування</a>)</td></tr>
+    <tr><td><code>BUNNY_STREAM_*</code></td><td>лише для відтворення раніше завантажених відео Bunny; нові відео йдуть у ADM</td></tr>
     <tr><td><code>POSTGRES_VERSION</code></td><td><code>16</code> або <code>17</code>. Задається <b>до першого запуску</b> (<a href="#pg-upgrade">оновлення версії</a>)</td></tr>
   </table></div>
   <div class="note">Скрипти деплою перевіряють цей файл і зупиняються з поясненням, якщо щось не так. Збережіть його копію в менеджері паролів: у бекапи він не входить, а в git його не комітять.</div>
@@ -415,42 +415,9 @@ fc logs api | grep -i "email"</code></pre></div>
 </section>
 
 <section id="static-assets">
-  <h2>Фото й відео на головній сторінці: куди їх класти</h2>
-  <p>Коротко: <b>маленькі картинки й оформлення йдуть у папку сайту, великі відео ніколи не кладуть ні в папку, ні в git</b>. R2 потрібен для файлів, які змінюють через адмінку.</p>
-  <div class="table"><table>
-    <tr><th>Що</th><th>Куди</th><th>Чому</th></tr>
-    <tr><td>Логотип, іконки, ілюстрації, картинки для соцмереж, фото, яке змінюється рідко (ви змінюєте його самі)</td><td><code>apps/web/public/…</code> або <code>apps/web/src/assets/…</code></td><td>Лежать у git, їдуть разом із сайтом, Next.js сам стискає їх у WebP/AVIF і віддає з кешем. Швидко й без окремого сервісу.</td></tr>
-    <tr><td>Фото, яке Мар'яна хоче міняти сама з адмінки</td><td>Публічний бакет R2 на власному піддомені (наприклад <code>cdn.palamarm.shop</code>) + поле «зображення» в адмінці</td><td>Змінюється без розробника й без деплою. <b>Ще не реалізовано</b>, див. нижче.</td></tr>
-    <tr><td>Пробні уроки на головній (публічні відео)</td><td>YouTube («за посиланням») або окрема публічна бібліотека Bunny, а посилання вставляється в адмінці «Пробні уроки»</td><td>Відео важке, трафік платний, а сервер не повинен його віддавати. Поле для посилання вже є.</td></tr>
-    <tr><td>Платні лекції для студентів</td><td>Bunny Stream із підписаним посиланням</td><td>Уже зроблено: доступ лише тим, хто має його до підтеми.</td></tr>
-    <tr><td>PDF та інші файли для студентів</td><td>Приватний R2 через сайт</td><td>Уже зроблено: з перевіркою доступу.</td></tr>
-  </table></div>
-
-  <h3>Чому не «R2 для всього» і чому не «public для всього»</h3>
-  <ul>
-    <li><b>Поточне файлове сховище сайту приватне.</b> Воно віддає файл за тимчасовим підписаним посиланням після перевірки доступу. Для головної сторінки це погано: посилання живе недовго, а сторінку кешують і індексують, тож картинка рано чи пізно «зламається», а пошуковик її не побачить. Для публічних картинок потрібен <b>окремий публічний</b> бакет із постійними адресами.</li>
-    <li><b>Папка <code>public</code> чи <code>src/assets</code> не підходить для відео й великих файлів.</b> Вони роздувають git, збільшують збірку Docker-образу, а віддавати їх доведеться вашому VPS.</li>
-  </ul>
-
-  <h3>public чи src/assets</h3>
-  <ul>
-    <li><b><code>src/assets</code> (імпорт у коді)</b> краще для фото на сторінці: Next.js сам знає розмір, дає розмиту заглушку й додає хеш до імені файлу, тож після заміни фото всі отримують нове, а не старе з кешу.</li>
-    <li><b><code>public</code></b> простіше для іконок, логотипів і файлів, на які посилаються за фіксованою адресою (наприклад, картинки для соцмереж). Якщо міняєте файл, змінюйте й ім'я (<code>author-2026-12.webp</code>), бо браузери довго тримають старий.</li>
-  </ul>
-
-  <h3>Як підготувати фото</h3>
-  <ul>
-    <li>Формат WebP або AVIF; для першого екрана до 200 КБ, для решти до 150 КБ.</li>
-    <li>Розмір вдвічі більший за показуваний (для блоку 600 px шириною файл 1200 px), далі Next.js підлаштує його під екран.</li>
-    <li>Фото першого екрана підключайте з <code>priority</code>, решту лишайте ледачими: так сторінка швидше показується.</li>
-    <li>Завжди заповнюйте <code>alt</code> українською: це допомагає пошуку й читалкам з екрана.</li>
-  </ul>
-
-  <h3>Що вже лишилось без фото</h3>
-  <p>Місця під фото зараз це заглушки: фото Мар'яни в «Про автора» і відео-постери в «Пробних уроках». Перший екран зараз малює жива молекулярна сцена, її можна лишити або замінити фото. Передайте мені файли, і я підключу їх за правилами вище.</p>
-
-  <h3>Якщо Мар'яна має міняти фото сама</h3>
-  <p>Це окрема робота: публічний бакет R2 із власним піддоменом і кешем Cloudflare, завантаження з адмінки «Керування сайтом» і дозвіл Next.js показувати картинки з цього домену. Вона доступна за вашим запитом.</p>
+  <h2>Фото й відео головної сторінки</h2>
+  <p>Фото автора та відео пробних уроків, які завантажують через адмінку, тепер зберігаються в ADM.Tools разом з іншими файлами. При заміні чи видаленні медіа сайт видаляє старий файл зі сховища, якщо він більше ніде не використовується.</p>
+  <p>Логотипи, іконки та зображення, що змінюються лише розробником, як і раніше зберігайте у <code>apps/web/public</code> або <code>apps/web/src/assets</code>. Не кладіть великі відео в Git. Дивіться також розділи <a href="#storage-choice">сховище ADM.Tools</a> та <a href="#storage-r2">його налаштування</a>.</p>
 </section>
 
 <!-- ───────────────────────── 5 ───────────────────────── -->
@@ -549,124 +516,60 @@ bash deploy/deploy.sh --no-backup</code></pre></div>
 </section>
 
 <!-- ───────────────────────── storage ───────────────────────── -->
-<div class="rubric" data-rubric="Файли">Файлове сховище (S3)</div>
+<div class="rubric" data-rubric="Файли">Файлове сховище ADM.Tools</div>
 
 <section id="storage-choice">
-  <h2>Файлове сховище: що вибрати</h2>
-  <div class="note"><b>Файли головної сторінки:</b> фото автора й відео пробних уроків з адмінки зберігаються в <code>/opt/formula/uploads</code> на сервері. Папка монтується в API-контейнер і входить у звичайний архів <code>uploads-*.tar.gz</code>. Файли навчальних матеріалів і далі використовують налаштований нижче локальний диск або S3/R2.</div>
-  <div class="note"><b>Що де лежить.</b> Усі <b>файли</b> (PDF, Word, Excel, картинки в питаннях і уроках, аватари) тримаються в цьому сховищі, рекомендовано в Cloudflare R2. <b>Відеоуроки</b> завантажуються в окремий сервіс <a href="#video-bunny">Bunny Stream</a>: він сам стискає відео в кілька якостей і показує його у своєму плеєрі.</div>
-  <p>Файли можна тримати на диску сервера (<code>STORAGE_DRIVER=local</code>, так за замовчуванням) або в S3-сумісному сховищі (<code>s3</code>). З S3 api тільки перевіряє, чи має учень доступ, і видає тимчасове посилання. Саме відео браузер завантажує напряму зі сховища, не через ваш сервер.</p>
-  <p><b>Рекомендація: Cloudflare R2.</b> Для відеоуроків головна витрата зазвичай не зберігання, а трафік, а в R2 вихідний трафік безкоштовний. У Cloudflare також є вузол мережі в Києві; це не означає, що самі файли зберігаються в Україні.</p>
-  <div class="table"><table>
-    <tr><th>Сервіс</th><th>Ціна за офіційною сторінкою на 01.12.2026</th><th>Особливості</th></tr>
-    <tr><td><a href="https://developers.cloudflare.com/r2/pricing/" target="_blank" rel="noopener">Cloudflare R2</a></td><td>$0,015 за ГБ на місяць, перші 10 ГБ безкоштовно, трафік назовні безкоштовний. Операції понад безкоштовний ліміт платні</td><td>нема версіонування файлів</td></tr>
-    <tr><td><a href="https://www.hetzner.com/storage/object-storage/" target="_blank" rel="noopener">Hetzner Object Storage</a></td><td>€6,49 на місяць без ПДВ, включено 1 ТБ зберігання й 1 ТБ трафіку</td><td>Німеччина та Фінляндія, є версіонування</td></tr>
-    <tr><td><a href="https://www.backblaze.com/cloud-storage/pricing" target="_blank" rel="noopener">Backblaze B2</a></td><td>від $6,95 за ТБ на місяць; безкоштовний трафік до 3× обсягу зберігання, далі $0,01 за ГБ</td><td>найдешевше зберігання з цих трьох</td></tr>
-  </table></div>
-  <p>Приклад для R2: 100 ГБ відео коштують приблизно (100 − 10) × $0,015 ≈ <b>$1,35 на місяць</b>, скільки б учні їх не дивилися. Операції невеликої школи зазвичай вкладаються в безкоштовний ліміт. Перед оплатою звірте ціни на сторінці сервісу.</p>
-  <p>Код використовує стандартний S3 API, тому підійде будь-який із цих сервісів або AWS S3: змінюються тільки змінні <code>S3_*</code>.</p>
-  <div class="note"><b>Що варто знати.</b> Тимчасове посилання працює без входу в акаунт, доки не закінчиться його термін: для відео 4 години, для інших файлів 10 хвилин. Учень, який навмисно скопіює таке посилання, зможе ним поділитися на цей час. Завантаження з адмінки, як і раніше, йде через сервер, тому на диску має бути вільне місце під найбільший файл. Відео віддається тим файлом, який завантажили: різні якості під повільний інтернет сховище не створює.</div>
+  <h2>Сховище Formula: ADM.Tools CDN Storage</h2>
+  <div class="note"><b>Поточна конфігурація:</b> ADM.Tools із доменом <code>formulachem.cdn.express</code> і квотою 10 ГБ. У сховищі зберігаються документи, зображення, медіа головної сторінки та відео уроків.</div>
+  <p>API приймає файл у тимчасову папку VPS, перевіряє тип і передає файл у ADM.Tools. Коли студент відкриває матеріал, API спершу перевіряє його доступ, а потім перенаправляє браузер на тимчасове захищене CDN-посилання. Відео підтримує перемотування через HTTP Range.</p>
+  <p>ADM.Tools не перекодовує відео у HLS та кілька якостей: учень дивиться завантажений оригінал. Поточний ліміт відеофайлу в сайті — 1 ГБ. 10 ГБ — спільна квота для всіх файлів, тому стежте за використанням у панелі ADM.Tools.</p>
+  <p><b>Плюси:</b> використовуємо вже придбане сховище, CDN віддає файли без постійного проксіювання через VPS. <b>Обмеження:</b> адаптивного перекодування немає; копія сховища окрема від стандартного Docker-бекапу.</p>
 </section>
 
 <section id="storage-r2">
-  <h2>Налаштування Cloudflare R2</h2>
+  <h2>Підключення ADM.Tools CDN Storage</h2>
   <ol>
-    <li>Увійдіть у <a href="https://dash.cloudflare.com" target="_blank" rel="noopener">кабінет Cloudflare</a> → <b>R2 Object Storage</b>. Cloudflare може попросити додати спосіб оплати.</li>
-    <li><b>Create bucket</b>, назва наприклад <code>formula-files</code>. Якщо пропонують регіон, оберіть Європу.</li>
-    <li><b>Публічний доступ не вмикайте:</b> ні <code>r2.dev</code>, ні власний домен. Бакет має лишатися приватним. CORS для роботи сайту не потрібен.</li>
-    <li>У налаштуваннях API-токенів R2 створіть токен з правом <b>Object Read &amp; Write</b> тільки для цього бакета.</li>
-    <li>Скопіюйте <b>Access Key ID</b>, <b>Secret Access Key</b> та адресу S3 API. Секрет показують один раз.</li>
+    <li>ADM.Tools → <b>Сховища</b> → <code>storage4119</code> → вкладка <b>Користувачі та API</b> → створіть окремого сервісного користувача.</li>
+    <li>Надайте користувачу права <b>читання й запису</b>. Не вмикайте публічний доступ; сайт видаватиме тимчасові посилання після перевірки доступу.</li>
+    <li>Збережіть логін і пароль у менеджері паролів. Не додавайте їх у Git і не надсилайте в чат.</li>
+    <li>На сторінці сховища перевірте, що воно активне й має адресу <code>formulachem.cdn.express</code>.</li>
   </ol>
-  <div class="code" data-where="Новий сервер · .env.production"><pre><code>STORAGE_DRIVER=local
-S3_ENDPOINT=https://ACCOUNT_ID.r2.cloudflarestorage.com
-S3_REGION=auto
-S3_BUCKET=formula-files
-S3_ACCESS_KEY_ID=КЛЮЧ
-S3_SECRET_ACCESS_KEY=СЕКРЕТ
-S3_FORCE_PATH_STYLE=false</code></pre></div>
-  <p>Для <b>нового сайту без файлів</b> одразу поставте <code>STORAGE_DRIVER=s3</code> і запустіть <code>bash deploy/deploy.sh</code>. Якщо файли вже є, залиште <code>local</code> і виконайте наступний розділ.</p>
+  <div class="code" data-where="VPS · /opt/formula/.env.production"><pre><code>STORAGE_DRIVER=adm
+ADM_STORAGE_HOST=formulachem.cdn.express
+ADM_STORAGE_USER=ЛОГІН_СЕРВІСНОГО_КОРИСТУВАЧА
+ADM_STORAGE_PASSWORD=ПАРОЛЬ_СЕРВІСНОГО_КОРИСТУВАЧА</code></pre></div>
+  <p>Після налаштування нової інсталяції запустіть <code>bash deploy/deploy.sh</code>. Якщо база вже містить локальні файли, спочатку перенесіть їх за наступною інструкцією.</p>
 </section>
 
 <section id="storage-move">
-  <h2>Перенесення наявних файлів у S3</h2>
-  <p><b>1.</b> Заповніть <code>S3_*</code>, залишивши <code>STORAGE_DRIVER=local</code>, і оновіть контейнери. Сайт працює як раніше.</p>
-  <div class="code" data-where="Новий сервер · /opt/formula"><pre><code>bash deploy/deploy.sh</code></pre></div>
-  <p><b>2.</b> Скопіюйте файли. Команду можна запускати повторно: вже скопійоване пропускається, нічого не видаляється.</p>
-  <div class="code" data-where="Новий сервер"><pre><code>fc run --rm --no-deps api node scripts/storage-sync.mjs</code></pre></div>
-  <p>Наприкінці має бути <code>Problems: 0</code>. Якщо є проблеми, спершу виправте їх.</p>
-  <p><b>3.</b> Поставте <code>STORAGE_DRIVER=s3</code> у <code>.env.production</code> і відразу виконайте:</p>
-  <div class="code" data-where="Новий сервер · /opt/formula"><pre><code>bash deploy/deploy.sh
-docker compose -f docker-compose.prod.yml --env-file .env.production run --rm --no-deps api node scripts/storage-sync.mjs
-docker compose -f docker-compose.prod.yml --env-file .env.production run --rm --no-deps api node scripts/storage-sync.mjs --check</code></pre></div>
-  <p>Друга команда докопіює те, що встигли завантажити під час перемикання. Поки вона не завершилась, такі нові файли можуть не відкриватися, тому перемикайтеся, коли ніхто нічого не завантажує.</p>
-  <p><b>4.</b> Перевірте в браузері відео (з перемотуванням), PDF, картинки в уроках, аватар і завантаження нового файлу. Лог api має містити рядок <code>S3 bucket is reachable</code>:</p>
-  <div class="code" data-where="Новий сервер"><pre><code>fc logs api | grep "File storage"</code></pre></div>
-  <h3>Повернутися на диск сервера</h3>
-  <div class="code" data-where="Новий сервер"><pre><code>fc run --rm --no-deps api node scripts/storage-sync.mjs --download</code></pre></div>
-  <p>Коли буде <code>Problems: 0</code>, поставте <code>STORAGE_DRIVER=local</code> і запустіть <code>bash deploy/deploy.sh</code>.</p>
-  <div class="warn">Копії на диску не видаляються самі. Тримайте їх щонайменше кілька тижнів і поки не налаштуєте копію бакета. Лише після цього звільняйте місце.</div>
+  <h2>Перенесення наявних файлів у ADM.Tools</h2>
+  <p>Заповніть реквізити ADM у <code>.env.production</code>, але тимчасово залиште <code>STORAGE_DRIVER=local</code>. Зупиніть завантаження файлів адміністратора на час фінального копіювання.</p>
+  <div class="code" data-where="VPS · /opt/formula"><pre><code>docker compose -f docker-compose.prod.yml --env-file .env.production run --rm --no-deps -e STORAGE_TARGET=adm api node scripts/storage-sync.mjs
+docker compose -f docker-compose.prod.yml --env-file .env.production run --rm --no-deps -e STORAGE_TARGET=adm api node scripts/storage-sync.mjs --check</code></pre></div>
+  <p>Скрипт копіює документи, аватари й медіа сайту, перевіряючи розмір кожного файла. Продовжуйте тільки якщо перевірка показала <code>Problems: 0</code>. Тоді змініть на <code>STORAGE_DRIVER=adm</code> і виконайте <code>bash deploy/deploy.sh</code>.</p>
+  <p>Перевірте завантаження нового зображення, PDF і відео з перемотуванням. У <code>fc logs api</code> має бути повідомлення <code>ADM.Tools CDN storage is reachable</code>.</p>
+  <h3>Повернути копію на диск</h3>
+  <div class="code" data-where="VPS · /opt/formula"><pre><code>docker compose -f docker-compose.prod.yml --env-file .env.production run --rm --no-deps api node scripts/storage-sync.mjs --download</code></pre></div>
+  <p>Після успішного завантаження змініть <code>STORAGE_DRIVER=local</code> і розгорніть сайт. Не видаляйте локальну копію, поки не перевірили відновлення.</p>
 </section>
 
 <section id="storage-backup">
-  <h2>Копія файлів із S3</h2>
-  <div class="danger"><b><code>deploy/backup.sh</code> не копіює бакет.</b> У режимі S3 він зберігає базу, а файлів у архіві нема. R2 не має версіонування: видалений у сховищі файл назад не повернути. Потрібна окрема копія.</div>
-  <div class="code" data-where="Новий сервер · deploy"><pre><code>sudo apt install -y rclone
-rclone config</code></pre></div>
-  <p>Створіть два підключення: <code>r2</code> (тип S3, провайдер Cloudflare, ваші ключі та endpoint) і <code>offsite</code> (інший сервіс, бажано не той самий акаунт). Нічна копія для <code>crontab -e</code>:</p>
-  <div class="code" data-where="crontab"><pre><code>0 5 * * * rclone copy r2:formula-files offsite:formula-files --immutable &gt;&gt; /home/deploy/formula-backup.log 2&gt;&amp;1</code></pre></div>
-  <p><code>rclone copy</code> не видаляє файли в копії, а <code>--immutable</code> не дає перезаписати вже скопійовані. Раз на кілька місяців перевіряйте, чи файл із копії відкривається.</p>
+  <h2>Резервна копія ADM.Tools</h2>
+  <div class="danger"><b><code>deploy/backup.sh</code> не копіює файли із зовнішнього сховища.</b> Він збереже базу даних, але для резервної копії файлів їх спершу треба завантажити на VPS.</div>
+  <div class="code" data-where="VPS · /opt/formula"><pre><code>docker compose -f docker-compose.prod.yml --env-file .env.production run --rm --no-deps api node scripts/storage-sync.mjs --download
+bash deploy/backup.sh</code></pre></div>
+  <p>Переконайтеся, що на VPS вистачає вільного місця для повної локальної копії. Переносьте готові архіви за межі сервера: копії на тому самому VPS не захищають від його втрати.</p>
 </section>
 
-<div class="rubric" data-rubric="Відео">Відеоуроки (Bunny Stream)</div>
-
+<div class="rubric" data-rubric="Відео">Відеоуроки в ADM.Tools</div>
 <section id="video-bunny">
-  <h2>Відеоуроки: Bunny Stream</h2>
-  <p>Відеолекції завантажуються <b>прямо з браузера адміністратора в Bunny Stream</b>, а не через ваш сервер. Bunny сам перетворює відео на кілька якостей (360p, 720p, 1080p), а учень дивиться його у плеєрі з вибором якості, швидкості й повним екраном. Сайт видає учню <b>тимчасове підписане посилання</b> на плеєр лише після перевірки доступу до підтеми, і воно працює кілька годин.</p>
-  <p>Приблизна вартість, орієнтуйтеся на <a href="https://bunny.net/stream/" target="_blank" rel="noopener">сторінку Bunny Stream</a>: перекодування безкоштовне, зберігання порядку $0,01 за ГБ на місяць, трафік порядку $0,005–0,01 за ГБ, мінімальний платіж $1 на місяць. Перед оплатою звірте ціни.</p>
-
-  <h3>1. Бібліотека у Bunny</h3>
-  <ol>
-    <li>Зареєструйтеся на <a href="https://bunny.net" target="_blank" rel="noopener">bunny.net</a> й поповніть баланс (достатньо $10).</li>
-    <li><b>Stream → Add Video Library</b>. Назва, наприклад, <code>formula</code>. Регіон сховища оберіть у Європі.</li>
-    <li><b>Library → API</b>: скопіюйте <b>Library ID</b> (число) і <b>API Key</b> бібліотеки (не загальний ключ акаунта).</li>
-    <li><b>Library → Security</b>:
-      <ul>
-        <li>увімкніть <b>Embed View Token Authentication</b> і скопіюйте <b>Token Authentication Key</b>. Без цього будь-хто з посиланням на відео зможе його дивитися;</li>
-        <li>у <b>Allowed Domains</b> (Allowed Referrers) додайте <code>formulachem.com.ua</code> та <code>www.formulachem.com.ua</code>, тоді плеєр не відкриється на чужих сайтах;</li>
-        <li>увімкніть <b>Block Direct URL file access</b>, щоб файли відео не відкривалися без підпису.</li>
-      </ul></li>
-    <li><b>Library → Encoding</b>: залиште якості 360p, 720p, 1080p. <b>Keep Original Files</b> можна вимкнути, щоб не платити за зберігання оригіналів.</li>
-  </ol>
-
-  <h3>2. Ключі на сервері</h3>
-  <p>Додайте три значення в <code>.env.production</code> (це секрети, у браузер вони не потрапляють) і оновіть сайт:</p>
-  <div class="code" data-where="Новий сервер · .env.production"><pre><code>BUNNY_STREAM_LIBRARY_ID=12345
-BUNNY_STREAM_API_KEY=КЛЮЧ_БІБЛІОТЕКИ
-BUNNY_STREAM_TOKEN_KEY=КЛЮЧ_ТОКЕНІВ</code></pre></div>
-  <div class="code" data-where="Новий сервер · /opt/formula"><pre><code>bash deploy/deploy.sh</code></pre></div>
-  <p>Якщо вказати лише частину ключів, api не запуститься й напише, якого не вистачає. Без жодного ключа відео, як і раніше, завантажується звичайним файлом.</p>
-
-  <h3>3. Як завантажити лекцію</h3>
-  <ol>
-    <li>Адмінка → <b>Предмети</b> → підтема → <b>Матеріали</b> → <b>Завантажити відео</b>.</li>
-    <li>Оберіть файл (MP4, MOV, WebM або MKV, до 8 ГБ). Зʼявиться смуга завантаження зі швидкістю. Файл іде частинами, тож короткий обрив мережі його не зруйнує. <b>Не закривайте вкладку</b>, поки смуга не зникне.</li>
-    <li>Далі відео має статус <b>Обробляється</b> з відсотками (кілька хвилин, залежить від довжини). Статус оновлюється сам.</li>
-    <li>Коли зʼявиться <b>Готове</b>, студенти бачать відео в підтемі. Кнопка <b>Переглянути</b> показує його так, як бачить студент.</li>
-  </ol>
-  <div class="note">Відео, що ще завантажується, обробляється або зламалося, студенти не бачать. Якщо воно зависло, видаліть його зі списку й завантажте ще раз. Видалення прибирає відео й із Bunny.</div>
-
-  <h3>Відео, завантажені раніше файлами</h3>
-  <p>Вони продовжують працювати, як і працювали (з R2 або з диска). Щоб перевести лекцію в Bunny, завантажте її заново й видаліть старий матеріал.</p>
-
-  <h3>Прибирання</h3>
-  <p>Якщо Bunny не відповів, коли видаляли підтему, відео лишається в Bunny. Раз на кілька місяців перегляньте й видаліть такі:</p>
-  <div class="code" data-where="Новий сервер"><pre><code>fc exec api node scripts/videos-cleanup.mjs
-fc exec api node scripts/videos-cleanup.mjs --apply</code></pre></div>
-  <p>Перша команда лише показує, що буде видалено, друга видаляє.</p>
-  <div class="warn"><b>Копія відео.</b> Відео в Bunny не входить у <code>deploy/backup.sh</code>. Оригінали лекцій зберігайте у себе (диск або хмара): із них відео можна завантажити знову.</div>
+  <h2>Завантаження відео уроків</h2>
+  <p>У новому процесі відео додається як звичайний файл із розділу матеріалів підтеми. Виберіть MP4, WebM або MOV; файл завантажиться через API і після перевірки збережеться в ADM.Tools. Ліміт сайту — 1 ГБ на відео; у сховищі 10 ГБ загалом.</p>
+  <p>Студент побачить вбудований відеоплеєр із перемотуванням після перевірки доступу до підтеми. Сам файл віддається з CDN напряму за тимчасовим посиланням, тож VPS не передає відеопотік.</p>
+  <div class="warn"><b>Якість відео.</b> ADM.Tools зберігає й роздає початковий файл, але не робить транскодування та HLS-версії. Перед завантаженням стискайте відео до розумного розміру й перевіряйте його відтворення на телефоні.</div>
+  <h3>Раніше завантажені відео Bunny</h3>
+  <p>Відео старого типу, що вже зберігаються в Bunny Stream, не переміщуються автоматично. Залиште стару бібліотеку доступною, доки не завантажите ці уроки як файли в нову систему. Нові відео створюються через ADM.Tools.</p>
 </section>
-
-<!-- ───────────────────────── 6 ───────────────────────── -->
 <div class="rubric" data-rubric="Запуск">Запуск нового сайту</div>
 
 <section id="dns">
@@ -985,10 +888,10 @@ docker builder prune -f</code></pre></div>
     <tr><td>Google: <code>redirect_uri_mismatch</code></td><td>у деталях помилки видно надіслану адресу; вона має символ у символ бути в Console</td></tr>
     <tr><td>Сайт звертається на <code>localhost:4000</code></td><td>запущена не та збірка: перевірте домени у файлі й запустіть <code>deploy.sh</code></td></tr>
     <tr><td>Збірка падає або сервер «зависає»</td><td>мало RAM: <a href="#firewall">swap</a></td></tr>
-    <tr><td>S3: файли не завантажуються</td><td><code>fc logs api | grep -i "storage"</code>: ключі, назва бакета, endpoint, права токена</td></tr>
-    <tr><td>S3: старі файли не відкриваються (помилка NoSuchKey)</td><td>файли не скопійовані: <a href="#storage-move">storage-sync</a></td></tr>
-    <tr><td>Відео не завантажується, смуга одразу зникає з помилкою</td><td>перевірте <code>BUNNY_STREAM_*</code> і <code>fc logs api | grep -i bunny</code>; відео не більше 8 ГБ</td></tr>
-    <tr><td>Відео завантажилось, але в студента порожньо або «Відео ще обробляється»</td><td>дочекайтесь статусу «Готове» в адмінці; у Bunny: Embed View Token Authentication має бути ввімкнений, а домен сайту доданий в Allowed Domains</td></tr>
+    <tr><td>ADM.Tools: файли не завантажуються</td><td><code>fc logs api | grep -i "storage"</code>: хост, логін і пароль сервісного користувача, права читання/запису</td></tr>
+    <tr><td>ADM.Tools: старі файли не відкриваються</td><td>файли не скопійовані: <a href="#storage-move">storage-sync</a></td></tr>
+    <tr><td>Відео не завантажується, смуга одразу зникає з помилкою</td><td>перевірте права читання/запису сервісного користувача ADM, вільне тимчасове місце та ліміт відео 1 ГБ</td></tr>
+    <tr><td>Нове відео не відтворюється або його неможливо перемотати</td><td>перевірте, що CDN-посилання підтримує HTTP Range; ADM віддає оригінал і не транскодує відео</td></tr>
     <tr><td><code>no space left on device</code></td><td><a href="#disk">місце на диску</a>, старі бекапи</td></tr>
   </table></div>
   <div class="note"><code>deploy/redeploy.sh</code> (<code>npm run redeploy</code>) призначений для старої схеми з PM2. Для Docker використовуйте <code>deploy/deploy.sh</code>.</div>
@@ -1007,7 +910,7 @@ docker builder prune -f</code></pre></div>
     <label><input type="checkbox"><span>(Перенесення) репетиція пройдена, рядок із <code>hosts</code> прибраний</span></label>
     <label><input type="checkbox"><span>DNS вказує на новий сервер, сертифікат отриманий</span></label>
     <label><input type="checkbox"><span><code>deploy.sh</code> пройшов, <a href="#verify">перевірка</a> виконана</span></label>
-    <label><input type="checkbox"><span>Bunny Stream: бібліотека створена, Embed View Token Authentication увімкнений, ключі в <code>.env.production</code>, тестове відео відтворюється</span></label>
+    <label><input type="checkbox"><span>ADM.Tools: сервісний користувач має читання й запис; тестове фото, PDF і відео відкриваються з CDN</span></label>
     <label><input type="checkbox"><span>Нічні бекапи й копія за межами сервера налаштовані</span></label>
     <label><input type="checkbox"><span>Відновлення з бекапу перевірене</span></label>
     <label><input type="checkbox"><span>Зовнішній моніторинг увімкнений</span></label>

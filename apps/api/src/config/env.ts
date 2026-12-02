@@ -37,11 +37,14 @@ const envSchema = z.object({
   // Із STORAGE_DRIVER=s3 ця тека містить лише файли, що завантажуються просто зараз.
   STORAGE_DIR: z.string().min(1).default('./storage'),
   SITE_MEDIA_DIR: z.string().min(1).default('./storage/uploads'),
-  // local: файли на цьому сервері. s3: S3-сумісний bucket (Cloudflare R2, AWS S3, ...).
+  // local: файли на цьому сервері; s3: S3-сумісний bucket; adm: CDN Storage API від ADM.Tools.
   STORAGE_DRIVER: z.preprocess(
     (value) => (value === '' ? undefined : value),
-    z.enum(['local', 's3']).default('local'),
+    z.enum(['local', 's3', 'adm']).default('local'),
   ),
+  ADM_STORAGE_HOST: optionalText(),
+  ADM_STORAGE_USER: optionalText(),
+  ADM_STORAGE_PASSWORD: optionalText(),
   // Адреса S3 API провайдера; для самого AWS S3 лишіть порожнім.
   S3_ENDPOINT: optionalText(),
   // Cloudflare R2 використовує `auto`; AWS та інші потребують назву свого регіону.
@@ -90,6 +93,12 @@ const envSchema = z.object({
   MAIL_FROM: optionalText(),
   // Куди йдуть відповіді, наприклад support@formulachem.com.ua.
   MAIL_REPLY_TO: optionalText(),
+  AUTH_SMTP_HOST: optionalText(),
+  AUTH_SMTP_PORT: z.coerce.number().int().positive().default(465),
+  AUTH_SMTP_SECURE: z.preprocess((value) => value === 'true' || value === '1', z.boolean()),
+  AUTH_SMTP_USER: optionalText(),
+  AUTH_SMTP_PASS: optionalText(),
+  AUTH_MAIL_FROM: optionalText(),
   // Масові новини надсилаються лише через окремий сервіс кампаній, не через ZeptoMail.
   NEWS_SMTP_HOST: optionalText(),
   NEWS_SMTP_PORT: z.coerce.number().int().positive().default(465),
@@ -146,11 +155,49 @@ export function validateEnv(config: Record<string, unknown>): Env {
       }
     })
     .superRefine((env, context) => {
+      if (env.NODE_ENV === 'production' && env.STORAGE_DRIVER === 'local') {
+        context.addIssue({
+          code: 'custom',
+          path: ['STORAGE_DRIVER'],
+          message: 'production requires remote storage (adm or s3); local file storage is disabled',
+        });
+      }
+    })
+    .superRefine((env, context) => {
+      if (env.STORAGE_DRIVER !== 'adm') return;
+      for (const key of ['ADM_STORAGE_HOST', 'ADM_STORAGE_USER', 'ADM_STORAGE_PASSWORD'] as const) {
+        if (!env[key]) {
+          context.addIssue({
+            code: 'custom',
+            path: [key],
+            message: 'is required when STORAGE_DRIVER=adm',
+          });
+        }
+      }
+    })
+    .superRefine((env, context) => {
       const smtp = ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASS', 'MAIL_FROM'] as const;
       if (env.SMTP_HOST || env.SMTP_PASS) {
         for (const key of smtp) {
           if (!env[key])
             context.addIssue({ code: 'custom', path: [key], message: 'required for SMTP sending' });
+        }
+      }
+      const authSmtp = [
+        'AUTH_SMTP_HOST',
+        'AUTH_SMTP_USER',
+        'AUTH_SMTP_PASS',
+        'AUTH_MAIL_FROM',
+      ] as const;
+      if (env.AUTH_SMTP_HOST || env.AUTH_SMTP_PASS) {
+        for (const key of authSmtp) {
+          if (!env[key]) {
+            context.addIssue({
+              code: 'custom',
+              path: [key],
+              message: 'required for account email sending',
+            });
+          }
         }
       }
       const newsSmtp = [

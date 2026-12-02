@@ -91,22 +91,50 @@ services:
       TELEGRAM_MODE: ${TELEGRAM_MODE:-webhook}
       TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_SECURE: ${SMTP_SECURE:-true}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
       MAIL_FROM: ${MAIL_FROM:-}
       MAIL_REPLY_TO: ${MAIL_REPLY_TO:-}
+      AUTH_SMTP_HOST: ${AUTH_SMTP_HOST:-}
+      AUTH_SMTP_PORT: ${AUTH_SMTP_PORT:-465}
+      AUTH_SMTP_SECURE: ${AUTH_SMTP_SECURE:-true}
+      AUTH_SMTP_USER: ${AUTH_SMTP_USER:-}
+      AUTH_SMTP_PASS: ${AUTH_SMTP_PASS:-}
+      AUTH_MAIL_FROM: ${AUTH_MAIL_FROM:-}
+      NEWS_SMTP_HOST: ${NEWS_SMTP_HOST:-}
+      NEWS_SMTP_PORT: ${NEWS_SMTP_PORT:-465}
+      NEWS_SMTP_SECURE: ${NEWS_SMTP_SECURE:-true}
+      NEWS_SMTP_USER: ${NEWS_SMTP_USER:-}
+      NEWS_SMTP_PASS: ${NEWS_SMTP_PASS:-}
+      NEWS_MAIL_FROM: ${NEWS_MAIL_FROM:-}
+      MAILBOX_ADDRESS: ${MAILBOX_ADDRESS:-}
+      MAILBOX_IMAP_HOST: ${MAILBOX_IMAP_HOST:-}
+      MAILBOX_IMAP_PORT: ${MAILBOX_IMAP_PORT:-993}
+      MAILBOX_IMAP_USER: ${MAILBOX_IMAP_USER:-}
+      MAILBOX_IMAP_PASS: ${MAILBOX_IMAP_PASS:-}
+      MAILBOX_SMTP_HOST: ${MAILBOX_SMTP_HOST:-}
+      MAILBOX_SMTP_PORT: ${MAILBOX_SMTP_PORT:-465}
+      MAILBOX_SMTP_USER: ${MAILBOX_SMTP_USER:-}
+      MAILBOX_SMTP_PASS: ${MAILBOX_SMTP_PASS:-}
       THROTTLE_TTL_MS: ${THROTTLE_TTL_MS:-60000}
       THROTTLE_LIMIT: ${THROTTLE_LIMIT:-100}
-      # Завантажені відео, документи й картинки. Тримай цей том у бекапах.
-      # При STORAGE_DRIVER=s3 вони лежать у bucket, а том зберігає лише незавершені завантаження.
+      # Коренева тека лишається для сумісності й міграції; нові файли зберігаються у віддаленому сховищі.
       STORAGE_DIR: /app/storage
       SITE_MEDIA_DIR: /app/storage/uploads
       STORAGE_DRIVER: ${STORAGE_DRIVER:-local}
+      ADM_STORAGE_HOST: ${ADM_STORAGE_HOST:-}
+      ADM_STORAGE_USER: ${ADM_STORAGE_USER:-}
+      ADM_STORAGE_PASSWORD: ${ADM_STORAGE_PASSWORD:-}
       S3_ENDPOINT: ${S3_ENDPOINT:-}
       S3_REGION: ${S3_REGION:-auto}
       S3_BUCKET: ${S3_BUCKET:-}
       S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
       S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
       S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-false}
-      # Відеолекції в Bunny Stream. Без ключів відео вантажаться звичайними файлами.
+      # Необов'язково: лише для відтворення старих відео, раніше завантажених у Bunny Stream.
       BUNNY_STREAM_LIBRARY_ID: ${BUNNY_STREAM_LIBRARY_ID:-}
       BUNNY_STREAM_API_KEY: ${BUNNY_STREAM_API_KEY:-}
       BUNNY_STREAM_TOKEN_KEY: ${BUNNY_STREAM_TOKEN_KEY:-}

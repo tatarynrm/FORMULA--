@@ -50,7 +50,9 @@ export class VideosService {
   /** Адмінка питає, що показувати: завантаження в Bunny чи (без ключів) звичайні файли. */
   settings(): VideoSettings {
     return {
-      enabled: this.bunny.enabled,
+      // New videos use the normal file upload path, which stores them in the configured storage.
+      // Bunny stays available only for playback of legacy stream materials.
+      enabled: false,
       maxBytes: VIDEO_UPLOAD.maxBytes,
       mimeTypes: [...VIDEO_UPLOAD.mimeTypes],
     };
@@ -62,29 +64,11 @@ export class VideosService {
    * "завантажується", і його можна видалити.
    */
   async startUpload(
-    userId: string,
-    subtopicId: string,
-    dto: StartVideoUploadDto,
+    _userId: string,
+    _subtopicId: string,
+    _dto: StartVideoUploadDto,
   ): Promise<VideoUploadSession> {
-    if (!this.bunny.enabled) {
-      throw new ServiceUnavailableException('Video streaming is not set up (BUNNY_STREAM_*)');
-    }
-
-    const { guid } = await this.bunny.createVideo(dto.title);
-    const forget = () => this.bunny.deleteVideo(guid).catch(() => undefined);
-
-    const material = await this.repository
-      .createStreamMaterial({ subtopicId, title: dto.title, bunnyVideoId: guid, createdBy: userId })
-      .catch(async (error: unknown) => {
-        await forget();
-        throw error;
-      });
-    if (!material) {
-      await forget();
-      throw new NotFoundException('Subtopic not found');
-    }
-
-    return { material, upload: this.bunny.uploadTicket(guid) };
+    throw new ServiceUnavailableException('Upload videos through the configured file storage');
   }
 
   /**

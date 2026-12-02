@@ -20,8 +20,9 @@ export function parsePurpose(value: unknown): FilePurpose | null {
 }
 
 /**
- * Приймає один multipart-файл (поле `file`) у тимчасову теку. Призначення завантаження береться з
- * query-параметра `purpose`, тож ліміти розміру й типу відомі ще до читання файлу.
+ * Тимчасово приймає один multipart-файл у системну тимчасову теку контейнера. Після перевірки файл
+ * одразу переноситься у віддалене сховище, а тимчасова копія видаляється. Постійні uploads на VPS немає.
+ * Призначення завантаження береться з query-параметра `purpose`, тож ліміти відомі до читання.
  */
 @Injectable()
 export class UploadInterceptor implements NestInterceptor {

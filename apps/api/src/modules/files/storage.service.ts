@@ -1,11 +1,13 @@
 import { createReadStream, type ReadStream } from 'node:fs';
 import { mkdir, open, rename, stat, unlink } from 'node:fs/promises';
 import { dirname, resolve, sep } from 'node:path';
+import { tmpdir } from 'node:os';
 
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
 import type { Env } from '../../config/env.js';
+import { AdmToolsObjectStore } from './adm-tools-object-store.js';
 import { type DownloadOptions, S3ObjectStore } from './s3-object-store.js';
 
 /**
@@ -18,13 +20,14 @@ export class StorageService implements OnModuleInit {
   private readonly logger = new Logger(StorageService.name);
   private readonly root: string;
   private readonly siteMediaRoot: string;
-  private readonly bucket: S3ObjectStore | null;
+  private readonly remoteStore: S3ObjectStore | AdmToolsObjectStore | null;
 
   constructor(config: ConfigService<Env, true>) {
     this.root = resolve(config.get('STORAGE_DIR', { infer: true }));
     this.siteMediaRoot = resolve(config.get('SITE_MEDIA_DIR', { infer: true }));
-    this.bucket =
-      config.get('STORAGE_DRIVER', { infer: true }) === 's3'
+    const driver = config.get('STORAGE_DRIVER', { infer: true });
+    this.remoteStore =
+      driver === 's3'
         ? new S3ObjectStore({
             endpoint: config.get('S3_ENDPOINT', { infer: true }),
             region: config.get('S3_REGION', { infer: true }),
@@ -34,28 +37,35 @@ export class StorageService implements OnModuleInit {
             secretAccessKey: config.get('S3_SECRET_ACCESS_KEY', { infer: true }) as string,
             forcePathStyle: config.get('S3_FORCE_PATH_STYLE', { infer: true }),
           })
-        : null;
+        : driver === 'adm'
+          ? new AdmToolsObjectStore({
+              host: config.get('ADM_STORAGE_HOST', { infer: true }) as string,
+              username: config.get('ADM_STORAGE_USER', { infer: true }) as string,
+              password: config.get('ADM_STORAGE_PASSWORD', { infer: true }) as string,
+            })
+          : null;
   }
 
   /** Під час старту повідомляє, чи відповідає bucket. Api працює в будь-якому разі: від нього залежать лише файли. */
   onModuleInit(): void {
-    if (!this.bucket) {
+    if (!this.remoteStore) {
       this.logger.log(`File storage: local folder ${this.root}`);
       return;
     }
-    this.bucket.check().then(
-      () => this.logger.log('File storage: S3 bucket is reachable'),
+    this.remoteStore.check().then(
+      () => this.logger.log(`File storage: ${driverName(this.remoteStore)} is reachable`),
       (error: Error) =>
         this.logger.error(
-          `File storage: the S3 bucket does not answer (${error.name}: ${error.message}). ` +
-            'Check the S3_* settings; uploads and downloads will fail.',
+          `File storage: the remote store does not answer (${error.name}: ${error.message}). ` +
+            'Check the storage environment settings; uploads and downloads will fail.',
         ),
     );
   }
 
   /** Тека для файлів, які ще завантажуються. */
   get tempDir(): string {
-    return resolve(this.root, '.tmp');
+    // Upload bytes only stage briefly in container temp storage; persistent STORAGE_DIR is never used for uploads.
+    return resolve(tmpdir(), 'formula-api-uploads');
   }
 
   async ensureTempDir(): Promise<string> {
@@ -65,8 +75,8 @@ export class StorageService implements OnModuleInit {
 
   /** Переносить завантажений тимчасовий файл на його остаточне місце під `storageKey`. */
   async commit(tempPath: string, storageKey: string, contentType: string): Promise<void> {
-    if (this.bucket && !this.isSiteMediaKey(storageKey)) {
-      await this.bucket.put(tempPath, storageKey, contentType);
+    if (this.remoteStore) {
+      await this.remoteStore.put(tempPath, storageKey, contentType);
       await this.removeTemp(tempPath);
       return;
     }
@@ -80,18 +90,20 @@ export class StorageService implements OnModuleInit {
    * (локальне сховище). Викликати лише після перевірки права людини на файл.
    */
   signedUrl(storageKey: string, options: DownloadOptions): Promise<string | null> {
-    return this.bucket && !this.isSiteMediaKey(storageKey)
-      ? this.bucket.signedUrl(storageKey, options)
+    return this.remoteStore
+      ? this.remoteStore.signedUrl(storageKey, options)
       : Promise.resolve(null);
   }
 
   /** Лише локальне сховище (з S3 браузер читає з bucket, див. `signedUrl`). */
   async size(storageKey: string): Promise<number> {
+    if (this.remoteStore) return this.remoteStore.size(storageKey);
     return (await stat(this.resolveKey(storageKey))).size;
   }
 
   /** Лише локальне сховище. */
   read(storageKey: string, range?: { start: number; end: number }): ReadStream {
+    if (this.remoteStore) throw new Error('Remote files must be served with a temporary URL');
     return createReadStream(this.resolveKey(storageKey), range);
   }
 
@@ -113,11 +125,11 @@ export class StorageService implements OnModuleInit {
 
   /** Best effort: залишений файл нешкідливий, а `files:cleanup` знайде його пізніше. */
   async remove(storageKey: string): Promise<void> {
-    if (this.bucket && !this.isSiteMediaKey(storageKey)) {
-      await this.bucket
+    if (this.remoteStore) {
+      await this.remoteStore
         .remove(storageKey)
         .catch((error: Error) =>
-          this.logger.warn(`Could not delete ${storageKey} from the bucket: ${error.message}`),
+          this.logger.warn(`Could not delete ${storageKey} from remote storage: ${error.message}`),
         );
       return;
     }
@@ -139,4 +151,8 @@ export class StorageService implements OnModuleInit {
   private isSiteMediaKey(storageKey: string): boolean {
     return storageKey.startsWith('site-media/');
   }
+}
+
+function driverName(store: S3ObjectStore | AdmToolsObjectStore | null): string {
+  return store instanceof AdmToolsObjectStore ? 'ADM.Tools CDN storage' : 'S3 storage';
 }
