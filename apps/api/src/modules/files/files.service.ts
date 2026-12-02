@@ -75,7 +75,8 @@ export class FilesService {
       }
 
       const id = randomUUID();
-      const storageKey = buildStorageKey(id, file.originalname);
+      const baseKey = buildStorageKey(id, file.originalname);
+      const storageKey = purpose.startsWith('site-') ? `site-media/${baseKey}` : baseKey;
       await this.storage.commit(file.path, storageKey, file.mimetype);
 
       // Браузери надсилають назви файлів у multipart як latin1-байти UTF-8; відновлюємо кириличні назви.
@@ -119,6 +120,18 @@ export class FilesService {
   async deleteIfUnused(fileId: string): Promise<void> {
     const storageKey = await this.repository.deleteIfUnused(fileId);
     if (storageKey) await this.storage.remove(storageKey);
+  }
+
+  async assertSiteMedia(fileId: string, purpose: 'site-image' | 'site-video'): Promise<void> {
+    if (!(await this.repository.isSiteMedia(fileId, purpose))) {
+      throw new BadRequestException('The selected media file is unavailable');
+    }
+  }
+
+  async getPublicSiteMedia(fileId: string): Promise<FileRecord> {
+    const file = await this.repository.findPublicSiteMedia(fileId);
+    if (!file) throw new NotFoundException();
+    return file;
   }
 
   /** Аватар має бути файлом із призначенням avatar, який завантажив саме цей користувач. */

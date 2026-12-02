@@ -15,7 +15,8 @@ export function SmoothScroll() {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    const lenis = new Lenis({ autoRaf: true, lerp: 0.1, wheelMultiplier: 0.9 });
+    // A higher lerp reduces the lag between wheel input and the page position.
+    const lenis = new Lenis({ autoRaf: true, lerp: 0.18, wheelMultiplier: 1.05 });
 
     // Radix блокує сторінку (`data-scroll-locked`), поки відкрите мобільне меню; на цей час ставимо Lenis на паузу.
     const lockObserver = new MutationObserver(() => {
@@ -53,7 +54,7 @@ export function SmoothScroll() {
       if (!target) return;
 
       event.preventDefault();
-      lenis.scrollTo(target as HTMLElement, { offset: ANCHOR_OFFSET, duration: 1.4 });
+      lenis.scrollTo(target as HTMLElement, { offset: ANCHOR_OFFSET, duration: 0.9 });
       history.pushState(null, '', url.hash);
     };
     document.addEventListener('click', onClick, true);

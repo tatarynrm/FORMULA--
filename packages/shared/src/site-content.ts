@@ -41,11 +41,18 @@ export interface SiteContent {
     title: string;
     paragraphs: string[];
     stats: { value: string; label: string }[];
+    photoFileId: string;
   };
   trialLessons: {
     title: string;
     cta: string;
-    items: { title: string; description: string; duration: string; videoUrl: string }[];
+    items: {
+      title: string;
+      description: string;
+      duration: string;
+      videoUrl: string;
+      videoFileId: string;
+    }[];
   };
   resultsReviews: {
     title: string;
@@ -96,6 +103,12 @@ export interface SiteLinkField extends BaseField {
   optional?: boolean;
 }
 
+export interface SiteMediaField extends BaseField {
+  kind: 'media';
+  mediaType: 'image' | 'video';
+  optional?: boolean;
+}
+
 /** Список простих рядків (бейджі, абзаци, переваги). */
 export interface SiteStringsField extends BaseField {
   kind: 'strings';
@@ -115,7 +128,8 @@ export interface SiteListField extends BaseField {
   fields: SiteField[];
 }
 
-export type SiteField = SiteTextField | SiteLinkField | SiteStringsField | SiteListField;
+export type SiteField =
+  SiteTextField | SiteLinkField | SiteMediaField | SiteStringsField | SiteListField;
 
 export interface SiteSection {
   key: SiteSectionKey;
@@ -146,6 +160,13 @@ const link = (key: string, label: string, extra: Partial<SiteLinkField> = {}): S
   label,
   ...extra,
 });
+
+const media = (
+  key: string,
+  label: string,
+  mediaType: SiteMediaField['mediaType'],
+  extra: Partial<SiteMediaField> = {},
+): SiteMediaField => ({ kind: 'media', key, label, mediaType, optional: true, ...extra });
 
 const LINK_HINT = 'Адреса https://…, пошта mailto:…, телефон tel:… або розділ сайту /#faq';
 
@@ -276,6 +297,7 @@ export const SITE_SECTIONS: readonly SiteSection[] = [
           text('label', 'Підпис', 60),
         ],
       },
+      media('photoFileId', 'Фото автора', 'image'),
     ],
   },
   {
@@ -300,6 +322,7 @@ export const SITE_SECTIONS: readonly SiteSection[] = [
             optional: true,
             hint: 'Наприклад, відео на YouTube. Якщо порожньо, кнопка нічого не відкриває.',
           }),
+          media('videoFileId', 'Відео з файла', 'video'),
         ],
       },
     ],
@@ -517,6 +540,20 @@ function checkFields(
       );
       if (checked !== '' && !isSafeSiteLink(checked)) {
         errors.push({ path, message: 'Вкажіть https://…, mailto:…, tel:… або /сторінку' });
+      }
+      result[field.key] = checked;
+    } else if (field.kind === 'media') {
+      const checked = checkString(
+        value,
+        { max: 36, optional: field.optional, keepLines: false },
+        path,
+        errors,
+      );
+      if (
+        checked &&
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(checked)
+      ) {
+        errors.push({ path, message: 'Invalid file id' });
       }
       result[field.key] = checked;
     } else if (field.kind === 'strings') {

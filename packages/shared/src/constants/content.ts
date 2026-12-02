@@ -21,7 +21,15 @@ export const MATERIAL_KINDS = ['video', 'document'] as const;
 export type MaterialKind = (typeof MATERIAL_KINDS)[number];
 
 /** `chat`: картинка, надіслана в чаті підтримки (завантажити може будь-який користувач, що увійшов). */
-export const FILE_PURPOSES = ['avatar', 'image', 'video', 'document', 'chat'] as const;
+export const FILE_PURPOSES = [
+  'avatar',
+  'image',
+  'video',
+  'document',
+  'chat',
+  'site-image',
+  'site-video',
+] as const;
 export type FilePurpose = (typeof FILE_PURPOSES)[number];
 
 const MB = 1024 * 1024;
@@ -42,6 +50,11 @@ export const UPLOADS = {
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     ],
   },
+  'site-image': {
+    maxBytes: 10 * MB,
+    mimeTypes: ['image/png', 'image/jpeg', 'image/webp', 'image/gif'],
+  },
+  'site-video': { maxBytes: 1024 * MB, mimeTypes: ['video/mp4', 'video/webm', 'video/quicktime'] },
 } as const satisfies Record<FilePurpose, { maxBytes: number; mimeTypes: readonly string[] }>;
 
 /**

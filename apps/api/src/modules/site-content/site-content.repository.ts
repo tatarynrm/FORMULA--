@@ -35,6 +35,14 @@ export class SiteContentRepository {
     }));
   }
 
+  async findSection(section: string): Promise<unknown | null> {
+    const row = await this.database.queryOne<{ data: unknown }>(
+      'SELECT data FROM site_content WHERE section = $1',
+      [section],
+    );
+    return row?.data ?? null;
+  }
+
   async save(section: string, data: Record<string, unknown>, userId: string): Promise<void> {
     await this.database.query(
       `INSERT INTO site_content (section, data, updated_by, updated_at)

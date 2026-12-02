@@ -9,7 +9,7 @@ import { parseStat } from '@/lib/format';
 import { t } from '@/locales';
 
 export function AboutAuthor({ content }: { content: SiteContent['aboutAuthor'] }) {
-  const { title, paragraphs, stats } = content;
+  const { title, paragraphs, stats, photoFileId } = content;
 
   return (
     <section id={SECTION_IDS.about} data-site-section="aboutAuthor" className="scroll-mt-28">
@@ -21,6 +21,7 @@ export function AboutAuthor({ content }: { content: SiteContent['aboutAuthor'] }
       >
         <ImageSlot
           label={t.landing.aboutAuthor.imageAlt}
+          src={photoFileId}
           className="aspect-square md:aspect-10/9"
         />
         <div className="flex min-w-0 flex-col gap-6">

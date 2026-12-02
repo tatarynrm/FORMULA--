@@ -98,6 +98,7 @@ services:
       # Завантажені відео, документи й картинки. Тримай цей том у бекапах.
       # При STORAGE_DRIVER=s3 вони лежать у bucket, а том зберігає лише незавершені завантаження.
       STORAGE_DIR: /app/storage
+      SITE_MEDIA_DIR: /app/storage/uploads
       STORAGE_DRIVER: ${STORAGE_DRIVER:-local}
       S3_ENDPOINT: ${S3_ENDPOINT:-}
       S3_REGION: ${S3_REGION:-auto}
@@ -111,6 +112,7 @@ services:
       BUNNY_STREAM_TOKEN_KEY: ${BUNNY_STREAM_TOKEN_KEY:-}
     volumes:
       - uploads:/app/storage
+      - ./uploads:/app/storage/uploads
     healthcheck:
       test:
         - CMD

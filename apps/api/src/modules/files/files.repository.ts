@@ -63,6 +63,27 @@ export class FilesRepository {
     return row ? toRecord(row) : null;
   }
 
+  async isSiteMedia(id: string, purpose: 'site-image' | 'site-video'): Promise<boolean> {
+    const row = await this.database.queryOne<{ ok: boolean }>(
+      `SELECT EXISTS (SELECT 1 FROM files WHERE id = $1 AND purpose = $2) AS ok`,
+      [id, purpose],
+    );
+    return row?.ok ?? false;
+  }
+
+  async findPublicSiteMedia(id: string): Promise<FileRecord | null> {
+    const row = await this.database.queryOne<FileRow>(
+      `SELECT f.* FROM files f
+       WHERE f.id = $1 AND f.purpose IN ('site-image', 'site-video')
+         AND EXISTS (
+           SELECT 1 FROM site_content c
+           WHERE position(f.id::text in c.data::text) > 0
+         )`,
+      [id],
+    );
+    return row ? toRecord(row) : null;
+  }
+
   /** True, якщо `fileId` це аватар, завантажений `ownerId` (щоб ніхто не міг позичити чужий файл). */
   async isAvatarOwnedBy(fileId: string, ownerId: string): Promise<boolean> {
     const row = await this.database.queryOne<{ ok: boolean }>(
@@ -103,6 +124,7 @@ export class FilesRepository {
          AND NOT EXISTS (SELECT 1 FROM chat_messages cm WHERE cm.image_file_id = f.id)
          AND NOT EXISTS (SELECT 1 FROM subtopics s WHERE position(f.id::text in s.description_html) > 0)
          AND NOT EXISTS (SELECT 1 FROM menu_pages mp WHERE position(f.id::text in mp.body_html) > 0)
+         AND NOT EXISTS (SELECT 1 FROM site_content sc WHERE position(f.id::text in sc.data::text) > 0)
        RETURNING f.storage_key`,
       [fileId],
     );

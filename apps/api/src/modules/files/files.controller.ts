@@ -71,7 +71,10 @@ export class FilesController {
     summary:
       'Upload one file. Avatars and chat pictures: any user. Images, videos, documents: admins.',
   })
-  @ApiQuery({ name: 'purpose', enum: ['avatar', 'image', 'video', 'document', 'chat'] })
+  @ApiQuery({
+    name: 'purpose',
+    enum: ['avatar', 'image', 'video', 'document', 'chat', 'site-image', 'site-video'],
+  })
   @ApiConsumes('multipart/form-data')
   @ApiBody({
     schema: { type: 'object', properties: { file: { type: 'string', format: 'binary' } } },

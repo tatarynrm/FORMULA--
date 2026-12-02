@@ -1,9 +1,12 @@
 'use client';
 
+/* eslint-disable @next/next/no-img-element -- Uploaded previews are served by the authenticated API. */
+
 import {
   SITE_LINK_MAX_LENGTH,
   type SiteField,
   type SiteListField,
+  type SiteMediaField,
   type SiteStringsField,
 } from '@formula/shared';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
@@ -14,7 +17,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AdminTextarea } from '@/features/admin/components/admin-textarea';
 import { Field, FieldError, FieldHint } from '@/features/admin/components/field';
+import { FileUploadButton } from '@/features/files/components/file-upload-button';
 import { format } from '@/lib/format';
+import { fileUrl } from '@/lib/files';
 import { t } from '@/locales';
 
 type Values = Record<string, unknown>;
@@ -235,6 +240,53 @@ function blankItem(fields: readonly SiteField[]): Values {
   );
 }
 
+function MediaEditor({
+  field,
+  value,
+  error,
+  onChange,
+}: {
+  field: SiteMediaField;
+  value: string;
+  error?: string;
+  onChange: (value: string) => void;
+}) {
+  const purpose = field.mediaType === 'image' ? 'site-image' : 'site-video';
+  return (
+    <Field>
+      <Label>{field.label}</Label>
+      {value ? (
+        <div className="border-input max-w-lg overflow-hidden rounded-xl border">
+          {field.mediaType === 'image' ? (
+            <img src={fileUrl(value)} alt={field.label} className="max-h-72 w-full object-cover" />
+          ) : (
+            <video src={fileUrl(value)} controls preload="metadata" className="max-h-72 w-full" />
+          )}
+          <div className="flex flex-wrap items-center gap-2 p-3">
+            <FileUploadButton
+              purpose={purpose}
+              variant="secondary"
+              size="sm"
+              onUploaded={(file) => onChange(file.id)}
+            >
+              Замінити
+            </FileUploadButton>
+            <Button type="button" variant="ghost" size="sm" onClick={() => onChange('')}>
+              <Trash2 aria-hidden />
+              Видалити
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <FileUploadButton purpose={purpose} onUploaded={(file) => onChange(file.id)}>
+          {field.mediaType === 'image' ? 'Завантажити фото' : 'Завантажити відео'}
+        </FileUploadButton>
+      )}
+      {error ? <FieldError>{error}</FieldError> : null}
+    </Field>
+  );
+}
+
 function ListEditor({
   field,
   value,
@@ -337,6 +389,17 @@ export function FieldsEditor({
               value={(value[field.key] as Values[] | undefined) ?? []}
               path={path}
               errors={errors}
+              onChange={set}
+            />
+          );
+        }
+        if (field.kind === 'media') {
+          return (
+            <MediaEditor
+              key={field.key}
+              field={field}
+              value={(value[field.key] as string | undefined) ?? ''}
+              error={errors.get(path)}
               onChange={set}
             />
           );

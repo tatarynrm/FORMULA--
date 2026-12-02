@@ -27,6 +27,12 @@ done
 check_env
 DOMAIN="$(env_value DOMAIN)"
 
+# Public-site photos/videos are stored as files in ./uploads on the host.
+mkdir -p uploads
+if [ "$(id -u)" = "0" ]; then
+  chown 1000:1000 uploads
+fi
+
 certbot_sh "test -f /etc/letsencrypt/live/${DOMAIN}/fullchain.pem" ||
   fail "no certificate yet: run bash deploy/init-letsencrypt.sh first"
 

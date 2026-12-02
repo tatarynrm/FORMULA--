@@ -12,6 +12,7 @@
 deploy/certbot
 backups
 apps/api/storage
+uploads
 **/*.sql.gz
 **/*.tar.gz
 noris

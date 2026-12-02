@@ -17,10 +17,12 @@ import { type DownloadOptions, S3ObjectStore } from './s3-object-store.js';
 export class StorageService implements OnModuleInit {
   private readonly logger = new Logger(StorageService.name);
   private readonly root: string;
+  private readonly siteMediaRoot: string;
   private readonly bucket: S3ObjectStore | null;
 
   constructor(config: ConfigService<Env, true>) {
     this.root = resolve(config.get('STORAGE_DIR', { infer: true }));
+    this.siteMediaRoot = resolve(config.get('SITE_MEDIA_DIR', { infer: true }));
     this.bucket =
       config.get('STORAGE_DRIVER', { infer: true }) === 's3'
         ? new S3ObjectStore({
@@ -63,7 +65,7 @@ export class StorageService implements OnModuleInit {
 
   /** Переносить завантажений тимчасовий файл на його остаточне місце під `storageKey`. */
   async commit(tempPath: string, storageKey: string, contentType: string): Promise<void> {
-    if (this.bucket) {
+    if (this.bucket && !this.isSiteMediaKey(storageKey)) {
       await this.bucket.put(tempPath, storageKey, contentType);
       await this.removeTemp(tempPath);
       return;
@@ -78,7 +80,9 @@ export class StorageService implements OnModuleInit {
    * (локальне сховище). Викликати лише після перевірки права людини на файл.
    */
   signedUrl(storageKey: string, options: DownloadOptions): Promise<string | null> {
-    return this.bucket ? this.bucket.signedUrl(storageKey, options) : Promise.resolve(null);
+    return this.bucket && !this.isSiteMediaKey(storageKey)
+      ? this.bucket.signedUrl(storageKey, options)
+      : Promise.resolve(null);
   }
 
   /** Лише локальне сховище (з S3 браузер читає з bucket, див. `signedUrl`). */
@@ -109,7 +113,7 @@ export class StorageService implements OnModuleInit {
 
   /** Best effort: залишений файл нешкідливий, а `files:cleanup` знайде його пізніше. */
   async remove(storageKey: string): Promise<void> {
-    if (this.bucket) {
+    if (this.bucket && !this.isSiteMediaKey(storageKey)) {
       await this.bucket
         .remove(storageKey)
         .catch((error: Error) =>
@@ -122,10 +126,17 @@ export class StorageService implements OnModuleInit {
 
   /** Ключі приходять із бази, але шлях, що виходить за корінь, усе одно відхиляється. */
   private resolveKey(storageKey: string): string {
-    const target = resolve(this.root, storageKey);
-    if (target !== this.root && !target.startsWith(this.root + sep)) {
+    const siteMedia = this.isSiteMediaKey(storageKey);
+    const root = siteMedia ? this.siteMediaRoot : this.root;
+    const relativeKey = siteMedia ? storageKey.slice('site-media/'.length) : storageKey;
+    const target = resolve(root, relativeKey);
+    if (target !== root && !target.startsWith(root + sep)) {
       throw new Error('Invalid storage key');
     }
     return target;
+  }
+
+  private isSiteMediaKey(storageKey: string): boolean {
+    return storageKey.startsWith('site-media/');
   }
 }

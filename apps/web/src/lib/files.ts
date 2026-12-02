@@ -8,6 +8,11 @@ export function fileUrl(fileId: string): string {
   return `${env.NEXT_PUBLIC_API_URL}/files/${fileId}`;
 }
 
+/** Media attached to public CMS content is served without login by the site-content API. */
+export function siteMediaUrl(fileId: string): string {
+  return `${env.NEXT_PUBLIC_API_URL}/site-content/media/${fileId}`;
+}
+
 /**
  * Адреса фото профілю, яке показується з ОПУБЛІКОВАНИМ відгуком. Відкрити його може будь-хто,
  * тож на лендингу воно працює і для відвідувачів без входу.

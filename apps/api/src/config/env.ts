@@ -36,6 +36,7 @@ const envSchema = z.object({
   // Де лежать завантажені файли. Відносні шляхи рахуються від робочої теки api.
   // Із STORAGE_DRIVER=s3 ця тека містить лише файли, що завантажуються просто зараз.
   STORAGE_DIR: z.string().min(1).default('./storage'),
+  SITE_MEDIA_DIR: z.string().min(1).default('./storage/uploads'),
   // local: файли на цьому сервері. s3: S3-сумісний bucket (Cloudflare R2, AWS S3, ...).
   STORAGE_DRIVER: z.preprocess(
     (value) => (value === '' ? undefined : value),

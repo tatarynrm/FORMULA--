@@ -7,6 +7,7 @@ import { Reveal } from '@/components/common/reveal';
 import { FxCard } from '@/components/fx/fx-card';
 import { ScrollCarousel } from '@/components/common/scroll-carousel';
 import { SECTION_IDS } from '@/features/site/constants';
+import { siteMediaUrl } from '@/lib/files';
 import { t } from '@/locales';
 
 const PLAY_CLASS =
@@ -53,7 +54,17 @@ export function TrialLessons({ content }: { content: SiteContent['trialLessons']
                   tilt={3}
                   className="fx-slot relative flex h-62.5 items-center justify-center rounded-2xl"
                 >
-                  <PlayButton videoUrl={item.videoUrl} title={item.title} />
+                  {item.videoFileId ? (
+                    <video
+                      src={siteMediaUrl(item.videoFileId)}
+                      controls
+                      preload="metadata"
+                      aria-label={item.title}
+                      className="absolute inset-0 size-full rounded-[inherit] object-cover"
+                    />
+                  ) : (
+                    <PlayButton videoUrl={item.videoUrl} title={item.title} />
+                  )}
                   <span className="bg-primary text-primary-foreground text-body-sm absolute right-4 bottom-4 rounded-3xl px-4 py-1.5 font-medium">
                     {item.duration}
                   </span>

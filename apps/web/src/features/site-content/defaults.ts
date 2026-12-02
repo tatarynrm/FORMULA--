@@ -47,11 +47,12 @@ export const defaultSiteContent: SiteContent = {
     title: landing.aboutAuthor.title,
     paragraphs: [...landing.aboutAuthor.paragraphs],
     stats: landing.aboutAuthor.stats.map((stat) => ({ ...stat })),
+    photoFileId: '',
   },
   trialLessons: {
     title: landing.trialLessons.title,
     cta: landing.trialLessons.cta,
-    items: landing.trialLessons.items.map((item) => ({ ...item, videoUrl: '' })),
+    items: landing.trialLessons.items.map((item) => ({ ...item, videoUrl: '', videoFileId: '' })),
   },
   resultsReviews: {
     title: landing.resultsReviews.title,

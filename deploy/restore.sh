@@ -63,7 +63,7 @@ if [ -n "$FILES_FILE" ]; then
   log "Restoring the uploaded files"
   compose build api
   compose run --rm --no-deps -T --user root --entrypoint sh api -c \
-    'find /app/storage -mindepth 1 -delete && tar -xzf - -C /app/storage && chown -R node:node /app/storage' \
+    'find /app/storage -mindepth 1 ! -path /app/storage/uploads -delete && tar -xzf - -C /app/storage && chown -R node:node /app/storage' \
     < "$FILES_FILE"
 fi
 

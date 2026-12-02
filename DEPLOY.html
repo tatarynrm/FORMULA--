@@ -122,7 +122,7 @@ www.formulachem.com.ua   ──► nginx ──► переадресація н
     <tr><th>Сервіс</th><th>Що робить</th><th>Дані (Docker-том)</th></tr>
     <tr><td><code>nginx</code></td><td>HTTPS, переадресації, проксі</td><td>—</td></tr>
     <tr><td><code>web</code></td><td>сайт на Next.js</td><td>—</td></tr>
-    <tr><td><code>api</code></td><td>бекенд на NestJS</td><td><code>formula_uploads</code>: відео, PDF, картинки</td></tr>
+    <tr><td><code>api</code></td><td>бекенд на NestJS</td><td><code>formula_uploads</code>: навчальні файли; <code>./uploads</code> на сервері: фото й відео головної</td></tr>
     <tr><td><code>migrate</code></td><td>застосовує SQL-міграції й завершується</td><td>—</td></tr>
     <tr><td><code>postgres</code></td><td>база даних PostgreSQL</td><td><code>formula_postgres_data</code></td></tr>
     <tr><td><code>redis</code></td><td>онлайн-статуси та події в реальному часі</td><td><code>formula_redis_data</code></td></tr>
@@ -553,6 +553,7 @@ bash deploy/deploy.sh --no-backup</code></pre></div>
 
 <section id="storage-choice">
   <h2>Файлове сховище: що вибрати</h2>
+  <div class="note"><b>Файли головної сторінки:</b> фото автора й відео пробних уроків з адмінки зберігаються в <code>/opt/formula/uploads</code> на сервері. Папка монтується в API-контейнер і входить у звичайний архів <code>uploads-*.tar.gz</code>. Файли навчальних матеріалів і далі використовують налаштований нижче локальний диск або S3/R2.</div>
   <div class="note"><b>Що де лежить.</b> Усі <b>файли</b> (PDF, Word, Excel, картинки в питаннях і уроках, аватари) тримаються в цьому сховищі, рекомендовано в Cloudflare R2. <b>Відеоуроки</b> завантажуються в окремий сервіс <a href="#video-bunny">Bunny Stream</a>: він сам стискає відео в кілька якостей і показує його у своєму плеєрі.</div>
   <p>Файли можна тримати на диску сервера (<code>STORAGE_DRIVER=local</code>, так за замовчуванням) або в S3-сумісному сховищі (<code>s3</code>). З S3 api тільки перевіряє, чи має учень доступ, і видає тимчасове посилання. Саме відео браузер завантажує напряму зі сховища, не через ваш сервер.</p>
   <p><b>Рекомендація: Cloudflare R2.</b> Для відеоуроків головна витрата зазвичай не зберігання, а трафік, а в R2 вихідний трафік безкоштовний. У Cloudflare також є вузол мережі в Києві; це не означає, що самі файли зберігаються в Україні.</p>
