@@ -92,9 +92,9 @@ server {
   location /api/ {
     limit_req zone=api_limit burst=200 nodelay;
 
-    # Відео уроків вантажаться через api (ліміт відповідає UPLOADS.video у @formula/shared).
-    # Запити стрімляться в api, а не буферизуються спершу на диску nginx.
-    client_max_body_size 1100m;
+    # До 2 GiB для відео плюс невеликий запас на multipart-заголовки.
+    # Запити йдуть в API без попереднього буферизування nginx на диск.
+    client_max_body_size 2100m;
     proxy_request_buffering off;
     # І завантаження не копіюються у тимчасові файли: відео займало б диск двічі.
     proxy_max_temp_file_size 0;

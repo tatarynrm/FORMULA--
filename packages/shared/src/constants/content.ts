@@ -36,10 +36,10 @@ const MB = 1024 * 1024;
 
 /** Правила завантаження за призначенням. Їх читають і api, і web, тож форма може попередити до завантаження. */
 export const UPLOADS = {
-  avatar: { maxBytes: 5 * MB, mimeTypes: ['image/png', 'image/jpeg', 'image/webp', 'image/gif'] },
-  image: { maxBytes: 10 * MB, mimeTypes: ['image/png', 'image/jpeg', 'image/webp', 'image/gif'] },
-  chat: { maxBytes: 10 * MB, mimeTypes: ['image/png', 'image/jpeg', 'image/webp', 'image/gif'] },
-  video: { maxBytes: 1024 * MB, mimeTypes: ['video/mp4', 'video/webm', 'video/quicktime'] },
+  avatar: { maxBytes: 50 * MB, mimeTypes: ['image/png', 'image/jpeg', 'image/webp', 'image/gif'] },
+  image: { maxBytes: 50 * MB, mimeTypes: ['image/png', 'image/jpeg', 'image/webp', 'image/gif'] },
+  chat: { maxBytes: 50 * MB, mimeTypes: ['image/png', 'image/jpeg', 'image/webp', 'image/gif'] },
+  video: { maxBytes: 2 * 1024 * MB, mimeTypes: ['video/mp4', 'video/webm', 'video/quicktime'] },
   document: {
     maxBytes: 50 * MB,
     mimeTypes: [
@@ -51,10 +51,13 @@ export const UPLOADS = {
     ],
   },
   'site-image': {
-    maxBytes: 10 * MB,
+    maxBytes: 50 * MB,
     mimeTypes: ['image/png', 'image/jpeg', 'image/webp', 'image/gif'],
   },
-  'site-video': { maxBytes: 1024 * MB, mimeTypes: ['video/mp4', 'video/webm', 'video/quicktime'] },
+  'site-video': {
+    maxBytes: 2 * 1024 * MB,
+    mimeTypes: ['video/mp4', 'video/webm', 'video/quicktime'],
+  },
 } as const satisfies Record<FilePurpose, { maxBytes: number; mimeTypes: readonly string[] }>;
 
 /**
@@ -65,9 +68,9 @@ export const UPLOADS = {
 export const VIDEO_STATUSES = ['uploading', 'processing', 'ready', 'failed'] as const;
 export type VideoStatus = (typeof VIDEO_STATUSES)[number];
 
-/** Що адмін може відправити в Bunny Stream. Браузер шле це одразу туди, не через api. */
+/** Обмеження відео для адмінки та застарілого Bunny upload API. */
 export const VIDEO_UPLOAD = {
-  maxBytes: 8 * 1024 * MB,
+  maxBytes: 2 * 1024 * MB,
   mimeTypes: ['video/mp4', 'video/webm', 'video/quicktime', 'video/x-matroska'],
   extensions: ['.mp4', '.mov', '.webm', '.mkv'],
 } as const;

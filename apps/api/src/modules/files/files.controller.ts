@@ -104,6 +104,10 @@ export class FilesController {
     const encodedName = encodeURIComponent(file.originalName);
     const disposition = `${isMedia ? 'inline' : 'attachment'}; filename*=UTF-8''${encodedName}`;
 
+    // The web app and API use sibling subdomains. Override Helmet's same-origin default
+    // before either the CDN redirect or local streaming response.
+    response.setHeader('Cross-Origin-Resource-Policy', 'same-site');
+
     // У розробці вебзастосунок на іншому порту (той самий сайт), а helmet за замовчуванням заблокував би вбудовування.
     // З S3 право на файл перевірено вище, а байти йдуть із самого bucket
     // (разом із Range-запитами), тож через цей сервер вони не проходять.
@@ -117,8 +121,6 @@ export class FilesController {
       response.redirect(302, signedUrl);
       return;
     }
-
-    response.setHeader('Cross-Origin-Resource-Policy', 'same-site');
 
     const size = await this.storage.size(file.storageKey);
     const range = parseRange(rangeHeader, size);

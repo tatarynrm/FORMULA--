@@ -49,6 +49,8 @@ export class SiteContentController {
     @Res() response: Response,
   ): Promise<void> {
     const file = await this.files.getPublicSiteMedia(id);
+    // Public site and API are sibling subdomains; permit the browser to follow a CDN redirect.
+    response.setHeader('Cross-Origin-Resource-Policy', 'same-site');
     const signedUrl = await this.storage.signedUrl(file.storageKey, {
       contentType: file.mimeType,
       disposition: 'inline',
@@ -74,7 +76,6 @@ export class SiteContentController {
     response.setHeader('Content-Type', file.mimeType);
     response.setHeader('Content-Disposition', 'inline');
     response.setHeader('Cache-Control', 'public, max-age=3600, immutable');
-    response.setHeader('Cross-Origin-Resource-Policy', 'same-site');
     response.setHeader('Accept-Ranges', 'bytes');
     if (range) {
       response.status(206);
