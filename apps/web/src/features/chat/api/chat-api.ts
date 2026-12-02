@@ -16,15 +16,15 @@ export interface ReadReceipt {
 }
 
 /**
- * The calls one thread needs. The student has a single thread (`/chat`), the admin one per
- * conversation (`/admin/chat/conversations/:id`); the thread UI and hooks work with either.
+ * Виклики, потрібні одному треду. У студента один тред (`/chat`), в адміна по одному на
+ * розмову (`/admin/chat/conversations/:id`); UI треду й хуки працюють з будь-яким.
  */
 export interface ThreadEndpoints {
   thread: () => Promise<ChatThread>;
-  /** Messages older than the given one (the oldest on screen), oldest first. */
+  /** Повідомлення, старші за вказане (найстаріше на екрані), від найстарішого. */
   older: (before: string, limit?: number) => Promise<ChatMessagesPage>;
   send: (input: SendChatMessageInput) => Promise<ChatMessage>;
-  /** Marks the messages of the other side as read. */
+  /** Позначає повідомлення іншої сторони прочитаними. */
   markRead: () => Promise<ReadReceipt>;
   typing: () => Promise<unknown>;
 }
@@ -42,14 +42,14 @@ function threadEndpoints(base: string): ThreadEndpoints {
   };
 }
 
-/** The student's own conversation with the support team (created on the first call). */
+/** Власна розмова студента з командою підтримки (створюється при першому виклику). */
 export const studentChatApi: ThreadEndpoints = threadEndpoints('/chat');
 
 const ADMIN_BASE = '/admin/chat/conversations';
 
-/** The api needs the `support` section: it answers 403 for everyone else. */
+/** Api потребує розділ `support`: усім іншим відповідає 403. */
 export const adminChatApi = {
-  /** Sorted by last activity; `unreadCount` counts the unread student messages. */
+  /** Відсортовано за останньою активністю; `unreadCount` рахує непрочитані повідомлення студентів. */
   conversations: ({ status, q, page, limit }: ChatConversationListQuery) => {
     const params = new URLSearchParams();
     if (status) params.set('status', status);

@@ -8,7 +8,7 @@ const UNIT_MS = {
 
 type Unit = keyof typeof UNIT_MS;
 
-/** Parses strings like `15m`, `7d`, `30s` into milliseconds. */
+/** Розбирає рядки на кшталт `15m`, `7d`, `30s` у мілісекунди. */
 export function parseDurationMs(value: string): number {
   const match = /^(\d+)(ms|s|m|h|d)$/.exec(value.trim());
   if (!match) {

@@ -41,7 +41,7 @@ const EMPTY: TestimonialFormValues = {
   website: '',
 };
 
-/** The message for a failed submit, from the status of the api answer. */
+/** Повідомлення про невдалу відправку за статусом відповіді api. */
 function submitErrorMessage(error: unknown): string {
   const copy = t.testimonials.form.errors;
   if (error instanceof ApiClientError) {
@@ -52,15 +52,15 @@ function submitErrorMessage(error: unknown): string {
 }
 
 interface TestimonialFormProps {
-  /** Called when the person closes the "thank you" screen. */
+  /** Викликається, коли людина закриває екран "дякуємо". */
   onDone?: () => void;
-  /** Where to send a guest who wants to sign in first. */
+  /** Куди відправити гостя, який хоче спершу увійти. */
   loginNext?: string;
 }
 
 /**
- * Write a testimonial. A signed-in author is shown as who they are (name and photo come from the
- * account, nothing to type); a guest types a name and a surname. Either way it goes to moderation.
+ * Написати відгук. Автор, що увійшов, показується як він є (ім'я й фото беруться з акаунта,
+ * вводити нічого); гість вводить ім'я й прізвище. В обох випадках іде на модерацію.
  */
 export function TestimonialForm({ onDone, loginNext = '/' }: TestimonialFormProps) {
   const { data: user, isPending } = useCurrentUser();
@@ -105,7 +105,7 @@ function FormBody({ user, onDone, loginNext }: FormBodyProps) {
         rating: values.rating,
         website: values.website,
         ...(values.phone ? { phone: values.phone } : {}),
-        // A signed-in author sends no name and no email: the api takes them from the account.
+        // Автор, що увійшов, не надсилає ні імені, ні email: api бере їх з акаунта.
         ...(requireName ? { name: values.name, surname: values.surname, email: values.email } : {}),
       },
       {
@@ -272,7 +272,7 @@ function FormBody({ user, onDone, loginNext }: FormBodyProps) {
           )}
         />
 
-        {/* A bot trap: invisible to people and to screen readers, but a script fills every input. */}
+        {/* Пастка для ботів: невидима для людей і скрінрідерів, але скрипт заповнює кожен input. */}
         <input
           type="text"
           tabIndex={-1}

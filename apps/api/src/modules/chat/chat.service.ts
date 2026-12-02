@@ -26,14 +26,14 @@ import type {
   SendChatMessageDto,
 } from './dto/chat.dto.js';
 
-/** Everyone with the `support` section listens here (see `RealtimeController`). */
+/** Усі, хто має секцію `support`, слухають тут (див. `RealtimeController`). */
 const SUPPORT_CHANNEL = 'support';
 const SUPPORT_PAGE = '/admin/support';
 const STUDENT_PAGE = '/cabinet/support';
 
 /**
- * One conversation per student with the support team. Messages are stored, then pushed live to
- * the other side; the bell gets one coalesced notification per conversation.
+ * Одна розмова на студента зі службою підтримки. Повідомлення зберігаються, потім наживо надсилаються
+ * іншій стороні; дзвіночок отримує одне об'єднане сповіщення на розмову.
  */
 @Injectable()
 export class ChatService {
@@ -45,7 +45,7 @@ export class ChatService {
     private readonly realtime: RealtimeService,
   ) {}
 
-  // ---- Student ----
+  // ---- Студент ----
 
   async getThread(studentId: string): Promise<ChatThread> {
     await this.assertStudent(studentId);
@@ -106,7 +106,7 @@ export class ChatService {
         readAt: readAt.toISOString(),
       });
     }
-    // The student is looking at the chat: its bell entries are seen too.
+    // Студент дивиться чат: його записи в дзвіночку теж вважаються переглянутими.
     await this.notifications.markReadByType(studentId, 'chat_message');
     return { readAt: readAt?.toISOString() ?? null };
   }
@@ -122,7 +122,7 @@ export class ChatService {
     return { ok: true };
   }
 
-  // ---- Support (admins with the `support` section) ----
+  // ---- Підтримка (адміни з секцією `support`) ----
 
   async listConversations(
     query: ConversationListQueryDto,
@@ -199,7 +199,7 @@ export class ChatService {
         readAt: readAt.toISOString(),
       };
       this.realtime.publishToUser(conversation.student.id, event);
-      // The other support admins see the unread badge go away too.
+      // Інші адміни підтримки теж бачать, що значок непрочитаного зник.
       this.realtime.publishToChannel(SUPPORT_CHANNEL, event);
     }
     await this.notifications.markReadByType(adminId, 'chat_message', {
@@ -243,7 +243,7 @@ export class ChatService {
     return forSupport as ChatConversation;
   }
 
-  // ---- helpers ----
+  // ---- допоміжне ----
 
   private async buildThread(
     conversation: ChatConversation,
@@ -282,7 +282,7 @@ export class ChatService {
     });
   }
 
-  /** Admins answer from the support panel; the student side is for students only. */
+  /** Адміни відповідають з панелі підтримки; бік студента лише для студентів. */
   private async assertStudent(userId: string): Promise<void> {
     const context = await this.access.getContext(userId);
     if (!context) throw new NotFoundException('User not found');

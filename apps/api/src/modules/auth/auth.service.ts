@@ -62,7 +62,7 @@ export class AuthService {
     try {
       user = await this.users.create({ email, name: dto.name, surname: dto.surname, passwordHash });
     } catch (error) {
-      // Two simultaneous sign-ups with the same email: the unique index decides.
+      // Дві одночасні реєстрації з однією поштою: вирішує унікальний індекс.
       if (isUniqueViolation(error)) throw this.emailTaken();
       throw error;
     }
@@ -75,8 +75,8 @@ export class AuthService {
   async login(dto: LoginDto): Promise<AuthResult> {
     const user = await this.users.findByEmail(dto.email);
 
-    // Always run one scrypt verification, so unknown emails (and Google-only accounts without a
-    // password) cost as much time as wrong passwords.
+    // Завжди робимо одну перевірку scrypt, щоб невідомі email (і акаунти лише з Google без
+    // пароля) коштували стільки ж часу, що й неправильні паролі.
     const hash = user?.passwordHash ?? (await this.passwords.getDummyHash());
     const passwordMatches = await this.passwords.verify(dto.password, hash);
 
@@ -93,8 +93,8 @@ export class AuthService {
   }
 
   /**
-   * Signs in with a Google account: the account tied to this Google id; else the account with the
-   * same verified email, which gets tied to it; else a new account without a password.
+   * Вхід через акаунт Google: акаунт, пов'язаний із цим Google id; інакше акаунт із тим самим
+   * підтвердженим email, який зв'язується з ним; інакше новий акаунт без пароля.
    */
   async loginWithGoogle(profile: GoogleProfile): Promise<AuthResult & { isNew: boolean }> {
     if (!profile.emailVerified) {
@@ -115,7 +115,7 @@ export class AuthService {
       } else {
         user = await this.users.create({
           email: profile.email,
-          // Google may send no name; the email's local part is better than an empty field.
+          // Google може не прислати ім'я; локальна частина email краща за порожнє поле.
           name: profile.givenName.trim() || profile.email.split('@')[0] || 'Student',
           surname: profile.familyName.trim(),
           passwordHash: null,
@@ -132,8 +132,8 @@ export class AuthService {
   }
 
   /**
-   * Rotates a refresh token: the presented one is revoked and a new pair is issued in the same
-   * family. A token that was already revoked means replay or theft, so the whole family dies.
+   * Ротація refresh token: наданий token відкликається, а в тій самій родині видається нова пара.
+   * Token, який уже було відкликано, означає повторне використання або крадіжку, тож гине вся родина.
    */
   async refresh(userId: string, tokenId: string): Promise<AuthResult> {
     const token = await this.refreshTokens.findById(tokenId);
@@ -161,7 +161,7 @@ export class AuthService {
     return this.startSession(user, token.familyId);
   }
 
-  /** Ends the session of the given refresh token. Unknown tokens are ignored on purpose. */
+  /** Завершує сесію за переданим refresh token. Невідомі token навмисно ігноруються. */
   async logout(tokenId: string | null): Promise<void> {
     if (!tokenId) return;
 
@@ -181,8 +181,8 @@ export class AuthService {
   }
 
   /**
-   * Changes the password after checking the current one, ends every session (so a stolen session
-   * dies too) and signs the current device in again.
+   * Змінює пароль після перевірки поточного, завершує всі сесії (щоб украдена сесія теж загинула)
+   * і знову авторизує поточний пристрій.
    */
   async changePassword(
     userId: string,
@@ -194,9 +194,9 @@ export class AuthService {
       throw this.sessionExpired();
     }
 
-    // A Google account without a password sets its first one without a current password.
+    // Акаунт Google без пароля встановлює перший пароль без поточного.
     if (user.passwordHash && !(await this.passwords.verify(currentPassword, user.passwordHash))) {
-      // 400, not 401: the web client treats 401 as "session expired" and would refresh and retry.
+      // 400, а не 401: вебклієнт сприймає 401 як "сесія закінчилась" і зробив би refresh та повторив запит.
       throw new BadRequestException({
         code: ERROR_CODES.INVALID_CREDENTIALS,
         message: 'The current password is wrong',
@@ -218,7 +218,7 @@ export class AuthService {
       expiresAt: new Date(Date.now() + this.refreshTtlMs),
     });
 
-    // The role claim is a hint for the web proxy only; every protected api route reads the rights from the database.
+    // Claim ролі це лише підказка для веб-проксі; кожен захищений маршрут api читає права з бази даних.
     const adminLevel = await this.getAdminLevel(user.id);
     const accessPayload: JwtPayload & { role: string } = {
       sub: user.id,
@@ -249,7 +249,7 @@ export class AuthService {
     };
   }
 
-  /** `null` for students: only a row in `admins` makes someone an admin. */
+  /** `null` для студентів: адміном робить лише рядок у `admins`. */
   private async getAdminLevel(userId: string): Promise<AdminLevel | null> {
     return (await this.access.getContext(userId))?.adminLevel ?? null;
   }

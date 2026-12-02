@@ -10,15 +10,15 @@ const OAUTH_STATE_COOKIE = 'oauth_state';
 const OAUTH_STATE_TTL_MS = 10 * 60 * 1000;
 
 export interface OAuthState {
-  /** Random value that must come back from Google unchanged. */
+  /** Випадкове значення, яке має повернутися від Google без змін. */
   state: string;
-  /** Path inside the web app to open after the sign-in. */
+  /** Шлях у вебзастосунку, який відкрити після входу. */
   next: string;
 }
 
 /**
- * Writes the session into httpOnly cookies, so browser JavaScript (and XSS) can never read a token.
- * `SameSite=Lax` plus the CORS allow-list protects the JSON endpoints from cross-site requests.
+ * Записує сесію в httpOnly cookie, щоб браузерний JavaScript (а отже й XSS) ніколи не міг прочитати token.
+ * `SameSite=Lax` разом зі списком дозволених CORS-джерел захищає JSON endpoints від міжсайтових запитів.
  */
 @Injectable()
 export class AuthCookiesService {
@@ -45,7 +45,7 @@ export class AuthCookiesService {
     });
   }
 
-  /** Remembers the Google sign-in in flight (state + where to go afterwards) for a few minutes. */
+  /** Запам'ятовує вхід через Google, що триває (state + куди перейти потім), на кілька хвилин. */
   setOAuthState(response: Response, state: OAuthState): void {
     response.cookie(OAUTH_STATE_COOKIE, JSON.stringify(state), {
       ...this.baseOptions,
@@ -67,7 +67,7 @@ export class AuthCookiesService {
         return parsed as OAuthState;
       }
     } catch {
-      // A damaged cookie is the same as none.
+      // Пошкоджений cookie це те саме, що відсутній.
     }
     return null;
   }

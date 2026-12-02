@@ -19,19 +19,19 @@ import { ImageField } from './image-field';
 
 interface OptionRowProps {
   option: DraftOption;
-  /** Zero-based position; it decides the letter (A, B, C...). */
+  /** Нумерація з нуля; від неї залежить літера (A, B, C...). */
   index: number;
-  /** How many options the question has (for the first / last / minimum checks). */
+  /** Скільки варіантів у питання (для перевірок першого / останнього / мінімуму). */
   count: number;
   questionKey: string;
-  /** One-based number of the question, used in accessible names. */
+  /** Номер питання з одиниці, для доступних назв. */
   questionNumber: number;
   dispatch: Dispatch<DraftAction>;
 }
 
 /**
- * One answer option of a choice question: letter, text, optional picture, explanation and the
- * "correct" checkbox. A correct option is outlined and tinted green so it is easy to spot.
+ * Один варіант відповіді питання з вибором: літера, текст, необов'язкова картинка, пояснення й
+ * чекбокс «правильна». Правильний варіант обведений і підфарбований зеленим, щоб його було легко помітити.
  */
 export const OptionRow = memo(function OptionRow({
   option,

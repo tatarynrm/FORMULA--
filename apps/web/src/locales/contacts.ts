@@ -1,6 +1,6 @@
 /**
- * Texts of the contacts in the profile (a phone, the messengers a person uses) and of the Telegram
- * bot connection. Registered as `t.contacts`.
+ * Тексти контактів у профілі (телефон, месенджери, якими користується людина) і підключення
+ * Telegram-бота. Реєструється як `t.contacts`.
  */
 export const contacts = {
   title: 'Контакти',
@@ -32,7 +32,7 @@ export const contacts = {
   saved: 'Збережено',
   saveError: 'Не вдалося зберегти контакти. Спробуйте ще раз.',
 
-  /** The Telegram bot card in the profile. */
+  /** Картка Telegram-бота в профілі. */
   bot: {
     title: 'Telegram-бот Formula',
     description:
@@ -65,7 +65,7 @@ export const contacts = {
     unavailable: 'Бот тимчасово недоступний. Спробуйте пізніше.',
   },
 
-  /** How the admin sees the contacts of a student. */
+  /** Як адмін бачить контакти студента. */
   admin: {
     title: 'Контакти',
     phone: 'Телефон',

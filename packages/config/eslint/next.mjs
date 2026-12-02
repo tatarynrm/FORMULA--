@@ -4,7 +4,7 @@ import prettier from 'eslint-config-prettier';
 
 import { baseConfig } from './base.mjs';
 
-/** Flat config for the Next.js app. */
+/** Flat config для застосунку Next.js. */
 export const nextConfig = [
   ...baseConfig,
   ...nextVitals,

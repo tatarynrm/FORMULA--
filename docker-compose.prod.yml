@@ -1,7 +1,7 @@
-# Production stack for a single server: nginx (TLS) -> web + api, with postgres and redis.
-# Usage: see DEPLOY.md. All settings come from .env.production (see .env.production.example):
+# Production stack для одного сервера: nginx (TLS) -> web + api, з postgres і redis.
+# Як користуватися: див. DEPLOY.md. Усі налаштування беруться з .env.production (див. .env.production.example):
 #   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
-# Day to day use the scripts: deploy/deploy.sh, deploy/backup.sh, deploy/restore.sh.
+# Щодня користуйся скриптами: deploy/deploy.sh, deploy/backup.sh, deploy/restore.sh.
 name: formula
 
 x-logging: &logging
@@ -10,7 +10,7 @@ x-logging: &logging
     max-size: '10m'
     max-file: '5'
 
-# The api image also runs the migrations, so both services share this.
+# Образ api також запускає міграції, тож обидва сервіси ділять це.
 x-api-image: &api-image
   image: formula-api:latest
   build:
@@ -19,7 +19,7 @@ x-api-image: &api-image
 
 services:
   postgres:
-    # Changing the major version does NOT upgrade existing data: dump and restore instead.
+    # Зміна major-версії НЕ оновлює наявні дані: замість цього зроби dump і restore.
     image: postgres:${POSTGRES_VERSION:-16}-alpine
     restart: unless-stopped
     environment:
@@ -29,7 +29,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      # -h 127.0.0.1: during the first start a temporary socket-only server runs, which must not count.
+      # -h 127.0.0.1: під час першого старту працює тимчасовий сервер лише на сокеті, його рахувати не треба.
       test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U formula -d formula']
       interval: 10s
       timeout: 5s
@@ -51,7 +51,7 @@ services:
     logging: *logging
     networks: [internal]
 
-  # Applies new SQL migrations and exits; the api starts only after it succeeded.
+  # Застосовує нові SQL-міграції і завершується; api стартує, лише коли це вдалося.
   migrate:
     <<: *api-image
     command: ['node', 'scripts/migrate.mjs']
@@ -67,16 +67,16 @@ services:
   api:
     <<: *api-image
     restart: unless-stopped
-    # A tiny init as PID 1 forwards stop signals, so the api shuts down cleanly.
+    # Крихітний init як PID 1 пересилає сигнали зупинки, тож api завершується чисто.
     init: true
     environment:
       NODE_ENV: production
       PORT: 4000
-      # Public addresses. API_DOMAIN may be the same as DOMAIN or a subdomain such as api.<DOMAIN>.
+      # Публічні адреси. API_DOMAIN може збігатися з DOMAIN або бути піддоменом на кшталт api.<DOMAIN>.
       API_PUBLIC_URL: https://${API_DOMAIN:-${DOMAIN:?set DOMAIN}}
       WEB_URL: https://${DOMAIN:?set DOMAIN}
       CORS_ORIGINS: https://${DOMAIN}
-      # Needed when API_DOMAIN differs from DOMAIN, so that the website receives the session cookies.
+      # Потрібно, коли API_DOMAIN відрізняється від DOMAIN, щоб сайт отримував session cookies.
       COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
       DATABASE_URL: postgresql://formula:${POSTGRES_PASSWORD}@postgres:5432/formula
       REDIS_URL: redis://redis:6379
@@ -95,8 +95,8 @@ services:
       MAIL_REPLY_TO: ${MAIL_REPLY_TO:-}
       THROTTLE_TTL_MS: ${THROTTLE_TTL_MS:-60000}
       THROTTLE_LIMIT: ${THROTTLE_LIMIT:-100}
-      # Uploaded videos, documents and images. Keep this volume in your backups.
-      # With STORAGE_DRIVER=s3 they live in the bucket and the volume only holds uploads in progress.
+      # Завантажені відео, документи й картинки. Тримай цей том у бекапах.
+      # При STORAGE_DRIVER=s3 вони лежать у bucket, а том зберігає лише незавершені завантаження.
       STORAGE_DIR: /app/storage
       STORAGE_DRIVER: ${STORAGE_DRIVER:-local}
       S3_ENDPOINT: ${S3_ENDPOINT:-}
@@ -105,6 +105,10 @@ services:
       S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
       S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
       S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-false}
+      # Відеолекції в Bunny Stream. Без ключів відео вантажаться звичайними файлами.
+      BUNNY_STREAM_LIBRARY_ID: ${BUNNY_STREAM_LIBRARY_ID:-}
+      BUNNY_STREAM_API_KEY: ${BUNNY_STREAM_API_KEY:-}
+      BUNNY_STREAM_TOKEN_KEY: ${BUNNY_STREAM_TOKEN_KEY:-}
     volumes:
       - uploads:/app/storage
     healthcheck:
@@ -132,7 +136,7 @@ services:
     build:
       context: .
       dockerfile: apps/web/Dockerfile
-      # NEXT_PUBLIC_* are baked into the bundle: after changing a domain, rebuild the image.
+      # NEXT_PUBLIC_* вшиваються в бандл: після зміни домену перебудуй образ.
       args:
         NEXT_PUBLIC_SITE_URL: https://${DOMAIN}
         NEXT_PUBLIC_API_URL: https://${API_DOMAIN:-${DOMAIN}}/api
@@ -140,7 +144,7 @@ services:
     restart: unless-stopped
     init: true
     environment:
-      # The server side of the site reads the editable texts straight from the api container.
+      # Серверна частина сайту читає редаговані тексти прямо з контейнера api.
       API_INTERNAL_URL: http://api:4000/api
     healthcheck:
       test:
@@ -164,14 +168,14 @@ services:
     environment:
       DOMAIN: ${DOMAIN}
       API_DOMAIN: ${API_DOMAIN:-${DOMAIN}}
-      # Optional, e.g. www.<DOMAIN>: redirected to DOMAIN.
+      # Необов'язково, напр. www.<DOMAIN>: перенаправляється на DOMAIN.
       WWW_DOMAIN: ${WWW_DOMAIN:-}
     volumes:
       - ./deploy/nginx/templates:/etc/nginx/templates:ro
       - ./deploy/nginx/start.sh:/formula-start.sh:ro
       - ./deploy/certbot/conf:/etc/letsencrypt:ro
       - ./deploy/certbot/www:/var/www/certbot:ro
-    # Builds the list of server names, reloads every 6h (renewed certificates), then runs nginx.
+    # Будує список імен серверів, кожні 6 год робить reload (оновлені сертифікати), потім запускає nginx.
     command: ['/bin/sh', '/formula-start.sh']
     entrypoint: []
     depends_on:
@@ -191,7 +195,7 @@ services:
     volumes:
       - ./deploy/certbot/conf:/etc/letsencrypt
       - ./deploy/certbot/www:/var/www/certbot
-    # Try to renew twice a day; certbot only renews certificates that are close to expiry.
+    # Пробуємо оновлювати двічі на день; certbot оновлює лише сертифікати, що близькі до кінця строку.
     entrypoint: >
       /bin/sh -c 'trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done'
     logging: *logging

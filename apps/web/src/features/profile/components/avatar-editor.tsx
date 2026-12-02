@@ -10,7 +10,7 @@ import { t } from '@/locales';
 
 import { useUpdateProfile } from '../hooks/use-profile';
 
-/** Picture of the person: upload, replace or remove. Works for students and admins. */
+/** Зображення людини: завантажити, замінити або видалити. Працює для студентів і адмінів. */
 export function AvatarEditor() {
   const copy = t.profile.avatar;
   const { data: user } = useCurrentUser();

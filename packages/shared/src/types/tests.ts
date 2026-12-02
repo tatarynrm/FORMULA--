@@ -6,7 +6,7 @@ import type {
 } from '../constants/content.js';
 import type { AttemptMode } from '../constants/study.js';
 
-// ---- Admin side ----
+// ---- Для адмінки ----
 
 export interface TestSummary {
   id: string;
@@ -18,9 +18,9 @@ export interface TestSummary {
   category: string | null;
   year: number | null;
   specialty: string | null;
-  /** Bases: the topic inside the subject (`category`). */
+  /** Бази: тема всередині предмета (`category`). */
   topic: string | null;
-  /** Booklets and AMPS: "day 1", "day 2". */
+  /** Буклети й AMPS: "день 1", "день 2". */
   examDay: number | null;
   status: ContentStatus;
   timeLimitSeconds: number | null;
@@ -52,7 +52,7 @@ export interface AdminTest extends TestSummary {
   questions: AdminQuestion[];
 }
 
-/** Ids are kept for questions and options that already exist, so attempt history survives edits. */
+/** Id зберігаються для питань і варіантів, що вже існують, щоб історія спроб пережила редагування. */
 export interface QuestionInput {
   id?: string;
   body: string;
@@ -70,7 +70,7 @@ export interface OptionInput {
   isCorrect: boolean;
 }
 
-// ---- Student side ----
+// ---- Для студента ----
 
 export interface AttemptSummary {
   id: string;
@@ -85,7 +85,7 @@ export interface AttemptSummary {
   maxScore: number | null;
   correctCount: number | null;
   totalCount: number | null;
-  /** 0-100, only for graded attempts. */
+  /** 0-100, лише для спроб з оцінкою. */
   percent: number | null;
 }
 
@@ -93,7 +93,7 @@ export interface StudentTestSummary {
   id: string;
   kind: TestKind;
   collection: TestCollection;
-  /** The subtopic of a subtopic test (so lists can say where it belongs). `null` for bases, booklets, AMPS. */
+  /** Підтема тесту підтеми (щоб у списках було видно, де він розташований). `null` для баз, буклетів, AMPS. */
   subtopicId: string | null;
   subtopicTitle: string | null;
   title: string;
@@ -115,7 +115,7 @@ export interface TestFilterOptions {
   categories: string[];
   years: number[];
   specialties: string[];
-  /** Topics of the base tests (of the chosen subject, when one is chosen). */
+  /** Теми базових тестів (вибраного предмета, якщо його вибрано). */
   topics: string[];
   days: number[];
 }
@@ -127,13 +127,13 @@ export interface StudentOption {
   imageFileId: string | null;
 }
 
-/** A question as shown during the attempt: never contains the right answers. */
+/** Питання в тому вигляді, як його показують під час спроби: правильних відповідей тут ніколи немає. */
 export interface StudentQuestion {
   id: string;
   position: number;
   body: string;
   imageFileId: string | null;
-  /** More than one option is right, so the UI offers checkboxes instead of radio buttons. */
+  /** Правильних варіантів більше одного, тому інтерфейс показує чекбокси замість радіокнопок. */
   multiple: boolean;
   options: StudentOption[];
 }
@@ -142,11 +142,11 @@ export interface SavedAnswer {
   questionId: string;
   optionIds: string[];
   textAnswer: string | null;
-  /** Explanation mode: the feedback of an already answered question (answers are final there). */
+  /** Режим пояснень: відгук на вже відповідене питання (відповіді там остаточні). */
   feedback: AnswerFeedback | null;
 }
 
-/** The test an attempt belongs to, with the subtopic to go back to. */
+/** Тест, до якого належить спроба, з підтемою, куди повернутися. */
 export interface AttemptTestInfo {
   id: string;
   title: string;
@@ -159,17 +159,17 @@ export interface AttemptTestInfo {
 export interface AttemptSession {
   attempt: AttemptSummary;
   test: AttemptTestInfo;
-  /** When a timed attempt ends (ISO). `null` when the student chose no limit. */
+  /** Коли закінчується спроба з таймером (ISO). `null`, якщо студент вибрав без ліміту. */
   deadlineAt: string | null;
-  /** The server clock (ISO) when this was sent: the countdown uses it to ignore a wrong clock on the device. */
+  /** Серверний час (ISO) на момент надсилання: таймер зворотного відліку бере його, щоб не залежати від неправильного годинника на пристрої. */
   serverNow: string;
   questions: StudentQuestion[];
   answers: SavedAnswer[];
-  /** Questions marked with a flag in this attempt. */
+  /** Питання, позначені прапорцем у цій спробі. */
   flaggedIds: string[];
 }
 
-/** Returned right after an answer when the student turned explanations on. */
+/** Повертається одразу після відповіді, якщо студент увімкнув пояснення. */
 export interface AnswerFeedback {
   isCorrect: boolean;
   correctOptionIds: string[];
@@ -195,10 +195,10 @@ export interface ResultQuestion {
   imageFileId: string | null;
   explanation: string | null;
   answered: boolean;
-  /** Choice questions. `null` for situational ones. */
+  /** Питання з вибором. `null` для ситуаційних. */
   isCorrect: boolean | null;
   options: ResultOption[];
-  /** Situational questions. */
+  /** Ситуаційні питання. */
   textAnswer: string | null;
   score: number | null;
   maxScore: number;
@@ -211,14 +211,14 @@ export interface AttemptResult {
   questions: ResultQuestion[];
 }
 
-// ---- Reviews (situational tests) ----
+// ---- Перевірки (ситуаційні тести) ----
 
 export interface ReviewListItem {
   attemptId: string;
   studentName: string;
   studentEmail: string;
   testTitle: string;
-  /** Where the test lives, so the situational tests of different subtopics can be told apart. `null` for AMPS etc. */
+  /** Де розташований тест, щоб ситуаційні тести різних підтем можна було розрізнити. `null` для AMPS тощо. */
   subtopicTitle: string | null;
   topicTitle: string | null;
   subjectTitle: string | null;

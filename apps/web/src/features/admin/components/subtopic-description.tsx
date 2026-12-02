@@ -16,25 +16,25 @@ import { SectionCard } from './section-card';
 import { UnsavedBadge } from './unsaved-badge';
 
 /**
- * The rich text description of a subtopic (what students read on its page). The text is saved
- * with an explicit button; the api sanitizes the html, and the editor then shows what was stored.
+ * Rich text опис підтеми (те, що студенти читають на її сторінці). Текст зберігається
+ * явною кнопкою; api санітизує html, а редактор потім показує те, що збережено.
  */
 export function SubtopicDescription({ subtopic }: { subtopic: AdminSubtopic }) {
   const copy = t.adminContent.subtopicEditor.description;
   const { update } = useSubtopicMutations(subtopic.id);
   const [html, setHtml] = useState(subtopic.descriptionHtml);
-  // What is stored, to tell whether there is anything to save.
+  // Те, що збережено, щоб знати, чи є що зберігати.
   const [savedHtml, setSavedHtml] = useState(subtopic.descriptionHtml);
   const [error, setError] = useState<string | null>(null);
   const [justSaved, setJustSaved] = useState(false);
-  // Whether the admin did anything in the editor yet (typed, pasted, used the toolbar).
+  // Чи вже щось робив адмін у редакторі (друкував, вставляв, користувався панеллю).
   const touched = useRef(false);
   const markTouched = () => {
     touched.current = true;
   };
 
-  // The editor and the api write the same html slightly differently (`<br>` and `<br />`), so the
-  // two are compared in their canonical form.
+  // Редактор і api пишуть той самий html трохи по-різному (`<br>` і `<br />`), тож
+  // обидва порівнюються в канонічному вигляді.
   const dirty = normalizeHtml(html) !== normalizeHtml(savedHtml);
   useUnsavedChangesWarning(dirty);
 
@@ -53,7 +53,7 @@ export function SubtopicDescription({ subtopic }: { subtopic: AdminSubtopic }) {
 
   return (
     <SectionCard title={copy.title} description={copy.hint}>
-      {/* Capture handlers only note that the admin started editing; they change nothing. */}
+      {/* Capture-обробники лише відмічають, що адмін почав редагувати; нічого не змінюють. */}
       <div
         onKeyDownCapture={markTouched}
         onPasteCapture={markTouched}
@@ -66,12 +66,12 @@ export function SubtopicDescription({ subtopic }: { subtopic: AdminSubtopic }) {
           onChange={(next) => {
             setHtml(next);
             if (!touched.current) {
-              // Right after it opens the editor reports its own tidied-up copy of the stored text.
-              // Nothing was typed yet, so that is not an edit and there is nothing to save.
+              // Одразу після відкриття редактор повідомляє власну причесану копію збереженого тексту.
+              // Нічого ще не набирали, тож це не редагування і зберігати нічого.
               setSavedHtml(next);
               return;
             }
-            // Later it also reports updates that change nothing (for example while it is locked).
+            // Пізніше він повідомляє й про оновлення, що нічого не змінюють (наприклад, поки заблокований).
             if (normalizeHtml(next) !== normalizeHtml(savedHtml)) setJustSaved(false);
           }}
           label={copy.editorLabel}

@@ -17,11 +17,11 @@ import { RatingStars } from './rating-stars';
 
 interface AdminTestimonialCardProps {
   testimonial: AdminTestimonial;
-  /** Time source for the relative dates, so an open list keeps them honest. */
+  /** Джерело часу для відносних дат, щоб відкритий список тримав їх актуальними. */
   now: number;
 }
 
-/** One testimonial in the moderation list: who wrote it, the text, and what the admin can do. */
+/** Один відгук у списку модерації: хто написав, текст і що може зробити адмін. */
 export function AdminTestimonialCard({ testimonial, now }: AdminTestimonialCardProps) {
   const copy = t.testimonials.admin;
   const update = useUpdateTestimonial();

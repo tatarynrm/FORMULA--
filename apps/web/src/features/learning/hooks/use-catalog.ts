@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { catalogApi } from '../api/catalog-api';
 import { learningKeys, retryOnServerError } from './query-keys';
 
-/** A published subject with its topics and subtopics (locked ones are marked by `hasAccess`). */
+/** Опублікований предмет із темами й підтемами (закриті позначені через `hasAccess`). */
 export function useStudentSubject(subjectId: string) {
   return useQuery({
     queryKey: learningKeys.subject(subjectId),

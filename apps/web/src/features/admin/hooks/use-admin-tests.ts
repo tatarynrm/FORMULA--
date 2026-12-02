@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type CreateTestInput, testsAdminApi, type UpdateTestInput } from '../api/tests-api';
 import { adminKeys, adminQueryOptions, editorQueryOptions, invalidateContent } from './query-keys';
 
-/** Tests of one collection, optionally of one subtopic. */
+/** Тести однієї колекції, за потреби однієї підтеми. */
 export function useAdminTests(collection: TestCollection, subtopicId?: string) {
   return useQuery({
     queryKey: adminKeys.tests(collection, subtopicId),
@@ -16,8 +16,8 @@ export function useAdminTests(collection: TestCollection, subtopicId?: string) {
 }
 
 /**
- * A test with every question and option. The editor copies it into its own form state. Pass
- * `undefined` while the test is not known yet (for example a subtopic category that has none).
+ * Тест з усіма питаннями й варіантами. Редактор копіює його у власний стан форми. Передай
+ * `undefined`, поки тест ще не відомий (наприклад категорія підтеми, якої немає).
  */
 export function useAdminTest(id: string | undefined) {
   return useQuery({
@@ -53,8 +53,8 @@ export function useTestMutations() {
         return refresh();
       },
     }),
-    // The editor of the deleted test stays mounted while the browser navigates away; its key is
-    // not part of the invalidated content scopes, so it does not refetch.
+    // Редактор видаленого тесту лишається змонтованим, поки браузер переходить на іншу сторінку; його ключ
+    // не входить в інвалідовані області контенту, тому він не перезапитується.
     remove: useMutation({
       mutationFn: (id: string) => testsAdminApi.remove(id),
       onSuccess: refresh,

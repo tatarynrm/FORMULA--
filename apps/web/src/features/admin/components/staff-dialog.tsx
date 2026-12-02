@@ -22,13 +22,13 @@ import { t } from '@/locales';
 import { useStaffMutations } from '../hooks/use-staff';
 
 interface StaffDialogProps {
-  /** `null` adds a new subadmin, a member edits their sections. */
+  /** `null` додає нового subadmin, а наявному учаснику змінює секції. */
   member: StaffMember | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-/** Add a subadmin or change which sections one may use. Sections are the admin menu items. */
+/** Додати subadmin або змінити, якими секціями він може користуватись. Секції це пункти меню адмінки. */
 export function StaffDialog({ member, open, onOpenChange }: StaffDialogProps) {
   const copy = t.admin.staff.dialog;
   const editing = member !== null;

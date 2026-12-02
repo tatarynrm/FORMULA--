@@ -6,7 +6,7 @@ import { ChatController, ChatSupportController } from './chat.controller.js';
 import { ChatRepository } from './chat.repository.js';
 import { ChatService } from './chat.service.js';
 
-// Notifications and realtime are global modules, so they need no import here.
+// Сповіщення й realtime це глобальні модулі, тому імпортувати їх тут не треба.
 @Module({
   imports: [AccessModule, FilesModule],
   controllers: [ChatController, ChatSupportController],

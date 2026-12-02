@@ -11,8 +11,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-// Layers of protection: `proxy.ts` (no session or a student token -> redirect), `AdminGuard`
-// (role check once the user is loaded) and `@Roles('admin')` on every admin api route.
+// Шари захисту: `proxy.ts` (немає сесії або token студента -> redirect), `AdminGuard`
+// (перевірка ролі, коли користувача завантажено) і `@Roles('admin')` на кожному admin-маршруті api.
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
     <RealtimeProvider>

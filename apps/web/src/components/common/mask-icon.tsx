@@ -1,14 +1,14 @@
 import { cn } from '@/lib/utils';
 
 interface MaskIconProps {
-  /** Public path of a Figma SVG, e.g. `/cabinet/icon-home.svg`. */
+  /** Публічний шлях до SVG з Figma, напр. `/cabinet/icon-home.svg`. */
   src: string;
   className?: string;
 }
 
 /**
- * Renders a Figma SVG as a mask filled with `currentColor`, so one asset can be tinted by
- * text classes (`text-primary`, `text-muted-foreground`) for active, hover and disabled states.
+ * Рендерить SVG з Figma як маску із заливкою `currentColor`, щоб один файл можна було фарбувати
+ * текстовими класами (`text-primary`, `text-muted-foreground`) для станів active, hover і disabled.
  */
 export function MaskIcon({ src, className }: MaskIconProps) {
   const mask = `url(${src}) center / contain no-repeat`;

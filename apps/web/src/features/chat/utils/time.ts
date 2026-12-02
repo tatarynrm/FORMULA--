@@ -29,12 +29,12 @@ function isYesterday(date: Date, now: Date): boolean {
   return sameDay(date, yesterday);
 }
 
-/** "14:30" in local time. */
+/** "14:30" за місцевим часом. */
 export function formatMessageTime(iso: string): string {
   return timeFormatter.format(new Date(iso));
 }
 
-/** Local calendar day, used to split the timeline into day sections. */
+/** Місцевий календарний день, за ним стрічка ділиться на секції по днях. */
 export function dayKey(iso: string): string {
   const date = new Date(iso);
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;

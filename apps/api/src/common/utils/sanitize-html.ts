@@ -1,12 +1,12 @@
 import sanitizeHtml from 'sanitize-html';
 
-/** Images in rich text may only point to our own file endpoint (relative or absolute). */
+/** Картинки у форматованому тексті можуть вести лише на наш endpoint файлів (відносний чи абсолютний). */
 const OWN_FILE_URL = /^(https?:\/\/[^/\s]+)?\/api\/files\/[0-9a-f-]{36}$/i;
 
 /**
- * Cleans the HTML written in the rich text editor before it is stored (and later rendered with
- * `dangerouslySetInnerHTML`). Only formatting the editor can produce is kept: no scripts, styles,
- * event handlers or foreign images.
+ * Очищає HTML, написаний у редакторі форматованого тексту, перед збереженням (і подальшим рендером через
+ * `dangerouslySetInnerHTML`). Лишається лише форматування, яке може створити редактор: без скриптів, стилів,
+ * обробників подій і сторонніх картинок.
  */
 export function sanitizeRichText(html: string): string {
   return sanitizeHtml(html, {

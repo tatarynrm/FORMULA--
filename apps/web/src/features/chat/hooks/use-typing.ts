@@ -8,9 +8,9 @@ import { useRealtimeEvent } from '@/features/realtime/hooks/use-realtime-event';
 import type { ThreadScope } from '../types';
 
 /**
- * Both directions of "is typing": `notifyTyping` tells the api at most every
- * `TYPING_THROTTLE_MS`; `typingName` is who is typing on the other side, cleared after
- * `TYPING_TTL_MS` of silence or as soon as their message arrives.
+ * Обидва напрямки "друкує": `notifyTyping` повідомляє api не частіше ніж раз на
+ * `TYPING_THROTTLE_MS`; `typingName` це хто друкує з іншого боку, скидається після
+ * `TYPING_TTL_MS` тиші або щойно прийде його повідомлення.
  */
 export function useTyping(scope: ThreadScope, conversationId: string | undefined) {
   const [typingName, setTypingName] = useState<string | null>(null);
@@ -35,7 +35,7 @@ export function useTyping(scope: ThreadScope, conversationId: string | undefined
       clear();
   });
 
-  // Another conversation (or none): whoever was typing is not relevant any more.
+  // Інша розмова (або жодної): той, хто друкував, уже не актуальний.
   useEffect(() => clear, [conversationId, clear]);
 
   const notifyTyping = useCallback(() => {
@@ -43,7 +43,7 @@ export function useTyping(scope: ThreadScope, conversationId: string | undefined
     if (now - lastSentAt.current < CHAT.TYPING_THROTTLE_MS) return;
     lastSentAt.current = now;
     scope.endpoints.typing().catch(() => {
-      // A lost typing hint is not worth an error.
+      // Втрачена підказка про набір не варта помилки.
     });
   }, [scope]);
 

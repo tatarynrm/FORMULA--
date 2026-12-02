@@ -3,12 +3,12 @@ import { ERROR_CODES, type UserRole } from '@formula/shared';
 import { ApiClientError } from '@/lib/api-client';
 import { t } from '@/locales';
 
-/** Landing page after sign-in when no `next` was requested. */
+/** Сторінка після входу, коли `next` не просили. */
 export function getHomePath(role: UserRole): string {
   return role === 'admin' ? '/admin' : '/cabinet';
 }
 
-/** The requested post-login path, only if it stays on this site (prevents open redirects). */
+/** Запитаний шлях після входу, лише якщо він лишається на цьому сайті (захист від open redirect). */
 export function getSafeRedirect(next: string | null | undefined): string | undefined {
   if (next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\')) {
     return next;
@@ -16,7 +16,7 @@ export function getSafeRedirect(next: string | null | undefined): string | undef
   return undefined;
 }
 
-/** Maps an api error to a localized message for the auth forms. */
+/** Перетворює помилку api на локалізоване повідомлення для форм авторизації. */
 export function getAuthErrorMessage(error: unknown): string | null {
   if (!error) return null;
   if (!(error instanceof ApiClientError)) return t.auth.errors.generic;

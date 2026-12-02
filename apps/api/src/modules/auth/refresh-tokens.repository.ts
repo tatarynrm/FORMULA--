@@ -54,8 +54,8 @@ export class RefreshTokensRepository {
   }
 
   /**
-   * Atomically revokes a still-active token. Returns false when somebody else already did,
-   * so two concurrent refreshes with the same token cannot both succeed.
+   * Атомарно відкликає ще активний token. Повертає false, якщо це вже зробив хтось інший,
+   * тож два паралельні refresh з одним token не можуть обидва пройти.
    */
   async revokeIfActive(id: string): Promise<boolean> {
     const rows = await this.database.query<{ id: string }>(
@@ -74,7 +74,7 @@ export class RefreshTokensRepository {
     );
   }
 
-  /** Ends every session of a user (after a password change, for example). */
+  /** Завершує всі сесії користувача (наприклад, після зміни пароля). */
   async revokeAllForUser(userId: string): Promise<void> {
     await this.database.query(
       'UPDATE refresh_tokens SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL',
@@ -82,7 +82,7 @@ export class RefreshTokensRepository {
     );
   }
 
-  // TODO: run on a schedule (e.g. daily) once a scheduler exists; rows are harmless until then.
+  // TODO: запускати за розкладом (наприклад, щодня), коли з'явиться планувальник; до того рядки нешкідливі.
   async deleteExpired(): Promise<number> {
     const rows = await this.database.query<{ id: string }>(
       "DELETE FROM refresh_tokens WHERE expires_at < now() - interval '1 day' RETURNING id",

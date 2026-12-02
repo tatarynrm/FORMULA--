@@ -12,7 +12,7 @@ const STROKE = 6;
 const RADIUS = (SIZE - STROKE) / 2;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
-/** 64px circular progress with the percentage in the middle (Figma "Counter"). */
+/** Кругла шкала прогресу 64px з відсотком посередині (Figma «Counter»). */
 export function ProgressRing({ value, className }: ProgressRingProps) {
   const clamped = Math.min(100, Math.max(0, Math.round(value)));
   const offset = CIRCUMFERENCE * (1 - clamped / 100);

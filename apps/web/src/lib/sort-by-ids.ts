@@ -1,6 +1,6 @@
 /**
- * `items` in the order of `ids`; items that are not listed keep their order, after the listed ones.
- * Used to show a new order before the server has confirmed it.
+ * `items` у порядку з `ids`; елементи, яких немає в списку, лишаються у своєму порядку після
+ * перелічених. Потрібно, щоб показати новий порядок, поки сервер його ще не підтвердив.
  */
 export function sortByIds<T extends { id: string }>(
   items: readonly T[],

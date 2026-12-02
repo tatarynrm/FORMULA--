@@ -2,16 +2,16 @@ import { fileUrl } from '@/lib/files';
 import { cn } from '@/lib/utils';
 
 interface FileImageProps {
-  /** Id of an uploaded image (purpose `image` or `avatar`). */
+  /** Id завантаженого зображення (purpose `image` або `avatar`). */
   fileId: string;
   alt: string;
   className?: string;
 }
 
 /**
- * Picture stored in our own file storage (question images, option images, avatars). A plain `<img>`
- * is used on purpose: the file needs the session cookie, and the Next.js image optimizer fetches
- * remote images without cookies. Always give a meaningful `alt` (or `""` for pure decoration).
+ * Картинка з нашого файлового сховища (зображення питань, варіантів, аватари). Навмисно
+ * використано звичайний `<img>`: файлу потрібна cookie сесії, а оптимізатор зображень Next.js
+ * тягне віддалені картинки без cookie. Завжди давай змістовний `alt` (або `""` для суто декоративних).
  */
 export function FileImage({ fileId, alt, className }: FileImageProps) {
   return (
@@ -21,7 +21,7 @@ export function FileImage({ fileId, alt, className }: FileImageProps) {
       alt={alt}
       loading="lazy"
       decoding="async"
-      // `self-start`: inside a flex column the picture must keep its own width, not stretch to the card.
+      // `self-start`: у flex-колонці картинка має зберігати власну ширину, а не розтягуватись на всю картку.
       className={cn('h-auto w-auto max-w-full self-start object-contain', className)}
     />
   );

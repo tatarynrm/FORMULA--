@@ -1,6 +1,6 @@
 import type { SiteContent } from '@formula/shared';
 
-/** Anchor ids must match the `id` of the corresponding landing section. */
+/** Id якорів мають збігатися з `id` відповідної секції лендінгу. */
 export const SECTION_IDS = {
   advantages: 'advantages',
   about: 'about',
@@ -17,7 +17,7 @@ export interface SiteNavItem {
   href: string;
 }
 
-/** The header menu; its labels are editable, the anchors are fixed by the design. */
+/** Меню в header; назви можна редагувати, якорі зафіксовані дизайном. */
 export function buildSiteNav(labels: SiteContent['header']): SiteNavItem[] {
   return (['advantages', 'about', 'formats', 'reviews', 'contacts'] as const).map((key) => ({
     id: SECTION_IDS[key],

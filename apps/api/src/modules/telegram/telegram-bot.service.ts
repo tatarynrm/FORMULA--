@@ -10,7 +10,7 @@ import type { TelegramMessage, TelegramReplyMarkup, TelegramUpdate } from './tel
 
 const PROVIDER = 'telegram' as const;
 
-/** The "share my number" keyboard: one button, and Telegram sends the person's own contact. */
+/** Клавіатура "поділитися номером": одна кнопка, і Telegram надсилає власний контакт людини. */
 const PHONE_KEYBOARD: TelegramReplyMarkup = {
   keyboard: [[{ text: SHARE_PHONE_BUTTON, request_contact: true }]],
   resize_keyboard: true,
@@ -19,12 +19,12 @@ const PHONE_KEYBOARD: TelegramReplyMarkup = {
 const NO_KEYBOARD: TelegramReplyMarkup = { remove_keyboard: true };
 
 /**
- * What the bot does with what people write. The whole conversation:
- *  1. `/start <token>` (the link from the profile on the site) ties this Telegram to the account;
- *  2. the bot then insists on the phone number (the button sends the person's OWN contact, and a
- *     contact of somebody else is refused); only then the link is complete and notifications start;
- *  3. `/stop` and `/start` switch notifications off and on, `/help` explains.
- * Nothing here throws: a broken update is logged and dropped, so the update loop never stops.
+ * Що бот робить із тим, що пишуть люди. Уся розмова:
+ *  1. `/start <token>` (посилання з профілю на сайті) зв'язує цей Telegram з акаунтом;
+ *  2. далі бот наполягає на номері телефону (кнопка надсилає ВЛАСНИЙ контакт людини, а контакт
+ *     когось іншого відхиляється); лише після цього зв'язок завершений і сповіщення починаються;
+ *  3. `/stop` і `/start` вимикають і вмикають сповіщення, `/help` пояснює.
+ * Тут ніщо не кидає помилку: зламане оновлення логується й відкидається, тож цикл оновлень не зупиняється.
  */
 @Injectable()
 export class TelegramBotService {
@@ -54,7 +54,7 @@ export class TelegramBotService {
 
   private async process(update: TelegramUpdate): Promise<void> {
     const message = update.message;
-    // The bot talks to people one to one; groups and channels are ignored.
+    // Бот спілкується з людьми віч-на-віч; групи й канали ігноруються.
     if (!message?.from || message.from.is_bot || message.chat.type !== 'private') return;
 
     if (message.contact) return this.onContact(message);
@@ -75,7 +75,7 @@ export class TelegramBotService {
     return this.onOther(message);
   }
 
-  // ---- Commands ----
+  // ---- Команди ----
 
   private async onStart(message: TelegramMessage, token: string): Promise<void> {
     const person = this.personOf(message);
@@ -116,7 +116,7 @@ export class TelegramBotService {
     return this.reply(message, TELEGRAM_TEXTS.stopped);
   }
 
-  /** Any other text: while the phone is missing the bot asks for it again, it is not optional. */
+  /** Будь-який інший текст: поки немає телефону, бот просить його знову, це не опція. */
   private async onOther(message: TelegramMessage): Promise<void> {
     const account = await this.messengers.findByExternal(
       PROVIDER,
@@ -128,7 +128,7 @@ export class TelegramBotService {
     return this.reply(message, TELEGRAM_TEXTS.idle);
   }
 
-  // ---- The phone number ----
+  // ---- Номер телефону ----
 
   private async onContact(message: TelegramMessage): Promise<void> {
     const person = this.personOf(message);
@@ -138,8 +138,8 @@ export class TelegramBotService {
     const account = await this.messengers.findByExternal(PROVIDER, person.externalId);
     if (!account) return this.reply(message, TELEGRAM_TEXTS.notLinked(this.profileUrl));
 
-    // The button sends the person's own contact. A forwarded or hand-picked contact has another
-    // (or no) `user_id`: it proves nothing about this person, so it is refused.
+    // Кнопка надсилає власний контакт людини. Пересланий або вибраний вручну контакт має інший
+    // (або жодного) `user_id`: він нічого не доводить про цю людину, тому відхиляється.
     if (String(contact.user_id ?? '') !== person.externalId) {
       return this.reply(message, TELEGRAM_TEXTS.notYourNumber, PHONE_KEYBOARD);
     }
@@ -149,7 +149,7 @@ export class TelegramBotService {
     return this.reply(message, TELEGRAM_TEXTS.done, NO_KEYBOARD);
   }
 
-  // ---- helpers ----
+  // ---- допоміжні ----
 
   private personOf(message: TelegramMessage): MessengerPerson {
     return {
@@ -159,7 +159,7 @@ export class TelegramBotService {
     };
   }
 
-  /** Answers in the same chat. A failed answer is only logged: the update itself was handled. */
+  /** Відповідає в тому самому чаті. Невдала відповідь лише логується: саме оновлення вже оброблено. */
   private async reply(
     message: TelegramMessage,
     text: string,

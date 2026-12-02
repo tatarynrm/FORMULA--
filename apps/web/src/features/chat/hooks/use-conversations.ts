@@ -14,10 +14,10 @@ import { upsertConversation } from '../utils/conversation-cache';
 import { setConversation } from '../utils/thread-cache';
 import { chatKeys, retryOnServerError } from './chat-keys';
 
-/** Rows per page of the inbox list; the next page loads from a button at the end. */
+/** Рядків на сторінку списку вхідних; наступна сторінка вантажиться кнопкою в кінці. */
 export const CONVERSATIONS_PAGE_SIZE = 30;
 
-/** The inbox list for one status and search, page by page, kept live by `useInboxRealtime`. */
+/** Список вхідних для одного статусу й пошуку, сторінка за сторінкою, тримається живим через `useInboxRealtime`. */
 export function useConversations(filter: ConversationListFilter) {
   return useInfiniteQuery<ConversationPage, Error, ConversationPage[], readonly unknown[], number>({
     queryKey: chatKeys.conversationList(filter),
@@ -38,7 +38,7 @@ export function useConversations(filter: ConversationListFilter) {
   });
 }
 
-/** Closes a conversation or opens it again; the open thread and the lists follow at once. */
+/** Закриває розмову або відкриває знову; відкритий тред і списки одразу йдуть слідом. */
 export function useConversationStatus(conversationId: string) {
   const queryClient = useQueryClient();
 

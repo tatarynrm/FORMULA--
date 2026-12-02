@@ -9,28 +9,28 @@ import type {
 import { apiFetch } from '@/lib/api-client';
 
 export interface StartAttemptInput {
-  /** `exam` exists for booklets and AMPS only. */
+  /** `exam` існує лише для буклетів і AMPS. */
   mode?: AttemptMode;
-  /** Accept the time limit the admin set (ignored by the api when the test has none). */
+  /** Прийняти ліміт часу, який поставив адмін (api ігнорує, якщо в тесті його немає). */
   timed: boolean;
-  /** Show the feedback of every answer right after it was given. */
+  /** Показувати фідбек до кожної відповіді одразу після того, як її дали. */
   explanationsEnabled: boolean;
 }
 
-/** Choice questions send `optionIds` (an empty list clears the answer), situational ones `textAnswer`. */
+/** Питання з вибором шлють `optionIds` (порожній список скидає відповідь), ситуаційні `textAnswer`. */
 export interface SaveAnswerInput {
   optionIds?: string[];
   textAnswer?: string | null;
 }
 
 export const attemptsApi = {
-  /** Starts a new attempt, or returns the unfinished one (then the input is ignored). */
+  /** Починає нову спробу або повертає незавершену (тоді вхідні дані ігноруються). */
   start: (testId: string, input: StartAttemptInput) =>
     apiFetch<AttemptSession>(`/tests/${testId}/attempts`, { method: 'POST', body: input }),
   history: (testId: string) => apiFetch<AttemptSummary[]>(`/tests/${testId}/attempts`),
-  /** Answers 409 `ATTEMPT_FINISHED` when the attempt is already finished. */
+  /** Відповідає 409 `ATTEMPT_FINISHED`, коли спробу вже завершено. */
   session: (attemptId: string) => apiFetch<AttemptSession>(`/attempts/${attemptId}`),
-  /** Answers 409 with `ATTEMPT_FINISHED`, `TIME_OVER` or `ANSWER_FINAL` when the answer cannot be taken. */
+  /** Відповідає 409 з `ATTEMPT_FINISHED`, `TIME_OVER` або `ANSWER_FINAL`, коли відповідь не можна прийняти. */
   saveAnswer: (attemptId: string, questionId: string, input: SaveAnswerInput) =>
     apiFetch<SaveAnswerResult>(`/attempts/${attemptId}/answers/${questionId}`, {
       method: 'PUT',
@@ -41,10 +41,10 @@ export const attemptsApi = {
       method: 'PUT',
       body: { flagged },
     }),
-  /** Leaves a running exam: the attempt is deleted and nothing is kept. */
+  /** Виходить із запущеного екзамену: спробу видаляють, нічого не зберігається. */
   discard: (attemptId: string) => apiFetch<void>(`/attempts/${attemptId}`, { method: 'DELETE' }),
   finish: (attemptId: string) =>
     apiFetch<AttemptResult>(`/attempts/${attemptId}/finish`, { method: 'POST' }),
-  /** Answers 409 `CONFLICT` while the attempt is still in progress. */
+  /** Відповідає 409 `CONFLICT`, поки спроба ще триває. */
   result: (attemptId: string) => apiFetch<AttemptResult>(`/attempts/${attemptId}/result`),
 };

@@ -14,7 +14,7 @@ import { uploadFile } from '../api/upload-file';
 
 interface FileUploadButtonProps {
   purpose: FilePurpose;
-  /** Called with the stored file once the upload finished. */
+  /** Викликається зі збереженим файлом, коли завантаження завершилось. */
   onUploaded: (file: UploadedFile) => void;
   children: ReactNode;
   variant?: 'default' | 'secondary' | 'ghost';
@@ -24,9 +24,9 @@ interface FileUploadButtonProps {
 }
 
 /**
- * A button that opens the file picker and uploads the chosen file with a progress indicator.
- * Size and type are checked in the browser first, with the same limits the api enforces
- * (`UPLOADS` in `@formula/shared`).
+ * Кнопка, що відкриває вибір файлу й завантажує обраний файл з індикатором прогресу.
+ * Розмір і тип спершу перевіряються в браузері, з тими самими лімітами, які виставляє api
+ * (`UPLOADS` у `@formula/shared`).
  */
 export function FileUploadButton({
   purpose,
@@ -66,13 +66,13 @@ export function FileUploadButton({
         await uploadFile({ file, purpose, onProgress: setProgress, signal: controller.signal }),
       );
     } catch (caught) {
-      // A cancelled upload is not an error to show.
+      // Скасоване завантаження не помилка, щоб її показувати.
       if (!(caught instanceof DOMException && caught.name === 'AbortError'))
         setError(t.files.failed);
     } finally {
       abortRef.current = null;
       setProgress(null);
-      // Allows choosing the same file again.
+      // Дає змогу вибрати той самий файл ще раз.
       if (inputRef.current) inputRef.current.value = '';
     }
   }

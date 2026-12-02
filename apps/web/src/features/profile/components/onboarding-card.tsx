@@ -6,7 +6,7 @@ import { t } from '@/locales';
 
 import { ProfileForm } from './profile-form';
 
-/** "Tell us about yourself" step shown once after sign-up. It can be skipped. */
+/** Крок "Розкажіть про себе", що показується один раз після реєстрації. Його можна пропустити. */
 export function OnboardingCard({ redirectTo }: { redirectTo: string }) {
   const router = useRouter();
   const copy = t.profile.onboarding;

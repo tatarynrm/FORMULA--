@@ -45,7 +45,7 @@ function SubtopicTestChooser({ subtopicId }: { subtopicId: string }) {
         title: copy.kinds[kind].title,
       });
     } catch (caught) {
-      // Somebody else created the test meanwhile: the list shows that one, whatever its kind.
+      // Хтось інший тим часом створив тест: список показує той, незалежно від його типу.
       if (isApiStatus(caught, 409)) {
         await queryClient.invalidateQueries({ queryKey: adminKeys.tests('subtopic', subtopicId) });
         return;
@@ -68,8 +68,8 @@ function SubtopicTestChooser({ subtopicId }: { subtopicId: string }) {
 }
 
 /**
- * The test of a subtopic, edited in place: the optional total time, the questions (add, edit,
- * reorder, delete) and publishing. Its kind can still be changed while it has no questions.
+ * Тест підтеми, що редагується на місці: необов'язковий загальний час, питання (додати, редагувати,
+ * переставляти, видаляти) і публікація. Тип можна ще змінити, поки немає питань.
  */
 function SubtopicTestEditor({ test }: { test: AdminTest }) {
   const copy = t.adminContent.subtopicEditor.testing;
@@ -78,13 +78,13 @@ function SubtopicTestEditor({ test }: { test: AdminTest }) {
   const [confirmKind, setConfirmKind] = useState(false);
   const [kindError, setKindError] = useState<string | null>(null);
   const nextKind = otherKind(test.kind);
-  // The draft counts too: questions typed but not saved yet are of this kind as well.
+  // Чернетка теж рахується: набрані, але не збережені питання теж цього типу.
   const kindLocked = editor.questions.length > 0;
 
   async function changeKind() {
     setKindError(null);
     try {
-      // The editor is mounted anew for the new kind (see the key in `SubtopicTests`).
+      // Редактор монтується заново для нового типу (див. key у `SubtopicTests`).
       await update.mutateAsync({
         id: test.id,
         patch: { kind: nextKind, title: copy.kinds[nextKind].title },
@@ -123,7 +123,7 @@ function SubtopicTestEditor({ test }: { test: AdminTest }) {
       ) : null}
       <ErrorNotice message={kindError} />
 
-      {/* Everything is locked while a request runs, so the saved copy always matches what is on screen. */}
+      {/* Поки виконується запит, усе заблоковано, тож збережена копія завжди збігається з тим, що на екрані. */}
       <fieldset disabled={editor.busy || update.isPending} className="contents">
         <div id={`${editor.anchor}-settings`} tabIndex={-1} className="scroll-mt-6 outline-none">
           <TimeLimitFields
@@ -168,7 +168,7 @@ function SubtopicTestEditor({ test }: { test: AdminTest }) {
   );
 }
 
-/** Loads the stored test with its questions and hands it to the editor. */
+/** Завантажує збережений тест із питаннями й передає редактору. */
 function SubtopicTestLoader({ id }: { id: string }) {
   const copy = t.adminContent.subtopicEditor.testing;
   const full = useAdminTest(id);
@@ -190,7 +190,7 @@ function SubtopicTestLoader({ id }: { id: string }) {
     );
   }
 
-  // The editor copies the test once; a change of kind (questions look different) mounts it anew.
+  // Редактор копіює тест один раз; зміна типу (питання виглядають інакше) монтує його заново.
   return <SubtopicTestEditor key={`${full.data.id}:${full.data.kind}`} test={full.data} />;
 }
 
@@ -219,8 +219,8 @@ export function SubtopicTests({ subtopicId }: { subtopicId: string }) {
     );
   }
 
-  // The api keeps one test per subtopic; should an older subtopic still have two, the first one
-  // (the api sorts them) is the one that is edited.
+  // Api тримає один тест на підтему; якщо в старішої підтеми все ще два, редагується перший
+  // (api їх сортує).
   const test = tests[0];
   return test ? (
     <SubtopicTestLoader id={test.id} />

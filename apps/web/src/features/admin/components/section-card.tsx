@@ -3,19 +3,19 @@ import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 interface SectionCardProps {
-  /** Anchor, so a hint can scroll to this section. */
+  /** Якір, щоб підказка могла прокрутити до цієї секції. */
   id?: string;
-  /** `-1` lets a hint move the keyboard focus here after scrolling. */
+  /** `-1` дозволяє підказці після прокрутки перевести сюди фокус клавіатури. */
   tabIndex?: number;
   title: string;
   description?: string;
-  /** Right-aligned controls of the section header (buttons, status). */
+  /** Елементи керування праворуч у заголовку секції (кнопки, статус). */
   actions?: ReactNode;
   children: ReactNode;
   className?: string;
 }
 
-/** White rounded block with a heading: one section of an editor page (description, materials, tests...). */
+/** Білий блок із заокругленням і заголовком: одна секція сторінки редактора (опис, матеріали, тести...). */
 export function SectionCard({
   id,
   tabIndex,

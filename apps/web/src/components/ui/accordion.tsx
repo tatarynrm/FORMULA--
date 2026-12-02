@@ -61,7 +61,7 @@ function AccordionContent({
   return (
     <AccordionPrimitive.Content
       data-slot="accordion-content"
-      // With `forceMount` the text stays in the HTML (search engines read it); CSS hides it.
+      // З `forceMount` текст лишається в HTML (його читають пошукові системи); ховає його CSS.
       className={cn(
         "overflow-hidden text-sm data-[state=open]:animate-accordion-down",
         props.forceMount

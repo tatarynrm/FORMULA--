@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# REPLACES the database (and, when given, the uploaded files) with a backup. Used both to restore
-# and to move the data from another server (see deploy/export-from-old-server.sh).
+# ЗАМІНЯЄ базу (і, якщо передано, завантажені файли) бекапом. Використовується і для відновлення,
+# і для переносу даних з іншого сервера (див. deploy/export-from-old-server.sh).
 #
 #   bash deploy/restore.sh backups/db-....sql.gz backups/uploads-....tar.gz
-#   bash deploy/restore.sh backups/db-....sql.gz            (files stay as they are)
+#   bash deploy/restore.sh backups/db-....sql.gz            (файли лишаються як є)
 #
-# The current data is backed up first. SKIP_BACKUP=1 skips that, YES=1 skips the question.
+# Спершу робиться бекап поточних даних. SKIP_BACKUP=1 це пропускає, YES=1 пропускає запитання.
 set -euo pipefail
 
-# lib.sh moves to the project folder, so make the file arguments absolute first.
+# lib.sh переходить у теку проєкту, тож спершу зроби шляхи в аргументах-файлах абсолютними.
 absolute() {
   if [ -f "$1" ]; then echo "$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"; else echo "$1"; fi
 }

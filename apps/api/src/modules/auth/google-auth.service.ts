@@ -3,9 +3,9 @@ import { ConfigService } from '@nestjs/config';
 
 import type { Env } from '../../config/env.js';
 
-/** What Google tells us about the person after they agreed to sign in. */
+/** Що Google повідомляє про людину після її згоди на вхід. */
 export interface GoogleProfile {
-  /** Stable Google account id (`sub`). */
+  /** Стабільний id акаунта Google (`sub`). */
   id: string;
   email: string;
   emailVerified: boolean;
@@ -18,9 +18,9 @@ const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const USERINFO_URL = 'https://openidconnect.googleapis.com/v1/userinfo';
 
 /**
- * The OAuth 2.0 "authorization code" flow with Google, done with plain `fetch`: build the consent
- * url, swap the returned code for tokens, read the profile. The callback url is the api itself
- * (`<API_PUBLIC_URL>/api/auth/google/callback`), which must be registered in Google Cloud.
+ * OAuth 2.0 "authorization code" flow з Google на чистому `fetch`: будуємо url для згоди,
+ * обмінюємо отриманий code на token, читаємо профіль. Callback url це сам api
+ * (`<API_PUBLIC_URL>/api/auth/google/callback`), його треба зареєструвати в Google Cloud.
  */
 @Injectable()
 export class GoogleAuthService {
@@ -42,7 +42,7 @@ export class GoogleAuthService {
     return Boolean(this.clientId && this.clientSecret);
   }
 
-  /** Where to send the browser. `state` comes back untouched and guards against forged callbacks. */
+  /** Куди відправити браузер. `state` повертається без змін і захищає від підроблених callback. */
   authorizationUrl(state: string): string {
     if (!this.clientId) throw this.unavailable();
 
@@ -56,7 +56,7 @@ export class GoogleAuthService {
     return url.toString();
   }
 
-  /** Turns the code from the callback into the person's profile. Throws on any Google-side failure. */
+  /** Обмінює code з callback на профіль людини. Кидає помилку при будь-якому збої з боку Google. */
   async fetchProfile(code: string): Promise<GoogleProfile> {
     if (!this.clientId || !this.clientSecret) throw this.unavailable();
 

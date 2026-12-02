@@ -13,9 +13,9 @@ import { LoadErrorState, NotFoundState, PageLoading } from '../state-views';
 import { AttemptRunner } from './attempt-runner';
 
 /**
- * Loads an attempt and hands it to the runner. An attempt that is already finished (the api answers
- * with the code `ATTEMPT_FINISHED`) goes straight to its result; an unknown one shows "not found";
- * one whose subtopic was closed for the student in the meantime (`FORBIDDEN`) shows the lock.
+ * Завантажує спробу й передає її runner-у. Спроба, що вже завершена (api відповідає кодом
+ * `ATTEMPT_FINISHED`), йде одразу до свого результату; невідома показує "не знайдено";
+ * та, чию підтему тим часом закрили для студента (`FORBIDDEN`), показує замок.
  */
 export function AttemptScreen({ attemptId, from }: { attemptId: string; from: string | null }) {
   const copy = t.learning.attempt;
@@ -45,7 +45,7 @@ export function AttemptScreen({ attemptId, from }: { attemptId: string; from: st
     );
   }
 
-  // A new snapshot (after "reload") mounts a fresh runner, so its local answers match the saved ones.
+  // Новий знімок (після "перезавантажити") монтує свіжий runner, тож його локальні відповіді збігаються зі збереженими.
   return (
     <AttemptRunner
       key={session.dataUpdatedAt}

@@ -2,9 +2,9 @@
 
 import { useCallback, useSyncExternalStore } from 'react';
 
-/** Components of this tab: the browser's `storage` event reaches only the other tabs. */
+/** Компоненти цієї вкладки: подія `storage` браузера доходить лише до інших вкладок. */
 const listeners = new Set<() => void>();
-/** Choices the browser refused to store (blocked or full storage): they last until a reload. */
+/** Вибір, який браузер відмовився зберегти (сховище заблоковане або повне): діє до перезавантаження. */
 const unsaved = new Map<string, boolean>();
 
 function read(key: string): boolean {
@@ -38,8 +38,8 @@ function subscribe(listener: () => void): () => void {
 }
 
 /**
- * An on/off choice remembered in this browser (`localStorage`), so it survives a reload. It is
- * `false` on the server and during hydration. Every key must be listed in `COOKIE_CATALOG`.
+ * Перемикач увімк/вимк, який запам'ятовується в цьому браузері (`localStorage`), тож переживає
+ * перезавантаження. На сервері й під час гідратації він `false`. Кожен ключ має бути в `COOKIE_CATALOG`.
  */
 export function useStoredFlag(key: string): [boolean, (value: boolean) => void] {
   const value = useSyncExternalStore(

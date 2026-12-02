@@ -12,7 +12,7 @@ interface FilterSelectProps {
   options: readonly string[];
 }
 
-/** Labelled pill dropdown used by the filter rows (category, year, specialty). */
+/** Підписаний випадний список-пілюля для рядків фільтрів (категорія, рік, спеціальність). */
 export function FilterSelect({ id, label, options }: FilterSelectProps) {
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-1">

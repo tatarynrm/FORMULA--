@@ -12,9 +12,9 @@ import { t } from '@/locales';
 import { useCurrentUser } from '../hooks/use-current-user';
 
 /**
- * UI-level check for the admin area. The real enforcement is the section guard on every api route;
- * this only avoids showing pages a person has no rights to. A subadmin who opens `/admin` without
- * the first section is sent to the first section they do have (or to their profile).
+ * Перевірка на рівні UI для адмінської частини. Справжню перевірку робить guard розділів на кожному
+ * маршруті api; ця лише не дає показувати сторінки, на які в людини немає прав. Субадмін, який відкриває
+ * `/admin` без першого розділу, потрапляє на перший розділ, який у нього є (або в профіль).
  */
 export function AdminGuard({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -24,7 +24,7 @@ export function AdminGuard({ children }: { children: ReactNode }) {
 
   const isAdmin = user?.role === 'admin';
   const sections = getAdminSections(pathname);
-  // `null`: not an admin route we know (Next shows its 404). `[]`: any admin may open it.
+  // `null`: невідомий нам адмінський маршрут (Next покаже 404). `[]`: його може відкрити будь-який адмін.
   const allowed =
     sections === null ||
     sections.length === 0 ||
@@ -40,7 +40,7 @@ export function AdminGuard({ children }: { children: ReactNode }) {
   if (userPending || menuPending) return <LogoLoader size="lg" fill />;
   if (!isAdmin) return <EmptyState title={t.admin.forbidden} />;
   if (!allowed) {
-    // On the root the effect above is already redirecting.
+    // На корені редірект уже робить ефект вище.
     return pathname === '/admin' ? (
       <LogoLoader size="lg" fill />
     ) : (

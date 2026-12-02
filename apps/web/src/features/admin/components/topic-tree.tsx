@@ -27,10 +27,10 @@ type TreeDialog =
   | { type: 'rename-subtopic'; subtopic: AdminSubtopicSummary };
 
 interface TopicTreeProps {
-  /** The subject the topics belong to (its tree is the one that is reordered). */
+  /** Предмет, до якого належать теми (перевпорядковується саме його дерево). */
   subjectId: string;
   topics: AdminTopic[];
-  /** Used by the empty state, which offers to add the first topic. */
+  /** Використовується порожнім станом, який пропонує додати першу тему. */
   onAddTopic: () => void;
 }
 
@@ -79,9 +79,9 @@ function SubtopicMeta({ subtopic }: { subtopic: AdminSubtopicSummary }) {
 }
 
 /**
- * Topics of a subject with their subtopics as nested rows (Figma "course-card"). Every row can be
- * renamed, published or unpublished and deleted; "+" on a topic adds a subtopic; a subtopic row
- * opens the subtopic editor.
+ * Теми предмета з підтемами у вигляді вкладених рядків (Figma "course-card"). Кожен рядок можна
+ * перейменувати, опублікувати чи зняти з публікації та видалити; "+" на темі додає підтему; рядок
+ * підтеми відкриває редактор підтеми.
  */
 export function TopicTree({ subjectId, topics, onAddTopic }: TopicTreeProps) {
   const copy = t.adminContent;
@@ -143,7 +143,7 @@ export function TopicTree({ subjectId, topics, onAddTopic }: TopicTreeProps) {
             status={topic.status}
             meta={<TopicMeta topic={topic} />}
             handle={<DragHandle />}
-            // The lifted copy of a topic is folded: it carries the topic, not its whole list.
+            // Піднята копія теми згорнута: вона несе тему, а не весь її список.
             defaultOpen={!overlay}
             onRename={() => setDialog({ type: 'rename-topic', topic })}
             onAdd={() => setDialog({ type: 'add-subtopic', topic })}

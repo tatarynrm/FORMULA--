@@ -30,7 +30,7 @@ import { toCanonicalPhone, toTelegramUsername } from '../../../common/utils/phon
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 
-/** One messenger of the profile. The nickname only exists for Telegram (the service checks it). */
+/** Один месенджер профілю. Нікнейм є лише для Telegram (це перевіряє сервіс). */
 export class ProfileMessengerDto {
   @ApiProperty({ enum: MESSENGERS })
   @IsIn(MESSENGERS)
@@ -47,8 +47,8 @@ export class ProfileMessengerDto {
 }
 
 /**
- * Every field is optional and may be `null` to clear it. `ValidateIf` skips the checks for `null`
- * while `undefined` (field not sent) is skipped by `IsOptional`.
+ * Кожне поле необов'язкове і може бути `null`, щоб його очистити. `ValidateIf` пропускає перевірки
+ * для `null`, а `undefined` (поле не надіслали) пропускає `IsOptional`.
  */
 export class UpdateProfileDto {
   @ApiPropertyOptional({ minLength: AUTH.NAME_MIN_LENGTH, maxLength: AUTH.NAME_MAX_LENGTH })

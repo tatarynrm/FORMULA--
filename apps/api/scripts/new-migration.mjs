@@ -1,4 +1,4 @@
-// Usage: npm run db:new -w @formula/api -- create_users_table
+// Використання: npm run db:new -w @formula/api -- create_users_table
 import { mkdir, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

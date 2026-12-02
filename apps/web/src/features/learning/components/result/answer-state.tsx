@@ -3,7 +3,7 @@ import { t } from '@/locales';
 
 import type { AnswerState } from '../../types';
 
-/** Fill, border and text of a question in the answer map and of its status pill. */
+/** Заливка, рамка й текст питання на карті відповідей та його статус-пігулки. */
 export const ANSWER_STATE_STYLES: Record<AnswerState, string> = {
   correct: 'border-success bg-success-soft text-success',
   wrong: 'border-destructive bg-danger-soft text-destructive',

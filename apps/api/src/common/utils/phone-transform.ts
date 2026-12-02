@@ -1,9 +1,9 @@
 import { normalizeTelegramUsername, normalizeUkrainianPhone } from '@formula/shared';
 
 /**
- * `@Transform` for a phone field. A number as people write it (`0989385585`, `+380 (98) 938-55-85`)
- * becomes `+380 98 938 55 85`. An empty value means "none" (`null`). Anything that is not a full
- * Ukrainian number stays as typed, so the format check next to it rejects it.
+ * `@Transform` для поля телефону. Номер так, як його пишуть люди (`0989385585`, `+380 (98) 938-55-85`),
+ * перетворюється на `+380 98 938 55 85`. Порожнє значення означає "немає" (`null`). Усе, що не є повним
+ * українським номером, лишається як введено, тож сусідня перевірка формату його відхиляє.
  */
 export const toCanonicalPhone = ({ value }: { value: unknown }): unknown => {
   if (typeof value !== 'string') return value;
@@ -12,7 +12,7 @@ export const toCanonicalPhone = ({ value }: { value: unknown }): unknown => {
   return normalizeUkrainianPhone(trimmed) ?? trimmed;
 };
 
-/** `@Transform` for a Telegram nickname: `@name`, `t.me/name` and `name` all become `name`; empty is `null`. */
+/** `@Transform` для нікнейму Telegram: `@name`, `t.me/name` і `name` усі стають `name`; порожнє це `null`. */
 export const toTelegramUsername = ({ value }: { value: unknown }): unknown => {
   if (typeof value !== 'string') return value;
   const trimmed = value.trim();

@@ -123,7 +123,7 @@ function ProfileSection({ student }: { student: StudentDetail }) {
   );
 }
 
-/** The result column of one attempt: the score, or what is still missing. */
+/** Колонка результату однієї спроби: бал або те, чого ще бракує. */
 function AttemptResult({ attempt }: { attempt: StudentAttemptItem }) {
   const copy = t.adminContent.students.attempts;
 
@@ -476,7 +476,7 @@ function StudentView({ student }: { student: StudentDetail }) {
   );
 }
 
-/** The page of one student: who they are, what they may open, what they did, when they were here. */
+/** Сторінка одного студента: хто він, що може відкрити, що робив, коли був тут. */
 export function StudentPage({ id }: { id: string }) {
   const copy = t.adminContent.students;
   const { data: student, isPending, isError, error } = useStudent(id);

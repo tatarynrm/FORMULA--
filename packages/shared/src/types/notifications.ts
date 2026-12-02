@@ -1,25 +1,25 @@
 import type { NotificationType } from '../constants/index.js';
 
-/** One entry of the bell. Stored by the api; the same shape goes to future channels (Telegram, email). */
+/** Один запис дзвіночка. Зберігається в api, така сама структура піде в майбутні канали (Telegram, email). */
 export interface NotificationItem {
   id: string;
   type: NotificationType;
   title: string;
   body: string;
-  /** Path inside the site the notification leads to, e.g. `/cabinet/attempts/<id>/result`. */
+  /** Шлях на сайті, куди веде сповіщення, напр. `/cabinet/attempts/<id>/result`. */
   link: string | null;
-  /** Type-specific details (ids), for the client and for future channels. */
+  /** Деталі залежно від типу (id), для клієнта і для майбутніх каналів. */
   data: Record<string, unknown>;
   readAt: string | null;
   createdAt: string;
 }
 
-/** Numbers for the bell: unread notifications plus, for admins, the queues they may handle. */
+/** Числа для дзвіночка: непрочитані сповіщення, а для адмінів ще й черги, які вони можуть обробляти. */
 export interface NotificationSummary {
   unread: number;
-  /** Situational attempts waiting for a review; `null` when the user has no `reviews` section. */
+  /** Ситуаційні спроби, що чекають перевірки; `null`, якщо в користувача немає розділу `reviews`. */
   pendingReviews: number | null;
-  /** Support conversations with unread student messages; `null` without the `support` section. */
+  /** Розмови підтримки з непрочитаними повідомленнями студентів; `null` без розділу `support`. */
   unreadChats: number | null;
   /**
    * Unread support chat MESSAGES for the badge next to «Підтримка» in the menu: a student's count
@@ -27,17 +27,17 @@ export interface NotificationSummary {
    * unread messages of all students. `null` for an admin without that section.
    */
   chatUnread: number | null;
-  /** Testimonials waiting for moderation; `null` when the admin lacks the `testimonials` section. */
+  /** Відгуки, що чекають модерації; `null`, якщо в адміна немає розділу `testimonials`. */
   pendingTestimonials: number | null;
 }
 
-/** A news item an admin sent to every student (kept for the history page). */
+/** Новина, яку адмін надіслав усім студентам (зберігається для сторінки історії). */
 export interface NotificationBroadcast {
   id: string;
   title: string;
   body: string;
   link: string | null;
-  /** How many students received it. */
+  /** Скільком студентам вона дійшла. */
   recipients: number;
   sentAt: string;
   sentBy: { id: string; name: string } | null;

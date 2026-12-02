@@ -5,15 +5,15 @@ import { t } from '@/locales';
 
 interface PageTitleProps {
   children: ReactNode;
-  /** Shows the pencil that opens the rename dialog. */
+  /** Показує олівець, що відкриває діалог перейменування. */
   onEdit?: () => void;
   /** Accessible name of the pencil, e.g. "Редагувати предмет". */
   editLabel?: string;
 }
 
 /**
- * The page `<h1>` of an editor, with the edit pencil from the design next to it. Long names wrap
- * instead of being cut, because the admin needs to read the full name here.
+ * `<h1>` сторінки редактора з олівцем редагування з дизайну поруч. Довгі назви переносяться,
+ * а не обрізаються, бо адміну тут треба читати повну назву.
  */
 export function PageTitle({ children, onEdit, editLabel = t.admin.row.edit }: PageTitleProps) {
   return (

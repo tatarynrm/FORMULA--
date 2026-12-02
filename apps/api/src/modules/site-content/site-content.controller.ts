@@ -8,14 +8,14 @@ import { CurrentUser } from '../auth/current-user.decorator.js';
 import { SaveSiteSectionDto } from './dto/site-content.dto.js';
 import { SiteContentService } from './site-content.service.js';
 
-/** Public side: what the landing page shows instead of its default texts. */
+/** Публічна частина: що лендинг показує замість стандартних текстів. */
 @ApiTags('site-content')
 @Controller('site-content')
 export class SiteContentController {
   constructor(private readonly content: SiteContentService) {}
 
   @Get()
-  // The web app has its own short cache; a second one here would only delay a saved change.
+  // Вебзастосунок має власний короткий кеш; другий тут лише затримував би збережену зміну.
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Changed texts of the public site (no sign-in needed)' })
   list(): Promise<SiteContentOverrides> {
@@ -23,7 +23,7 @@ export class SiteContentController {
   }
 }
 
-/** Editing. Needs the `site` section: superadmins, or subadmins who were granted it. */
+/** Редагування. Потрібна секція `site`: суперадміни або субадміни, яким її надали. */
 @ApiTags('admin')
 @AdminSection('site')
 @Controller('admin/site-content')

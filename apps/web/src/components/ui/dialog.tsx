@@ -7,7 +7,7 @@ import { Dialog as DialogPrimitive } from "radix-ui"
 import { cn } from "@/lib/utils"
 import { t } from "@/locales"
 
-// Form modal: centered raised card on a dimmed backdrop (same look as AlertDialog, but closable and scrollable).
+// Модалка з формою: центрована піднята картка на затемненому фоні (виглядає як AlertDialog, але закривається й прокручується).
 
 function Dialog(props: React.ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />
@@ -34,9 +34,9 @@ function DialogContent({
       />
       <DialogPrimitive.Content
         data-slot="dialog-content"
-        // The landing page smooth-scrolls with Lenis, which freezes every wheel and touch scroll
-        // while a modal is open; this attribute tells it to leave the dialog alone (a long form
-        // such as the testimonial one must scroll on a phone).
+        // Лендінг плавно прокручується через Lenis, який блокує будь-яку прокрутку колесом і дотиком,
+        // поки відкрита модалка; цей атрибут каже йому не чіпати діалог (довга форма,
+        // як-от форма відгуку, має прокручуватись на телефоні).
         data-lenis-prevent
         className={cn(
           "fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col gap-6 overflow-y-auto overscroll-contain rounded-2xl bg-card p-6 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",

@@ -17,7 +17,7 @@ import { CourseCard } from './course-card';
 
 const NO_VALUE = '–';
 
-/** The student's home: greeting, search, four progress numbers and a card for every subject. */
+/** Головна студента: привітання, пошук, чотири числа прогресу і картка для кожного предмета. */
 export function HomeScreen() {
   const copy = t.learning.home;
   const { data: user } = useCurrentUser();

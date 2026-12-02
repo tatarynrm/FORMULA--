@@ -3,8 +3,8 @@ import { Fragment, useMemo } from 'react';
 import { splitLinks } from '../utils/linkify';
 
 /**
- * The body of a message, rendered as text (never as html) with web addresses turned into links
- * that open in a new tab. Line breaks are kept; long words and addresses wrap.
+ * Тіло повідомлення: рендериться як текст (ніколи як html), веб-адреси стають посиланнями,
+ * що відкриваються в новій вкладці. Переноси рядків зберігаються; довгі слова й адреси переносяться.
  */
 export function MessageText({ text }: { text: string }) {
   const parts = useMemo(() => splitLinks(text), [text]);

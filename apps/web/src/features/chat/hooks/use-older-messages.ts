@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { ThreadData, ThreadScope } from '../types';
 import { prependMessages } from '../utils/thread-cache';
 
-/** Loads the page before the oldest message on screen and puts it in front of the thread. */
+/** Вантажить сторінку перед найстарішим повідомленням на екрані й ставить її перед тредом. */
 export function useOlderMessages(scope: ThreadScope) {
   const queryClient = useQueryClient();
 

@@ -11,17 +11,17 @@ import { useRemainingSeconds } from '../../hooks/use-remaining-seconds';
 import { formatClock } from '../../utils/time';
 
 interface AttemptTimerProps {
-  /** When the attempt ends (ISO, server clock). */
+  /** Коли спроба закінчується (ISO, серверний годинник). */
   deadlineAt: string;
-  /** Server clock minus device clock (ms), so a wrong clock on the device does not change the countdown. */
+  /** Серверний годинник мінус годинник пристрою (мс), щоб неправильний годинник на пристрої не впливав на відлік. */
   clockOffsetMs: number;
-  /** Called once when the countdown reaches zero (also right away if the deadline already passed). */
+  /** Викликається один раз, коли відлік доходить до нуля (і одразу, якщо дедлайн уже минув). */
   onExpire: () => void;
 }
 
 /**
- * Countdown of a timed attempt (Figma "02:44"). It turns red for the last minute, says so in a polite
- * live region (the clock itself is not announced every second), and ends the attempt at zero.
+ * Відлік спроби з часом (Figma "02:44"). Остання хвилина червоніє, про це повідомляється у ввічливому
+ * live region (сам годинник не озвучується щосекунди), а на нулі спроба завершується.
  */
 export function AttemptTimer({ deadlineAt, clockOffsetMs, onExpire }: AttemptTimerProps) {
   const copy = t.learning.attempt;

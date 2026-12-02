@@ -131,7 +131,7 @@ export class SavedController {
   }
 }
 
-/** The test forms of any section need these lists, so reading them needs only a session. */
+/** Ці списки потрібні формам тестів у будь-якій секції, тому для читання досить сесії. */
 @ApiTags('catalogs')
 @ApiCookieAuth(AUTH_COOKIES.ACCESS)
 @UseGuards(JwtAuthGuard)

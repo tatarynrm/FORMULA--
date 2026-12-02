@@ -9,11 +9,11 @@ import type { PolicyTocItem } from '../types';
 interface PolicyTocNavProps {
   items: readonly PolicyTocItem[];
   ariaLabel: string;
-  /** Highlight the section that is currently being read (desktop sidebar only). */
+  /** Підсвічує розділ, який зараз читають (лише бічна панель на десктопі). */
   spy?: boolean;
 }
 
-/** Numbered list of anchor links. With `spy` it marks the section closest to the top of the screen. */
+/** Нумерований список якорних посилань. Із `spy` позначає розділ, найближчий до верху екрана. */
 export function PolicyTocNav({ items, ariaLabel, spy = false }: PolicyTocNavProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
 

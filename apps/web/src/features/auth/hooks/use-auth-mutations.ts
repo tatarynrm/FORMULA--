@@ -9,8 +9,8 @@ import { getHomePath } from '../utils';
 import { CURRENT_USER_KEY } from './use-current-user';
 
 /**
- * Stores the new user in the cache and moves to `redirectTo`, or to the home of the user's role.
- * `firstStep` (used after sign-up) goes first and carries `redirectTo` along as `next`.
+ * Кладе нового користувача в кеш і переходить на `redirectTo` або на домашню сторінку його ролі.
+ * `firstStep` (після реєстрації) іде першим і передає `redirectTo` далі як `next`.
  */
 function useStartSession(redirectTo?: string, firstStep?: string) {
   const queryClient = useQueryClient();
@@ -45,7 +45,7 @@ export function useLogout() {
   return useMutation({
     mutationFn: authApi.logout,
     onSettled: () => {
-      // Drop every cached user-specific query, even if the request itself failed.
+      // Скидаємо кожен закешований запит, що залежить від користувача, навіть якщо сам запит не вдався.
       queryClient.clear();
       router.replace('/login');
       router.refresh();
@@ -53,7 +53,7 @@ export function useLogout() {
   });
 }
 
-/** The session cookies are renewed by the api, so the cached user only needs the fresh data. */
+/** Cookie сесії оновлює api, тому закешованому користувачу треба лише свіжі дані. */
 export function useChangePassword() {
   const queryClient = useQueryClient();
 

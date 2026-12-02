@@ -7,7 +7,7 @@ import { LOGO_PATHS } from './logo-paths';
 
 interface LogoLoaderProps {
   size?: 'sm' | 'md' | 'lg';
-  /** Fills the available height and centers the logo (use inside a page or panel). */
+  /** Займає всю доступну висоту й центрує логотип (використовуй усередині сторінки чи панелі). */
   fill?: boolean;
   className?: string;
 }
@@ -19,9 +19,9 @@ const SIZES = {
 } as const;
 
 /**
- * Formula logo with light impulses running along its lines. Shown while we wait for data.
- * The animation lives in globals.css (`.logo-pulse`) and is off for reduced-motion visitors,
- * who just see the static logo.
+ * Логотип Formula зі світловими імпульсами, що біжать його лініями. Показується, поки чекаємо на дані.
+ * Анімація лежить у globals.css (`.logo-pulse`) і вимкнена для тих, хто просить менше руху,
+ * вони бачать статичний логотип.
  */
 export function LogoLoader({ size = 'md', fill = false, className }: LogoLoaderProps) {
   return (
@@ -37,7 +37,7 @@ export function LogoLoader({ size = 'md', fill = false, className }: LogoLoaderP
         aria-hidden
         className={cn('logo-loader overflow-visible', SIZES[size])}
       >
-        {/* Base logo */}
+        {/* Базовий логотип */}
         <g className="logo-breathe">
           {LOGO_PATHS.map((path, index) => (
             <path
@@ -48,7 +48,7 @@ export function LogoLoader({ size = 'md', fill = false, className }: LogoLoaderP
           ))}
         </g>
 
-        {/* Impulses: a short bright dash travels along the outline of every line */}
+        {/* Імпульси: коротка яскрава риска біжить контуром кожної лінії */}
         <g className="logo-pulse-group">
           {LOGO_PATHS.map((path, index) =>
             path.kind === 'line' ? (

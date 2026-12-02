@@ -21,7 +21,7 @@ interface MenuPageDialogProps {
   onClose: () => void;
 }
 
-/** Writes the text of a page-kind menu item with the rich text editor. */
+/** Пише текст пункту меню типу page через rich text редактор. */
 export function MenuPageDialog({ item, onClose }: MenuPageDialogProps) {
   const copy = t.admin.menu.pageDialog;
   const { body, save } = useMenuPageEditor(item.id);
@@ -40,7 +40,7 @@ export function MenuPageDialog({ item, onClose }: MenuPageDialogProps) {
             {copy.loadError}
           </p>
         ) : body.data ? (
-          // The editor starts from the stored text; its draft lives in `Editor` until it is saved.
+          // Редактор стартує зі збереженого тексту; його чернетка живе в `Editor`, доки не збережено.
           <Editor
             initial={body.data.bodyHtml}
             saving={save.isPending}

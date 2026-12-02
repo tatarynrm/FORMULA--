@@ -14,8 +14,8 @@ export function AboutAuthor({ content }: { content: SiteContent['aboutAuthor'] }
     <section id={SECTION_IDS.about} className="scroll-mt-28">
       <Reveal
         group
-        // `grid-cols-1` is minmax(0, 1fr): the implicit `auto` column would grow to the width of
-        // the stats row and push the whole page wider than a phone screen.
+        // `grid-cols-1` це minmax(0, 1fr): неявна колонка `auto` розрослась би до ширини
+        // рядка зі статистикою й розтягнула б усю сторінку ширше за екран телефона.
         className="mx-auto grid w-full max-w-318 grid-cols-1 items-center gap-8 px-4 md:grid-cols-2 md:gap-16 md:px-6"
       >
         <ImageSlot

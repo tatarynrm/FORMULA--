@@ -23,8 +23,8 @@ interface StudentAccessDialogProps {
 }
 
 /**
- * What one student may open: a whole subject (every subtopic, also the ones added later) or single
- * subtopics. Free subtopics need no grant. Mount it only while it is open.
+ * Що саме може відкрити один студент: цілий предмет (усі підтеми, також додані пізніше) або окремі
+ * підтеми. Безкоштовним підтемам доступ не потрібен. Монтуй лише поки відкрито.
  */
 export function StudentAccessDialog({ student, onClose }: StudentAccessDialogProps) {
   const copy = t.adminContent.access;

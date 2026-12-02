@@ -8,23 +8,23 @@ export const LISTED_COLLECTIONS = [
 
 export const SUBTOPIC_TABS = ['materials', 'tests'] as const satisfies readonly SubtopicTab[];
 
-/** Filters each list offers. Bases: subject (the category) -> topic. */
+/** Фільтри, які пропонує кожен список. Бази: предмет (категорія) -> тема. */
 export const COLLECTION_FILTERS: Record<ListedCollection, readonly TestFilterField[]> = {
   base: ['category', 'topic'],
   booklet: ['category', 'year', 'specialty', 'day'],
   amps: ['category', 'year', 'specialty', 'day'],
 };
 
-/** Up to this many categories a base list shows them as tabs, more than that as a dropdown. */
+/** Якщо категорій не більше за це число, показуємо їх вкладками, якщо більше, то випадним списком. */
 export const MAX_CATEGORY_TABS = 4;
 
 export const SEARCH_DEBOUNCE_MS = 300;
 
-/** A written (situational) answer is saved this long after the student stops typing. */
+/** Письмова (ситуаційна) відповідь зберігається через стільки після того, як студент перестав друкувати. */
 export const TEXT_SAVE_DEBOUNCE_MS = 800;
 
-/** The timer turns red and is announced when this many seconds are left. */
+/** Коли лишається стільки секунд, таймер червоніє й про це оголошується. */
 export const TIMER_WARNING_SECONDS = 60;
 
-/** A test with more questions than this gets a "go to question" field next to the navigator. */
+/** У тесті з більшою кількістю питань біля навігатора з'являється поле "перейти до питання". */
 export const JUMP_FIELD_MIN_QUESTIONS = 12;

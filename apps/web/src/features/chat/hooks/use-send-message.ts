@@ -17,9 +17,9 @@ import {
 let localCounter = 0;
 
 /**
- * Sends messages optimistically: the row appears at once in the `sending` state, is replaced by
- * the server copy when the api answers, or turns `failed` with a retry. The live stream may push
- * the server copy first; `appendMessage` handles both orders.
+ * Надсилає повідомлення оптимістично: рядок одразу з'являється зі станом `sending`, замінюється
+ * серверною копією, коли api відповість, або стає `failed` з повтором. Живий стрім може надіслати
+ * серверну копію першим; `appendMessage` обробляє обидва порядки.
  */
 export function useSendMessage(scope: ThreadScope, me: AuthUser | undefined) {
   const queryClient = useQueryClient();

@@ -12,7 +12,7 @@ export interface AccessSubject {
   topics: AccessTopic[];
 }
 
-/** Groups the flat catalog into subject > topic > subtopics, in the order the api sorted it. */
+/** Групує плоский каталог у предмет > тема > підтеми в порядку, у якому його відсортувало api. */
 export function buildAccessTree(subtopics: readonly CatalogSubtopic[]): AccessSubject[] {
   const subjects = new Map<string, AccessSubject>();
 
@@ -37,8 +37,8 @@ export function buildAccessTree(subtopics: readonly CatalogSubtopic[]): AccessSu
 const normalize = (text: string) => text.trim().toLocaleLowerCase('uk');
 
 /**
- * The part of the tree that matches `query` (case-insensitive, any of the three titles). A
- * matching subject or topic keeps all of its children; otherwise only the matching subtopics stay.
+ * Частина дерева, що відповідає `query` (без урахування регістру, будь-яка з трьох назв). Предмет
+ * чи тема, що збіглися, зберігають усіх дітей; інакше лишаються тільки підтеми, що збіглися.
  */
 export function filterAccessTree(tree: readonly AccessSubject[], query: string): AccessSubject[] {
   const needle = normalize(query);
@@ -58,7 +58,7 @@ export function filterAccessTree(tree: readonly AccessSubject[], query: string):
   });
 }
 
-/** `true` when both sets hold the same ids. */
+/** `true`, коли обидві множини містять однакові id. */
 export function sameIds(left: ReadonlySet<string>, right: ReadonlySet<string>): boolean {
   if (left.size !== right.size) return false;
   for (const id of left) if (!right.has(id)) return false;

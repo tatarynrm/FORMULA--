@@ -9,9 +9,9 @@ import { AppProviders } from '@/providers/app-providers';
 
 import './globals.css';
 
-// Design font from Figma. DM Sans has no Cyrillic glyphs, so Onest (a similar geometric sans)
-// covers Ukrainian text through the font-family fallback chain defined in globals.css.
-// TODO: sync with Figma (swap Onest if a Cyrillic-capable brand font is chosen).
+// Шрифт з Figma. У DM Sans немає кирилиці, тому українську покриває Onest (схожий геометричний sans)
+// через fallback-ланцюжок font-family у globals.css.
+// TODO: синхронізувати з Figma (замінити Onest, якщо оберуть фірмовий шрифт із кирилицею).
 const dmSans = DM_Sans({
   subsets: ['latin', 'latin-ext'],
   variable: '--font-dm-sans',
@@ -24,13 +24,13 @@ const onest = Onest({
   display: 'swap',
 });
 
-// Site-wide defaults for search engines and link previews. They describe the home page, which
-// inherits them (preview picture: app/opengraph-image.png and app/twitter-image.png).
-// Other shareable pages (privacy, sign-in, sign-up) set their own title, canonical, url and
-// preview through `createPageMetadata` (lib/seo.ts) with an `opengraph-image` file next to the
-// page; private areas (cabinet, admin) opt out with `robots: { index: false }`.
-// There is deliberately no site-wide `canonical`: every page would inherit it and claim to be the
-// home page.
+// Дефолти для всього сайту: пошукові системи й прев'ю посилань. Вони описують головну сторінку, яка
+// їх успадковує (картинка прев'ю: app/opengraph-image.png і app/twitter-image.png).
+// Інші сторінки, якими діляться (privacy, вхід, реєстрація), задають власні title, canonical, url і
+// прев'ю через `createPageMetadata` (lib/seo.ts) з файлом `opengraph-image` поруч зі сторінкою;
+// приватні зони (кабінет, адмінка) виключаються через `robots: { index: false }`.
+// Спільного `canonical` на весь сайт навмисно немає: його успадкувала б кожна сторінка і видавала б
+// себе за головну.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: t.meta.title, template: `%s | ${SITE_NAME}` },
@@ -74,7 +74,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="uk" suppressHydrationWarning className={`${dmSans.variable} ${onest.variable}`}>
-      {/* Browser extensions (e.g. WOT) add attributes to <body> before React hydrates. */}
+      {/* Розширення браузера (наприклад, WOT) додають атрибути до <body> до гідрації React. */}
       <body suppressHydrationWarning>
         <AppProviders>{children}</AppProviders>
       </body>

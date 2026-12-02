@@ -5,7 +5,7 @@ import { Container } from '@/components/common/container';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
-/** In the order of the editable channels: Instagram, then Telegram. */
+/** У порядку редагованих каналів: спершу Instagram, потім Telegram. */
 const CHANNEL_STYLES = [
   { icon: '/landing/icon-instagram.svg', iconBackground: 'bg-primary' },
   { icon: '/landing/icon-telegram.svg', iconBackground: 'bg-accent-blue' },

@@ -1,9 +1,9 @@
 -- 0012_one_test_per_subtopic.sql
--- A subtopic has ONE test, and the admin chooses its kind when creating it: either questions with
--- answer options (graded at once) or questions with a written answer (reviewed by an admin).
--- Until now a subtopic could hold one test of each kind.
+-- У підтеми ОДИН тест, і адмін обирає його вид під час створення: або питання з варіантами
+-- відповіді (оцінюються одразу), або питання з письмовою відповіддю (перевіряє адмін).
+-- Досі підтема могла мати по одному тесту кожного виду.
 
 DROP INDEX IF EXISTS tests_subtopic_kind_key;
 
--- No subtopic has two tests yet (the platform is not live), so the stricter index can be created.
+-- Жодна підтема ще не має двох тестів (платформа ще не запущена), тому суворіший індекс можна створити.
 CREATE UNIQUE INDEX tests_subtopic_key ON tests (subtopic_id) WHERE collection = 'subtopic';

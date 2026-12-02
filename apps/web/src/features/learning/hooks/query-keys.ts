@@ -7,11 +7,11 @@ import type { ListedCollection } from '../types';
 
 const ROOT = ['learning'] as const;
 
-/** One place for every TanStack Query key of the learning flow, so invalidation stays predictable. */
+/** Усі ключі TanStack Query навчального потоку в одному місці, щоб інвалідація лишалася передбачуваною. */
 export const learningKeys = {
   subject: (id: string) => [...ROOT, 'subject', id] as const,
   subtopic: (id: string) => [...ROOT, 'subtopic', id] as const,
-  /** Prefix of every cached `StudentTestSummary[]` (lists, subtopic tests, favorites). */
+  /** Префікс усіх закешованих `StudentTestSummary[]` (списки, тести підтем, обране). */
   testLists: [...ROOT, 'test-lists'] as const,
   collection: (query: TestListQuery) => [...ROOT, 'test-lists', 'collection', query] as const,
   subtopicTests: (subtopicId: string) => [...ROOT, 'test-lists', 'subtopic', subtopicId] as const,
@@ -26,7 +26,7 @@ export const learningKeys = {
   subjectProgress: [...ROOT, 'progress', 'subjects'] as const,
 };
 
-/** A 4xx answer will not change by asking again; only network and server errors are worth a retry. */
+/** Відповідь 4xx не зміниться від повторного запиту; повторювати варто лише мережеві й серверні помилки. */
 export function retryOnServerError(failureCount: number, error: unknown): boolean {
   const clientError =
     error instanceof ApiClientError && error.statusCode >= 400 && error.statusCode < 500;
@@ -37,7 +37,7 @@ export function hasStatus(error: unknown, statusCode: number): boolean {
   return error instanceof ApiClientError && error.statusCode === statusCode;
 }
 
-/** The api answered with one of these machine-readable codes (`ERROR_CODES` of `@formula/shared`). */
+/** api відповів одним із цих машинозчитуваних кодів (`ERROR_CODES` з `@formula/shared`). */
 export function hasErrorCode(error: unknown, ...codes: ErrorCode[]): boolean {
   return error instanceof ApiClientError && codes.includes(error.code);
 }

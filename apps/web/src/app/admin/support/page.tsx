@@ -6,7 +6,7 @@ import { t } from '@/locales';
 
 export const metadata: Metadata = { title: t.chat.admin.title };
 
-// AdminSupport reads ?conversation=<id> (the deep link used by notifications), which needs a Suspense boundary.
+// AdminSupport читає ?conversation=<id> (глибоке посилання зі сповіщень), для чого потрібна межа Suspense.
 export default function AdminSupportPage() {
   return (
     <Suspense>

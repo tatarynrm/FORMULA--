@@ -1,64 +1,64 @@
 import type { MessengerBot } from '@formula/shared';
 
-/** A person connected through a messenger bot (a row of `messenger_accounts`). */
+/** Людина, підключена через бота месенджера (рядок `messenger_accounts`). */
 export interface MessengerAccount {
   id: string;
   userId: string;
   provider: MessengerBot;
-  /** The person in the messenger (Telegram user id). */
+  /** Людина в месенджері (Telegram user id). */
   externalId: string;
-  /** The chat the bot writes to. */
+  /** Чат, у який пише бот. */
   chatId: string;
   username: string | null;
-  /** The number shared in the bot; `null` until then. */
+  /** Номер, яким поділились у боті; `null`, поки цього не сталось. */
   phone: string | null;
   phoneVerifiedAt: Date | null;
   notificationsEnabled: boolean;
   linkedAt: Date;
 }
 
-/** Who a bot is talking to, as the messenger tells us. */
+/** Хто розмовляє з ботом, як про це повідомляє месенджер. */
 export interface MessengerPerson {
   externalId: string;
   chatId: string;
   username: string | null;
 }
 
-/** What a notification looks like in a messenger: plain text with the link at the end. */
+/** Як сповіщення виглядає в месенджері: простий текст із посиланням наприкінці. */
 export interface OutgoingNotification {
   title: string;
   body: string;
-  /** Full address inside the site, or `null`. */
+  /** Повна адреса всередині сайту або `null`. */
   url: string | null;
 }
 
 /**
- * `sent`: delivered. `blocked`: the person stopped the bot or deleted the chat, so it makes no
- * sense to write again. `failed`: a hiccup, the notification just stays on the site.
+ * `sent`: доставлено. `blocked`: людина зупинила бота або видалила чат, тож писати знову немає
+ * сенсу. `failed`: збій, сповіщення просто лишається на сайті.
  */
 export type SendOutcome = 'sent' | 'blocked' | 'failed';
 
 /**
- * One messenger the platform can talk to. Telegram is the first; a new one (Viber, ...) is a class
- * like `TelegramProvider` that registers itself in `MessengerRegistry`. Nothing else changes.
+ * Один месенджер, з яким може працювати платформа. Telegram перший; новий (Viber, ...) це клас
+ * на кшталт `TelegramProvider`, що реєструється в `MessengerRegistry`. Більше нічого не змінюється.
  */
 export interface MessengerProvider {
   readonly name: MessengerBot;
-  /** The bot can work: it has a token and is allowed to reach the messenger. */
+  /** Бот може працювати: має token і йому дозволено звертатися до месенджера. */
   readonly configured: boolean;
-  /** The name of the bot for the "open the bot" link (Telegram: `Formula_bot`), once known. */
+  /** Ім'я бота для посилання "відкрити бота" (Telegram: `Formula_bot`), коли воно відоме. */
   botUsername(): string | null;
-  /** The address that opens the bot and hands it the one-time token. */
+  /** Адреса, яка відкриває бота й передає йому одноразовий token. */
   linkUrl(token: string): string | null;
   send(account: MessengerAccount, message: OutgoingNotification): Promise<SendOutcome>;
-  /** A last message after the person was disconnected on the site. Best effort, never throws. */
+  /** Останнє повідомлення після того, як людину відключили на сайті. Best effort, ніколи не кидає помилку. */
   farewell(account: MessengerAccount): Promise<void>;
 }
 
-/** What `acceptLinkToken` answers to a bot that received a connection link. */
+/** Що `acceptLinkToken` відповідає боту, який отримав посилання для підключення. */
 export type AcceptLinkResult =
   | { ok: true; account: MessengerAccount; alreadyVerified: boolean }
-  /** The token is unknown, used or expired. */
+  /** Token невідомий, уже використаний або прострочений. */
   | { ok: false; reason: 'invalid' }
-  /** This person in the messenger is already connected to another account. */
+  /** Ця людина в месенджері вже підключена до іншого акаунта. */
   | { ok: false; reason: 'taken' };

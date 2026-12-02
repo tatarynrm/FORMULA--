@@ -31,7 +31,7 @@ import { FILE_LINK_SECONDS, LINK_CACHE_SECONDS, VIDEO_LINK_SECONDS } from './lin
 import { StorageService } from './storage.service.js';
 import { UploadInterceptor, parsePurpose } from './upload.interceptor.js';
 
-/** Parses `Range: bytes=start-end`. Returns `null` for a missing or malformed header, `'invalid'` if unsatisfiable. */
+/** Розбирає `Range: bytes=start-end`. Повертає `null` для відсутнього чи некоректного заголовка, `'invalid'`, якщо діапазон не можна задовольнити. */
 function parseRange(
   header: string | undefined,
   size: number,
@@ -44,7 +44,7 @@ function parseRange(
   let end = rawEnd ? Number(rawEnd) : NaN;
 
   if (Number.isNaN(start)) {
-    // "bytes=-500": the last 500 bytes.
+    // "bytes=-500": останні 500 байтів.
     if (Number.isNaN(end) || end === 0) return 'invalid';
     start = Math.max(0, size - end);
     end = size - 1;
@@ -81,7 +81,7 @@ export class FilesController {
     @Query('purpose') purpose: string,
     @UploadedFileParam() file: Express.Multer.File | undefined,
   ): Promise<UploadedFile> {
-    // `UploadInterceptor` already rejected an unknown purpose.
+    // `UploadInterceptor` уже відхилив невідоме призначення.
     return this.files.saveUpload(user.userId, parsePurpose(purpose) ?? 'image', file);
   }
 
@@ -101,11 +101,11 @@ export class FilesController {
     const encodedName = encodeURIComponent(file.originalName);
     const disposition = `${isMedia ? 'inline' : 'attachment'}; filename*=UTF-8''${encodedName}`;
 
-    // The web app is on another port (same site) in development; helmet's default would block embedding.
+    // У розробці вебзастосунок на іншому порту (той самий сайт), а helmet за замовчуванням заблокував би вбудовування.
     response.setHeader('Cross-Origin-Resource-Policy', 'same-site');
 
-    // With S3 the right to the file was checked above, and the bytes come from the bucket itself
-    // (Range requests included), so they never pass through this server.
+    // З S3 право на файл перевірено вище, а байти йдуть із самого bucket
+    // (разом із Range-запитами), тож через цей сервер вони не проходять.
     const signedUrl = await this.storage.signedUrl(file.storageKey, {
       contentType: file.mimeType,
       disposition,

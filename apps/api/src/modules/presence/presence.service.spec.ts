@@ -4,7 +4,7 @@ import type { PresenceRepository } from './presence.repository.js';
 import { PresenceService } from './presence.service.js';
 import type { RedisService } from '../redis/redis.service.js';
 
-/** Just enough of ioredis for the service: `set` with EX/NX, `mget`, `del`. */
+/** Рівно стільки від ioredis, скільки треба сервісу: `set` з EX/NX, `mget`, `del`. */
 class FakeRedis {
   readonly store = new Map<string, string>();
 

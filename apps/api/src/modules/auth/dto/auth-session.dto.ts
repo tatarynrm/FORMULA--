@@ -1,7 +1,7 @@
 import { ADMIN_LEVELS, USER_ROLES } from '@formula/shared';
 import { ApiProperty } from '@nestjs/swagger';
 
-/** Swagger description of `AuthUser` from `@formula/shared`. */
+/** Swagger-опис `AuthUser` з `@formula/shared`. */
 export class AuthUserDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;

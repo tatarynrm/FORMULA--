@@ -10,13 +10,13 @@ import {
 } from './constants';
 
 /**
- * The visitor's choice, kept in a first-party cookie (not localStorage) so it survives like any
- * other cookie and could be read on the server later. `c` holds one yes/no per optional category.
+ * Вибір відвідувача зберігається у first-party cookie (не в localStorage), щоб він жив як будь-яка
+ * інша cookie і згодом його можна було читати на сервері. `c` тримає одне так/ні на кожну необов'язкову категорію.
  */
 const recordSchema = z.object({
-  /** `CONSENT_VERSION` at the time of the choice. */
+  /** `CONSENT_VERSION` на момент вибору. */
   v: z.number(),
-  /** When the choice was made, ms since the epoch. */
+  /** Коли зробили вибір, мс від epoch. */
   t: z.number(),
   c: z.record(z.string(), z.boolean()),
 });
@@ -24,10 +24,10 @@ const recordSchema = z.object({
 export type ConsentRecord = z.infer<typeof recordSchema>;
 
 export interface ConsentSnapshot {
-  /** `false` on the server and during hydration: the banner must not flash for people who chose. */
+  /** `false` на сервері й під час гідрації: банер не повинен блимати для тих, хто вже обрав. */
   ready: boolean;
   record: ConsentRecord | null;
-  /** A choice exists, is not older than the limit, has the current version and covers every category. */
+  /** Вибір існує, не старший за ліміт, має поточну версію і покриває кожну категорію. */
   decided: boolean;
   settingsOpen: boolean;
 }
@@ -55,7 +55,7 @@ function readCookie(name: string): string | undefined {
     ?.slice(prefix.length);
 }
 
-/** Parses the cookie once per distinct value, so React gets the same object back while nothing changed. */
+/** Парсить cookie один раз для кожного окремого значення, тож React отримує той самий об'єкт, поки нічого не змінилось. */
 function readRecord(): ConsentRecord | null {
   const raw = readCookie(CONSENT_COOKIE);
   if (raw === cachedRaw) return cachedRecord;
@@ -66,7 +66,7 @@ function readRecord(): ConsentRecord | null {
       const parsed = recordSchema.safeParse(JSON.parse(decodeURIComponent(raw)));
       if (parsed.success) cachedRecord = parsed.data;
     } catch {
-      // A broken cookie is the same as no cookie: the visitor is asked again.
+      // Зламана cookie це те саме, що її відсутність: відвідувача питаємо знову.
     }
   }
   return cachedRecord;
@@ -75,7 +75,7 @@ function readRecord(): ConsentRecord | null {
 function isUsable(record: ConsentRecord | null): record is ConsentRecord {
   if (!record || record.v !== CONSENT_VERSION) return false;
   if (Date.now() - record.t > CONSENT_MAX_AGE_DAYS * DAY_MS) return false;
-  // A category added after the choice was made has to be asked about.
+  // Про категорію, додану після того, як зробили вибір, треба питати окремо.
   return ACTIVE_OPTIONAL.every((category) => category in record.c);
 }
 
@@ -104,7 +104,7 @@ export function subscribe(listener: () => void): () => void {
   listeners.add(listener);
   if (!watching && typeof window !== 'undefined') {
     watching = true;
-    // A choice made in another tab shows up here when the visitor comes back to this one.
+    // Вибір, зроблений в іншій вкладці, з'являється тут, коли відвідувач повертається до цієї.
     window.addEventListener('focus', notify);
     document.addEventListener('visibilitychange', notify);
   }
@@ -120,7 +120,7 @@ function writeRecord(record: ConsentRecord): void {
     `; Max-Age=${CONSENT_MAX_AGE_DAYS * 86_400}; Path=/; SameSite=Lax${secure}`;
 }
 
-/** Removes a cookie on this host and on every parent domain it could have been set for. */
+/** Видаляє cookie на цьому хості та на кожному батьківському домені, для якого її могли виставити. */
 function expireCookie(name: string): void {
   const host = window.location.hostname;
   const labels = host.split('.');
@@ -134,7 +134,7 @@ function expireCookie(name: string): void {
   }
 }
 
-/** What the visitor refused must not stay in the browser from an earlier "yes". */
+/** Те, від чого відвідувач відмовився, не повинно лишатись у браузері від попереднього "так". */
 function purgeRefused(choices: Record<string, boolean>): void {
   for (const item of COOKIE_CATALOG) {
     if (item.category === 'necessary' || choices[item.category]) continue;
@@ -143,7 +143,7 @@ function purgeRefused(choices: Record<string, boolean>): void {
   }
 }
 
-/** Stores the choice. Categories that are not listed count as refused. */
+/** Зберігає вибір. Категорії, яких немає у списку, вважаються відхиленими. */
 export function saveConsent(choices: Partial<Record<OptionalCategory, boolean>>): void {
   const answers: Record<string, boolean> = {};
   for (const category of ACTIVE_OPTIONAL) answers[category] = choices[category] === true;

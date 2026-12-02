@@ -1,7 +1,7 @@
 /**
- * Texts of the student learning flow (subjects, subtopics, taking tests, results, saved).
- * Kept in its own file so it can grow without touching the main dictionary.
- * Plural forms are listed as [1, 2-4, 5+], see `pluralizeUk` in `lib/format`.
+ * Тексти навчального потоку студента (предмети, підтеми, проходження тестів, результати, збережене).
+ * Лежать в окремому файлі, щоб розростатися, не чіпаючи головний словник.
+ * Форми множини подано як [1, 2-4, 5+], див. `pluralizeUk` у `lib/format`.
  */
 export const learning = {
   common: {
@@ -85,7 +85,7 @@ export const learning = {
     tests: {
       emptyTitle: 'Тестів поки немає',
       emptyDescription: 'Адміністратор ще не додав тести до цієї підтеми.',
-      // A subtopic has two categories of tests, always shown in this order.
+      // У підтеми дві категорії тестів, завжди показуються в цьому порядку.
       categories: {
         choice: {
           title: 'Тест з варіантами відповідей',

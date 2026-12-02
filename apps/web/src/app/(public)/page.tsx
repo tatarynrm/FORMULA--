@@ -29,7 +29,7 @@ export const revalidate = 30;
 // Title, description and link previews follow the texts edited in «Керування сайтом».
 export async function generateMetadata(): Promise<Metadata> {
   const { seo } = await getSiteContent();
-  // A page with its own `openGraph` loses the picture of the root layout, so it is named here.
+  // Сторінка з власним `openGraph` втрачає картинку кореневого layout, тому тут її вказано.
   const image = { url: '/opengraph-image.png', width: 1200, height: 630, alt: t.meta.ogAlt };
   return {
     title: { absolute: seo.title },

@@ -15,7 +15,7 @@ function fromCookie(request: Request): string | null {
   return typeof value === 'string' ? value : null;
 }
 
-/** Reads the access token from the httpOnly cookie, with `Authorization: Bearer` as a fallback for API clients. */
+/** Читає access token з httpOnly cookie, а `Authorization: Bearer` лишається запасним варіантом для API-клієнтів. */
 @Injectable()
 export class JwtAccessStrategy extends PassportStrategy(Strategy, JWT_ACCESS_STRATEGY) {
   constructor(config: ConfigService<Env, true>) {

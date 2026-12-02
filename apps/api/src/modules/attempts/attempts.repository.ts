@@ -148,7 +148,7 @@ export class AttemptsRepository {
     return row ? toAttempt(row) : null;
   }
 
-  /** Every attempt of a user, newest first (the admin's view of a student). */
+  /** Усі спроби користувача, спочатку найновіші (так адмін бачить студента). */
   async listByUser(userId: string, limit: number): Promise<AttemptRecord[]> {
     const rows = await this.database.query<AttemptRow>(
       `${ATTEMPT_SELECT} WHERE a.user_id = $1 ORDER BY a.started_at DESC LIMIT $2`,
@@ -202,7 +202,7 @@ export class AttemptsRepository {
     return rows.map((row) => row.question_id);
   }
 
-  /** `false` when the question does not belong to the test. */
+  /** `false`, якщо питання не належить цьому тесту. */
   async setFlag(
     attemptId: string,
     testId: string,
@@ -224,7 +224,7 @@ export class AttemptsRepository {
     return true;
   }
 
-  /** Questions with their options, including the right answers. Never send this to a student as is. */
+  /** Питання з варіантами відповідей, включно з правильними. Студенту в такому вигляді не віддавати. */
   async loadQuestions(testId: string, db: Queryable = this.database): Promise<FullQuestion[]> {
     const questions = await db.query<{
       id: string;
@@ -309,8 +309,8 @@ export class AttemptsRepository {
   }
 
   /**
-   * Closes an attempt and stores its result. Returns false when the attempt was already closed,
-   * so two simultaneous "finish" calls cannot both grade it.
+   * Закриває спробу й зберігає результат. Повертає false, якщо спробу вже закрито,
+   * щоб два одночасні виклики "finish" не оцінили її двічі.
    */
   async finish(input: {
     attemptId: string;
@@ -347,7 +347,7 @@ export class AttemptsRepository {
     });
   }
 
-  // ---- Reviews ----
+  // ---- Перевірки ----
 
   async listForReview(status: AttemptStatus): Promise<ReviewRow[]> {
     const rows = await this.database.query<{
@@ -395,7 +395,7 @@ export class AttemptsRepository {
     return row ? { name: `${row.name} ${row.surname}`.trim(), email: row.email } : null;
   }
 
-  /** Writes the grades and closes the review in one transaction. Returns false if it was not pending. */
+  /** Записує оцінки й закриває перевірку в одній транзакції. Повертає false, якщо вона не була в статусі pending. */
   async applyReview(input: {
     attemptId: string;
     reviewerId: string;

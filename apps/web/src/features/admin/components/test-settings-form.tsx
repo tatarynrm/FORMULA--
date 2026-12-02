@@ -20,15 +20,15 @@ interface TestSettingsFormProps {
   collection: Exclude<TestCollection, 'subtopic'>;
   settings: TestSettingsDraft;
   onChange: (changes: Partial<TestSettingsDraft>) => void;
-  /** Problems of the settings fields are shown under the fields they belong to. */
+  /** Проблеми полів налаштувань показуються під відповідними полями. */
   problems: ValidationProblem[];
-  /** Element id, so a hint can scroll to the form. */
+  /** id елемента, щоб підказка могла прокрутити до форми. */
   id: string;
 }
 
 /**
- * Title, description, total time and category / year / specialty of a base, booklet or AMPS test.
- * The kind (choice or situational) is fixed at creation and only shown.
+ * Назва, опис, загальний час і категорія / рік / спеціальність тесту бази, буклета чи AMPS.
+ * Вид (з варіантами чи ситуаційний) задається при створенні, тут лише показується.
  */
 export function TestSettingsForm({
   kind,

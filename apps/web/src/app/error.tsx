@@ -15,7 +15,7 @@ interface ErrorPageProps {
 
 export default function ErrorPage({ error, reset }: ErrorPageProps) {
   useEffect(() => {
-    // TODO: report to the error tracking service once one is chosen.
+    // TODO: передавати помилки в сервіс відстеження, коли його оберемо.
     console.error(error);
   }, [error]);
 

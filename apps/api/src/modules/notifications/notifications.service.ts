@@ -18,19 +18,19 @@ export interface NotifyInput {
   type: NotificationType;
   title: string;
   body?: string;
-  /** Path inside the site. */
+  /** Шлях усередині сайту. */
   link?: string | null;
   data?: Record<string, unknown>;
   /**
-   * Name of a `data` field: while an unread notification of the same type with the same value
-   * exists, it is refreshed instead of adding another (one bell entry per chat, not per message).
+   * Назва поля в `data`: поки є непрочитане сповіщення того ж типу з таким самим значенням,
+   * воно оновлюється, а не додається нове (один запис у дзвіночку на чат, а не на повідомлення).
    */
   coalesceBy?: string;
 }
 
 /**
- * Writes notifications and hands them to every channel (the bell today, Telegram and email later).
- * Writing never throws: a failed notification must not break the action that caused it.
+ * Пише сповіщення й передає їх кожному каналу (сьогодні це дзвіночок, згодом Telegram і email).
+ * Запис ніколи не кидає помилку: невдале сповіщення не повинно ламати дію, яка його спричинила.
  */
 @Injectable()
 export class NotificationsService {
@@ -81,7 +81,7 @@ export class NotificationsService {
     }
   }
 
-  /** Notifies every admin who may use a section (the reviews team, the support team). */
+  /** Сповіщає кожного адміна, якому доступна секція (команда відгуків, команда підтримки). */
   async notifySection(sectionKey: string, input: NotifyInput): Promise<void> {
     try {
       const userIds = await this.access.listUserIdsWithSection(sectionKey);
@@ -91,7 +91,7 @@ export class NotificationsService {
     }
   }
 
-  // ---- Reading ----
+  // ---- Читання ----
 
   async list(
     userId: string,
@@ -115,7 +115,7 @@ export class NotificationsService {
           ? this.repository.countPendingReviews()
           : null,
         isSupport ? this.repository.countUnreadChats() : null,
-        // The menu badge: the team sees what students wrote, a student sees what the team answered.
+        // Лічильник у меню: команда бачить, що написали студенти, студент бачить, що відповіла команда.
         isSupport
           ? this.repository.countUnreadChatMessages('student')
           : context?.role === 'student'
@@ -141,7 +141,7 @@ export class NotificationsService {
     return { unread: 0 };
   }
 
-  /** Called when the user saw the thing itself (opened the chat): its bell entries are read too. */
+  /** Викликається, коли користувач побачив сам об'єкт (відкрив чат): його сповіщення теж стають прочитаними. */
   async markReadByType(
     userId: string,
     type: NotificationType,
@@ -156,7 +156,7 @@ export class NotificationsService {
     }
   }
 
-  // ---- News (admin broadcast) ----
+  // ---- Новини (розсилка від адміна) ----
 
   async broadcast(senderId: string, dto: SendBroadcastDto): Promise<NotificationBroadcast> {
     const insert = {
@@ -174,7 +174,7 @@ export class NotificationsService {
       sentBy: senderId,
       recipients,
     });
-    // Every open student tab reloads its bell; the email goes out in the background.
+    // Кожна відкрита вкладка студента перезавантажує свій дзвіночок, а лист іде у фоні.
     this.realtime.publishToChannel('students', { type: 'notifications.refresh' });
     this.mail.sendNews({ title: dto.title, body: dto.body, link: dto.link ?? null });
     return broadcast;

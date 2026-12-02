@@ -1,5 +1,5 @@
-// Plain-SQL migration runner. Applies db/migrations/*.sql in filename order, each in its own
-// transaction, and records them in the schema_migrations table. No ORM involved.
+// Запускач міграцій на чистому SQL. Застосовує db/migrations/*.sql за порядком імен файлів, кожну
+// в окремій транзакції, і записує їх у таблицю schema_migrations. Без ORM.
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

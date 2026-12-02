@@ -6,9 +6,9 @@ import { headers } from 'next/headers';
 import { SITE_CONTENT_TAG, serverApiUrl } from './server';
 
 /**
- * Shows a saved change on the public pages at once. A server action can be called by anyone, so
- * it first asks the api, with the caller's cookies, whether this is an admin of the section.
- * Returns `false` when the pages will refresh by themselves a little later instead.
+ * Показує збережену зміну на публічних сторінках одразу. Server action може викликати будь-хто,
+ * тому спершу питаємо api з cookie викликача, чи це адмін цього розділу.
+ * Повертає `false`, коли сторінки натомість оновляться самі трохи згодом.
  */
 export async function refreshPublicSite(): Promise<boolean> {
   try {

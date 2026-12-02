@@ -4,7 +4,7 @@
 -- 3) The exam mode of an attempt and flags on questions.
 -- 4) Saving single questions and base topics, and folders for everything saved.
 
--- ---- Lists used by the test forms and filters ----
+-- ---- Списки для форм і фільтрів тестів ----
 
 CREATE TABLE test_dictionary (
   id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -26,11 +26,11 @@ INSERT INTO test_dictionary (kind, value, sort_order) VALUES
   ('specialty', 'Фармація', 2),
   ('specialty', 'Стоматологія', 3);
 
--- Years from 2001; the team adds the new one every year.
+-- Роки від 2001; команда додає новий щороку.
 INSERT INTO test_dictionary (kind, value)
 SELECT 'year', y::text FROM generate_series(2001, 2026) AS y;
 
--- Values that existing tests already use stay selectable.
+-- Значення, які вже використовують наявні тести, лишаються доступними для вибору.
 INSERT INTO test_dictionary (kind, value)
 SELECT DISTINCT 'category', category FROM tests
 WHERE collection IN ('booklet', 'amps') AND category IS NOT NULL
@@ -46,20 +46,20 @@ SELECT DISTINCT 'base_subject', category FROM tests
 WHERE collection = 'base' AND category IS NOT NULL
 ON CONFLICT DO NOTHING;
 
--- ---- Tests ----
+-- ---- Тести ----
 
--- Bases: subject (the `category` column) -> topic. Booklets and AMPS: ... -> day.
+-- Бази: предмет (колонка `category`) -> тема. Буклети й AMPS: ... -> день.
 ALTER TABLE tests ADD COLUMN topic text;
 ALTER TABLE tests ADD COLUMN exam_day smallint;
 ALTER TABLE tests ADD CONSTRAINT tests_exam_day_check
   CHECK (exam_day IS NULL OR exam_day BETWEEN 1 AND 10);
 
--- ---- Attempts ----
+-- ---- Спроби ----
 
 ALTER TABLE attempts ADD COLUMN mode text NOT NULL DEFAULT 'practice';
 ALTER TABLE attempts ADD CONSTRAINT attempts_mode_check CHECK (mode IN ('practice', 'exam'));
 
--- Questions the student marked to come back to during an attempt.
+-- Питання, які студент позначив, щоб повернутися до них під час спроби.
 CREATE TABLE attempt_flags (
   attempt_id  uuid NOT NULL REFERENCES attempts (id) ON DELETE CASCADE,
   question_id uuid NOT NULL REFERENCES questions (id) ON DELETE CASCADE,
@@ -67,9 +67,9 @@ CREATE TABLE attempt_flags (
   PRIMARY KEY (attempt_id, question_id)
 );
 
--- ---- Saved items and folders ----
+-- ---- Збережені елементи й папки ----
 
--- Folder names the team offers when a student saves something.
+-- Назви папок, які команда пропонує, коли студент щось зберігає.
 CREATE TABLE folder_presets (
   id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   group_key  text NOT NULL,
@@ -91,7 +91,7 @@ INSERT INTO folder_presets (group_key, name, sort_order) VALUES
   ('krok1', 'Мікробіологія', 8),
   ('krok1', 'Фармакологія', 9);
 
--- A student's own folders (picked from the offered names or typed by the student).
+-- Власні папки студента (обрані із запропонованих назв або введені студентом).
 CREATE TABLE user_folders (
   id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id    uuid NOT NULL REFERENCES users (id) ON DELETE CASCADE,
@@ -103,7 +103,7 @@ CREATE TABLE user_folders (
   CONSTRAINT user_folders_name_key UNIQUE (user_id, group_key, name)
 );
 
--- Whole tests were saved already; now they may sit in a folder. Deleting a folder keeps the items.
+-- Тести цілком уже можна було зберігати; тепер вони можуть лежати в папці. Видалення папки лишає елементи.
 ALTER TABLE favorites ADD COLUMN folder_id uuid REFERENCES user_folders (id) ON DELETE SET NULL;
 
 CREATE TABLE saved_questions (
@@ -115,7 +115,7 @@ CREATE TABLE saved_questions (
   PRIMARY KEY (user_id, question_id)
 );
 
--- A topic of the bases: all published base tests of this subject and topic.
+-- Тема баз: усі опубліковані тести баз цього предмета й теми.
 CREATE TABLE saved_topics (
   id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id    uuid NOT NULL REFERENCES users (id) ON DELETE CASCADE,
@@ -127,6 +127,6 @@ CREATE TABLE saved_topics (
   CONSTRAINT saved_topics_key UNIQUE (user_id, subject, topic)
 );
 
--- The admin section for the lists above; a superadmin may grant it to a subadmin.
+-- Адмін-розділ для наведених вище списків; superadmin може видати його subadmin.
 INSERT INTO menu_items (audience, key, label, href, icon, exact_match, sort_order, is_system, superadmin_only)
 VALUES ('admin', 'catalogs', 'Довідники', '/admin/catalogs', 'menu', false, 47, true, false);

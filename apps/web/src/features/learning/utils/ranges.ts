@@ -1,6 +1,6 @@
 /**
- * Writes question numbers compactly: `[1, 2, 3, 5, 6, 9]` -> `1–3, 5, 6, 9`.
- * A run of three or more becomes a range; two neighbours stay separate numbers.
+ * Записує номери питань стисло: `[1, 2, 3, 5, 6, 9]` -> `1–3, 5, 6, 9`.
+ * Серія з трьох і більше стає діапазоном; два сусідні лишаються окремими номерами.
  */
 export function formatNumberRanges(numbers: readonly number[]): string {
   const sorted = [...new Set(numbers)].sort((left, right) => left - right);

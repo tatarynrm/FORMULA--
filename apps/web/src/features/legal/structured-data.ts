@@ -1,7 +1,7 @@
 import { SITE_URL, absoluteUrl } from '@/lib/site';
 import { t } from '@/locales';
 
-/** schema.org WebPage + BreadcrumbList for /privacy. Texts come from the same dictionary as the page. */
+/** schema.org WebPage + BreadcrumbList для /privacy. Тексти беруться з того самого словника, що й сторінка. */
 export function getPrivacyStructuredData(): Record<string, unknown> {
   const url = absoluteUrl('/privacy');
 

@@ -11,7 +11,7 @@ import { catalogsApi, studyApi } from '../api/study-api';
 export const SAVED_KEY = ['study', 'saved'] as const;
 export const DICTIONARY_KEY = ['study', 'dictionary'] as const;
 
-/** Everything saved, with the folders. One cached request serves every bookmark on the page. */
+/** Усе збережене разом із папками. Один закешований запит обслуговує кожну закладку на сторінці. */
 export function useSavedOverview() {
   return useQuery({
     queryKey: SAVED_KEY,
@@ -21,7 +21,7 @@ export function useSavedOverview() {
   });
 }
 
-/** Runs a change of the saved items and re-reads what shows them. */
+/** Виконує зміну збережених елементів і перечитує те, що їх показує. */
 export function useSavedMutation() {
   const queryClient = useQueryClient();
 

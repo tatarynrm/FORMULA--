@@ -14,7 +14,7 @@ import { t } from '@/locales';
 import { useAdminSiteContent } from '../hooks/use-admin-site-content';
 import { SectionEditor } from './section-editor';
 
-/** `/admin/site`: pick a section of the public site and edit its texts. */
+/** `/admin/site`: вибрати розділ публічного сайту й відредагувати його тексти. */
 export function SiteContentPage() {
   const copy = t.siteContent;
   const content = useAdminSiteContent();
@@ -86,7 +86,7 @@ export function SiteContentPage() {
             </ul>
           </nav>
 
-          {/* The key gives every section its own draft. */}
+          {/* Ключ дає кожному розділу власну чернетку. */}
           <SectionEditor
             key={section.key}
             section={section}

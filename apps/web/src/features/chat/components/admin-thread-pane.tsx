@@ -28,7 +28,7 @@ interface ThreadHeaderProps {
   onStatusKnown: (status: ChatStatus) => void;
 }
 
-/** Who the student is, whether the conversation is open, and the button that changes it. */
+/** Хто це за студент, чи відкрита розмова, і кнопка, що це змінює. */
 function ThreadHeader({ scope, conversationId, onBack, onStatusKnown }: ThreadHeaderProps) {
   const copy = t.chat.admin.thread;
   const { data } = useThread(scope);
@@ -36,7 +36,7 @@ function ThreadHeader({ scope, conversationId, onBack, onStatusKnown }: ThreadHe
   const reported = useRef(false);
   const conversation = data?.conversation;
 
-  // Tells the inbox once which list this conversation belongs to (a deep link may point at a closed one).
+  // Один раз повідомляє вхідні, до якого списку належить ця розмова (deep link може вести на закриту).
   useEffect(() => {
     if (conversation && !reported.current) {
       reported.current = true;
@@ -115,7 +115,7 @@ interface AdminThreadPaneProps {
   onStatusKnown: (status: ChatStatus) => void;
 }
 
-/** One conversation from the support side: the student header over the shared thread. */
+/** Одна розмова з боку підтримки: шапка студента над спільним тредом. */
 export function AdminThreadPane({ conversationId, onBack, onStatusKnown }: AdminThreadPaneProps) {
   const scope = useAdminThreadScope(conversationId);
   const copy = t.chat.admin.thread;
@@ -138,7 +138,7 @@ export function AdminThreadPane({ conversationId, onBack, onStatusKnown }: Admin
   );
 }
 
-/** Shown on large screens while no conversation is selected. */
+/** Показується на великих екранах, поки розмову не вибрано. */
 export function NoConversationSelected() {
   const copy = t.chat.admin.thread;
   return (

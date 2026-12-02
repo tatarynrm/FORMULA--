@@ -9,17 +9,17 @@ import { t } from '@/locales';
 import { ensureFreshSession } from '../utils/session';
 
 interface ProtectedImageProps {
-  /** Id of an uploaded image. */
+  /** Id завантаженої картинки. */
   fileId: string;
-  /** Always give a meaningful description (question and option pictures carry content). */
+  /** Завжди давай змістовний опис (картинки питань і варіантів несуть зміст). */
   alt: string;
   className?: string;
 }
 
 /**
- * A picture from the file storage. The browser fetches it with the session cookie, which may have
- * expired while the page stayed open: on a failed load the session is renewed and the picture is
- * requested once more before an error tile is shown.
+ * Картинка зі сховища файлів. Браузер тягне її з cookie сесії, яка могла прострочитись, поки
+ * сторінка стояла відкритою: при невдалому завантаженні сесію оновлюють, і картинку запитують
+ * ще раз, перш ніж показати плитку з помилкою.
  */
 export function ProtectedImage({ fileId, alt, className }: ProtectedImageProps) {
   const [retried, setRetried] = useState(false);
@@ -58,7 +58,7 @@ export function ProtectedImage({ fileId, alt, className }: ProtectedImageProps) 
       loading="lazy"
       decoding="async"
       onError={() => void handleError()}
-      // `self-start`: inside a flex column the picture must keep its own width, not stretch to the card.
+      // `self-start`: у flex-колонці картинка має тримати власну ширину, а не розтягуватись на картку.
       className={cn('h-auto w-auto max-w-full self-start object-contain', className)}
     />
   );

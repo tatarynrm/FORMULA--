@@ -1,28 +1,43 @@
 'use client';
 
-import { type AdminSubtopic, type Material, type MaterialKind, UPLOADS } from '@formula/shared';
+import {
+  type AdminSubtopic,
+  type Material,
+  type MaterialKind,
+  UPLOADS,
+  VIDEO_UPLOAD,
+} from '@formula/shared';
 import {
   Download,
   ExternalLink,
   FileSpreadsheet,
   FileText,
+  Play,
   Trash2,
   Upload,
   Video,
   SquarePen,
   type LucideIcon,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 
 import { DragHandle } from '@/components/common/sortable/drag-handle';
 import { SortableList } from '@/components/common/sortable/sortable-list';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { FileUploadButton } from '@/features/files/components/file-upload-button';
+import { VideoPreviewDialog } from '@/features/video/components/video-preview-dialog';
+import { VideoStatusBadge } from '@/features/video/components/video-status-badge';
+import { VideoUploadPanel } from '@/features/video/components/video-upload-panel';
+import { useVideoSettings } from '@/features/video/hooks/use-video';
+import { useVideoUpload } from '@/features/video/hooks/use-video-upload';
+import { formatClock } from '@/features/video/utils/format';
 import { fileUrl, formatFileSize } from '@/lib/files';
 import { format } from '@/lib/format';
 import { t } from '@/locales';
 
 import { useActionNotice } from '../hooks/use-action-notice';
+import { invalidateContent } from '../hooks/query-keys';
 import { useSubtopicMutations } from '../hooks/use-subtopic';
 import { ConfirmDialog } from './confirm-dialog';
 import { ErrorNotice } from './error-notice';
@@ -36,10 +51,12 @@ const EXCEL_TYPES: readonly string[] = [
 
 function materialIcon(material: Material): LucideIcon {
   if (material.kind === 'video') return Video;
-  return EXCEL_TYPES.includes(material.mimeType) ? FileSpreadsheet : FileText;
+  return material.source === 'file' && EXCEL_TYPES.includes(material.mimeType)
+    ? FileSpreadsheet
+    : FileText;
 }
 
-/** "lesson.final.mp4" -> "lesson.final": the file name makes a decent first title. */
+/** «lesson.final.mp4» -> «lesson.final»: ім'я файлу годиться як перший заголовок. */
 function stripExtension(name: string): string {
   const dot = name.lastIndexOf('.');
   return dot > 0 ? name.slice(0, dot) : name;
@@ -50,9 +67,32 @@ function extensionLabel(fileName: string): string | null {
   return dot > 0 && dot < fileName.length - 1 ? fileName.slice(dot + 1).toUpperCase() : null;
 }
 
+/** Рядок під назвою матеріалу: тип і те, що відомо про файл чи відео. */
+function detailsOf(material: Material, kindLabel: string): string {
+  if (material.source === 'stream') {
+    const { durationSeconds, sizeBytes } = material.video;
+    return [
+      kindLabel,
+      durationSeconds ? formatClock(durationSeconds) : null,
+      sizeBytes ? formatFileSize(sizeBytes) : null,
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  }
+  return [
+    kindLabel,
+    extensionLabel(material.fileName),
+    formatFileSize(material.sizeBytes),
+    material.fileName,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
 /**
- * Videos (the file itself, not a link) and documents (PDF, Word, Excel) of a subtopic. A chosen
- * file is uploaded with a progress indicator and then attached as a material.
+ * Відео та документи (PDF, Word, Excel) підтеми. Відео йде з браузера прямо в Bunny Stream
+ * зі смугою завантаження, далі має свій статус (завантажується, обробляється, готове).
+ * Якщо на сервері нема ключів Bunny, відео вантажиться звичайним файлом, як документ.
  */
 export function SubtopicMaterials({ subtopic }: { subtopic: AdminSubtopic }) {
   const copy = t.adminContent.subtopicEditor.materials;
@@ -62,6 +102,20 @@ export function SubtopicMaterials({ subtopic }: { subtopic: AdminSubtopic }) {
   const { notice, run } = useActionNotice();
   const [renaming, setRenaming] = useState<Material | null>(null);
   const [toDelete, setToDelete] = useState<Material | null>(null);
+  const [watching, setWatching] = useState<Material | null>(null);
+
+  const queryClient = useQueryClient();
+  const settings = useVideoSettings();
+  const streaming = settings.data?.enabled === true;
+  const refreshList = useCallback(() => void invalidateContent(queryClient), [queryClient]);
+  const upload = useVideoUpload({
+    subtopicId: subtopic.id,
+    maxBytes: settings.data?.maxBytes ?? 0,
+    onStarted: refreshList,
+    onFinished: refreshList,
+    removeMaterial: (id) => removeMaterial.mutateAsync(id),
+  });
+  const videoInput = useRef<HTMLInputElement>(null);
 
   function attach(kind: MaterialKind, file: { id: string; name: string }) {
     void run(
@@ -73,20 +127,50 @@ export function SubtopicMaterials({ subtopic }: { subtopic: AdminSubtopic }) {
   return (
     <SectionCard
       title={copy.title}
-      description={format(copy.hint, {
-        video: formatFileSize(UPLOADS.video.maxBytes),
-        document: formatFileSize(UPLOADS.document.maxBytes),
-      })}
+      description={
+        streaming
+          ? `${format(t.video.upload.hint, { max: formatFileSize(settings.data?.maxBytes ?? 0) })} ${format(copy.documentHint, { document: formatFileSize(UPLOADS.document.maxBytes) })}`
+          : format(copy.hint, {
+              video: formatFileSize(UPLOADS.video.maxBytes),
+              document: formatFileSize(UPLOADS.document.maxBytes),
+            })
+      }
       actions={
         <>
-          <FileUploadButton
-            purpose="video"
-            disabled={addMaterial.isPending}
-            onUploaded={(file) => attach('video', file)}
-          >
-            <Upload />
-            {copy.uploadVideo}
-          </FileUploadButton>
+          {streaming ? (
+            <>
+              <input
+                ref={videoInput}
+                type="file"
+                accept={[...(settings.data?.mimeTypes ?? []), ...VIDEO_UPLOAD.extensions].join(',')}
+                hidden
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (file) void upload.start(file);
+                  // щоб можна було вибрати той самий файл ще раз
+                  event.target.value = '';
+                }}
+              />
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={upload.active}
+                onClick={() => videoInput.current?.click()}
+              >
+                <Upload />
+                {t.video.upload.button}
+              </Button>
+            </>
+          ) : (
+            <FileUploadButton
+              purpose="video"
+              disabled={addMaterial.isPending || settings.isPending}
+              onUploaded={(file) => attach('video', file)}
+            >
+              <Upload />
+              {copy.uploadVideo}
+            </FileUploadButton>
+          )}
           <FileUploadButton
             purpose="document"
             disabled={addMaterial.isPending}
@@ -99,6 +183,14 @@ export function SubtopicMaterials({ subtopic }: { subtopic: AdminSubtopic }) {
       }
     >
       <ErrorNotice message={notice} />
+      <VideoUploadPanel
+        state={upload.state}
+        onCancel={() => void upload.cancel()}
+        onDismiss={upload.reset}
+      />
+      {settings.isSuccess && !streaming ? (
+        <p className="text-body-xs text-muted-foreground">{t.video.upload.notSetUp}</p>
+      ) : null}
       {addMaterial.isPending ? (
         <p role="status" className="text-body-sm text-text-secondary">
           {copy.adding}
@@ -123,7 +215,6 @@ export function SubtopicMaterials({ subtopic }: { subtopic: AdminSubtopic }) {
           }
           renderItem={(material) => {
             const Icon = materialIcon(material);
-            const extension = extensionLabel(material.fileName);
             const isVideo = material.kind === 'video';
 
             return (
@@ -140,28 +231,48 @@ export function SubtopicMaterials({ subtopic }: { subtopic: AdminSubtopic }) {
                     {material.title}
                   </p>
                   <p className="text-body-sm text-muted-foreground wrap-anywhere">
-                    {[
-                      copy.kinds[material.kind],
-                      extension,
-                      formatFileSize(material.sizeBytes),
-                      material.fileName,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
+                    {detailsOf(material, copy.kinds[material.kind])}
                   </p>
+                  {material.source === 'stream' && material.video.status !== 'ready' ? (
+                    <p className="text-body-xs text-muted-foreground">
+                      {
+                        t.video.admin[
+                          material.video.status === 'failed'
+                            ? 'failedHint'
+                            : material.video.status === 'uploading'
+                              ? 'uploadingHint'
+                              : 'processingHint'
+                        ]
+                      }
+                    </p>
+                  ) : null}
                 </div>
+                {material.source === 'stream' ? <VideoStatusBadge video={material.video} /> : null}
 
                 <div className="ml-auto flex items-center gap-1">
-                  {/* A plain link: the api answers with the file (videos stream, documents download). */}
-                  <a
-                    href={fileUrl(material.fileId)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={buttonVariants({ variant: 'ghost', size: 'sm' })}
-                  >
-                    {isVideo ? <ExternalLink /> : <Download />}
-                    {isVideo ? copy.open : copy.download}
-                  </a>
+                  {material.source === 'stream' ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      disabled={material.video.status !== 'ready'}
+                      onClick={() => setWatching(material)}
+                    >
+                      <Play />
+                      {t.video.admin.preview}
+                    </Button>
+                  ) : (
+                    // Звичайне посилання: api віддає сам файл (відео стрімиться, документ завантажується).
+                    <a
+                      href={fileUrl(material.fileId)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+                    >
+                      {isVideo ? <ExternalLink /> : <Download />}
+                      {isVideo ? copy.open : copy.download}
+                    </a>
+                  )}
                   <Button
                     type="button"
                     variant="ghost"
@@ -188,6 +299,14 @@ export function SubtopicMaterials({ subtopic }: { subtopic: AdminSubtopic }) {
           }}
         />
       )}
+
+      {watching ? (
+        <VideoPreviewDialog
+          materialId={watching.id}
+          title={watching.title}
+          onClose={() => setWatching(null)}
+        />
+      ) : null}
 
       {renaming ? (
         <TextFieldDialog

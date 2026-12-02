@@ -11,15 +11,15 @@ interface ChatImageProps {
   fileId: string;
   alt: string;
   className?: string;
-  /** Called once the picture has its size (the list keeps its scroll position in place). */
+  /** Викликається, коли картинка отримала розмір (список тримає позицію прокрутки на місці). */
   onLoad?: (image: HTMLImageElement) => void;
 }
 
 /**
- * A picture sent in the chat. The browser fetches it with the session cookie, which may have
- * expired while the page stayed open: on a failed load the session is renewed and the picture is
- * requested once more before an error tile is shown. A plain `<img>` is used on purpose: the
- * Next.js image optimizer fetches remote files without cookies.
+ * Картинка, надіслана в чаті. Браузер тягне її з cookie сесії, яка могла прострочитись, поки сторінка
+ * була відкрита: при невдалому завантаженні сесію оновлюють і картинку запитують ще раз, перш ніж
+ * показати плитку з помилкою. Навмисно використано простий `<img>`: оптимізатор зображень Next.js
+ * тягне віддалені файли без cookie.
  */
 export function ChatImage({ fileId, alt, className, onLoad }: ChatImageProps) {
   const [retried, setRetried] = useState(false);

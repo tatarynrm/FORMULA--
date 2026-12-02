@@ -1,7 +1,7 @@
 /**
- * Texts of the admin content builder (subjects, topics, subtopics, tests, reviews, access grants).
- * Kept in its own file so it can grow without touching the main dictionary.
- * Plural forms are always [1, 2-4, 5+] (see `pluralizeUk`).
+ * Тексти адмінського конструктора контенту (предмети, теми, підтеми, тести, перевірки, доступи).
+ * Лежать в окремому файлі, щоб розростатися, не чіпаючи головний словник.
+ * Форми множини завжди [1, 2-4, 5+] (див. `pluralizeUk`).
  */
 export const adminContent = {
   common: {
@@ -15,11 +15,11 @@ export const adminContent = {
     unpublish: 'Зняти з публікації',
     reorderError: 'Не вдалося змінити порядок',
     optional: 'необов’язково',
-    // Errors. The server detail (English) is appended for 400 and 409 answers.
+    // Помилки. До відповідей 400 і 409 дописується деталь від сервера (англійською).
     forbidden: 'Недостатньо прав для цієї дії',
     gone: 'Запис не знайдено, можливо, його вже видалено',
     serverDetail: 'Відповідь сервера: {message}',
-    // Deleting asks to type a name or an email, so nothing is lost by an unlucky click.
+    // Видалення просить ввести ім'я або email, щоб невдалий клік нічого не знищив.
     typeToConfirm: {
       prompt: 'Щоб підтвердити видалення, введіть {kind}:',
       placeholder: 'Введіть для підтвердження',
@@ -30,7 +30,7 @@ export const adminContent = {
     },
   },
 
-  // Messages of the zod schemas of the admin forms (features/admin/schemas.ts).
+  // Повідомлення zod-схем адмінських форм (features/admin/schemas.ts).
   forms: {
     titleRequired: 'Введіть назву',
     titleMax: 'Назва має містити не більше {max} символів',
@@ -40,7 +40,7 @@ export const adminContent = {
     nameLength: 'Від {min} до {max} символів',
   },
 
-  // Reordering by drag and drop (components/common/sortable): the grip, and what a screen reader says.
+  // Зміна порядку перетягуванням (components/common/sortable): ручка і те, що каже скрінрідер.
   sortable: {
     handleLabel: 'Перетягнути, щоб змінити порядок: {title}',
     roleDescription: 'елемент, який можна переставити',
@@ -164,6 +164,7 @@ export const adminContent = {
     materials: {
       title: 'Матеріали',
       hint: 'Відео завантажується файлом (MP4, WebM або MOV, до {video}), а не посиланням. Документи: PDF, Word, Excel, до {document}.',
+      documentHint: 'Документи: PDF, Word, Excel, до {document}.',
       uploadVideo: 'Завантажити відео',
       uploadDocument: 'Завантажити документ',
       adding: 'Додаємо матеріал...',
@@ -182,8 +183,8 @@ export const adminContent = {
       renameError: 'Не вдалося перейменувати матеріал',
       deleteError: 'Не вдалося видалити матеріал',
     },
-    // A subtopic has ONE test, whose kind the admin picks when creating it (no title of its own,
-    // no separate page): the questions are edited in place.
+    // Підтема має ОДИН тест, вид якого адмін обирає під час створення (власної назви й окремої
+    // сторінки немає): питання редагуються на місці.
     testing: {
       title: 'Тестування',
       chooseHint:
@@ -200,7 +201,7 @@ export const adminContent = {
       changeKindConfirm: 'Змінити тип',
       changeKindError: 'Не вдалося змінити тип тесту',
       changeKindDone: 'Тип тесту змінено',
-      // The stored title of the test of each kind, and what the section says about it.
+      // Збережена назва тесту кожного виду і що про нього каже розділ.
       kinds: {
         choice: {
           title: 'Тест з варіантами відповідей',
@@ -439,7 +440,7 @@ export const adminContent = {
     },
   },
 
-  // The "Students" list and the page of one student.
+  // Список «Студенти» і сторінка одного студента.
   students: {
     pageTitle: 'Студент',
     searchPlaceholder: 'Пошук за ім’ям, прізвищем або поштою',
@@ -463,7 +464,7 @@ export const adminContent = {
     registered: 'Зареєстровано {date}',
     lastLogin: 'Останній вхід: {date}',
     lastLoginNever: 'Ще не входив(ла)',
-    // Online status, the way people say it.
+    // Статус онлайн так, як його кажуть люди.
     statusLabel: 'Зараз',
     online: 'Онлайн',
     lastSeen: 'Був(ла) у мережі {time}',
@@ -471,7 +472,7 @@ export const adminContent = {
     justNow: 'щойно',
     yesterdayAt: 'вчора о {time}',
     dateAt: '{date} о {time}',
-    // The student page.
+    // Сторінка студента.
     notFound: 'Студента не знайдено',
     loadError: 'Не вдалося завантажити студента',
     backToList: 'До списку студентів',

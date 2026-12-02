@@ -1,6 +1,6 @@
 /**
- * Texts of the support chat (student ↔ support team): the cabinet page and the admin inbox.
- * Kept in its own file so it can grow without touching the main dictionary.
+ * Тексти чату підтримки (студент ↔ команда підтримки): сторінка кабінету й адмінська скринька.
+ * Лежать в окремому файлі, щоб розростатися, не чіпаючи головний словник.
  */
 export const chat = {
   student: {
@@ -94,7 +94,7 @@ export const chat = {
     unread: 'Непрочитаних повідомлень у підтримці: {count}',
   },
 
-  /** Compact relative time in the list of conversations. */
+  /** Стислий відносний час у списку розмов. */
   time: {
     justNow: 'щойно',
     minutes: '{count} хв',

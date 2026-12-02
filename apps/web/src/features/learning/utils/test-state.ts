@@ -6,15 +6,15 @@ export type TestPhase = 'new' | 'in_progress' | 'finished';
 
 export interface TestState {
   phase: TestPhase;
-  /** The unfinished attempt to continue, if there is one. */
+  /** Незавершена спроба, яку можна продовжити, якщо вона є. */
   openAttemptId: string | null;
-  /** Newest finished attempt known from the summary. */
+  /** Найновіша завершена спроба, відома зі зведення. */
   lastFinished: AttemptSummary | null;
-  /** The newest attempt is unfinished while older finished ones exist, so only the history knows the last result. */
+  /** Найновіша спроба незавершена, а старіші завершені є, тож останній результат знає лише історія. */
   needsHistory: boolean;
 }
 
-/** What a student can do with a test, derived from the summary the api sends with every list. */
+/** Що студент може робити з тестом, виходячи зі зведення, яке api надсилає з кожним списком. */
 export function getTestState(test: StudentTestSummary): TestState {
   const last = test.lastAttempt;
   const open = last?.status === 'in_progress' ? last : null;
@@ -28,27 +28,27 @@ export function getTestState(test: StudentTestSummary): TestState {
   };
 }
 
-/** Newest finished attempt of a history (the api lists it newest first). */
+/** Найновіша завершена спроба в історії (api віддає її з новими першими). */
 export function findLastFinished(
   history: readonly AttemptSummary[] | undefined,
 ): AttemptSummary | null {
   return history?.find((attempt) => attempt.status !== 'in_progress') ?? null;
 }
 
-/** Wrong answers of a graded choice attempt (blank answers count as wrong). `null` when not known. */
+/** Неправильні відповіді оціненої спроби з вибором (порожні рахуються неправильними). `null`, коли невідомо. */
 export function countMistakes(attempt: AttemptSummary | null): number | null {
   if (attempt?.status !== 'completed') return null;
   if (attempt.correctCount === null || attempt.totalCount === null) return null;
   return Math.max(0, attempt.totalCount - attempt.correctCount);
 }
 
-/** State of one question of a choice result. */
+/** Стан одного питання в результаті з вибором. */
 export function getChoiceState(question: ResultQuestion): AnswerState {
   if (!question.answered) return 'skipped';
   return question.isCorrect ? 'correct' : 'wrong';
 }
 
-/** State of one question of a situational result: waiting for the review, or graded by points. */
+/** Стан одного питання ситуаційного результату: чекає перевірки або оцінене балами. */
 export function getSituationalState(question: ResultQuestion): AnswerState {
   if (!question.answered) return 'skipped';
   if (question.score === null) return 'pending';

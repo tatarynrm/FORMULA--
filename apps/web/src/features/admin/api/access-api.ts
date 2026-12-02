@@ -3,12 +3,12 @@ import type { CatalogSubtopic, SubjectGrant, SubtopicGrant } from '@formula/shar
 import { apiFetch } from '@/lib/api-client';
 
 /**
- * What a student may open: a whole subject (every subtopic, also the ones added later) or single
- * subtopics. The api needs the `students` section. Every grant call answers with the student's
- * updated list.
+ * Що студент може відкрити: цілий предмет (усі підтеми, також додані пізніше) або окремі
+ * підтеми. Api потребує секції `students`. Кожен виклик видачі доступу відповідає оновленим
+ * списком студента.
  */
 export const accessApi = {
-  /** Flat list of every subtopic, for the "give access" picker. */
+  /** Плоский список усіх підтем, для вибору «дати доступ». */
   listSubtopics: () => apiFetch<CatalogSubtopic[]>('/admin/catalog/subtopics'),
 
   listGrants: (userId: string) => apiFetch<SubtopicGrant[]>(`/admin/students/${userId}/access`),
@@ -16,7 +16,7 @@ export const accessApi = {
     apiFetch<SubtopicGrant[]>(`/admin/students/${userId}/access/${subtopicId}`, {
       method: 'DELETE',
     }),
-  /** Makes the single-subtopic grants of the student exactly `subtopicIds`. */
+  /** Робить так, що доступи студента до окремих підтем точно збігаються з `subtopicIds`. */
   setGrants: (userId: string, subtopicIds: string[]) =>
     apiFetch<SubtopicGrant[]>(`/admin/students/${userId}/access`, {
       method: 'PUT',

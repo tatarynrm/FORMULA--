@@ -13,13 +13,13 @@ import { useProfile, useProfileOptions, useUpdateProfile } from '../hooks/use-pr
 import { OptionPills } from './option-pills';
 
 interface ProfileFormProps {
-  /** Called after the profile was saved (or onboarding skipped). */
+  /** Викликається після збереження профілю (або пропуску онбордингу). */
   onDone?: () => void;
-  /** Shows "Skip" and finishes onboarding on save. */
+  /** Показує "Пропустити" і завершує онбординг при збереженні. */
   onboarding?: boolean;
 }
 
-/** Status, goal and institution. Used by the onboarding step after sign-up and by the profile page. */
+/** Статус, мета й навчальний заклад. Використовується на кроці онбордингу після реєстрації та на сторінці профілю. */
 export function ProfileForm({ onDone, onboarding = false }: ProfileFormProps) {
   const options = useProfileOptions();
   const profile = useProfile();
@@ -35,7 +35,7 @@ export function ProfileForm({ onDone, onboarding = false }: ProfileFormProps) {
     return <LogoLoader size="md" className="min-h-60" />;
   }
 
-  // Keyed by the saved profile so the fields reset from fresh server data, never from stale local state.
+  // Ключ від збереженого профілю, щоб поля скидалися зі свіжих серверних даних, а не зі застарілого локального стану.
   return (
     <Fields options={options.data} initial={profile.data} onDone={onDone} onboarding={onboarding} />
   );

@@ -21,20 +21,20 @@ import { KindBadge, MistakesBadge, PendingReviewBadge, TimeLimitLabel } from './
 
 interface TestCardProps {
   test: StudentTestSummary;
-  /** The page the card is shown on: the runner and the results lead back to it. */
+  /** Сторінка, на якій показана картка: runner і результати ведуть назад на неї. */
   origin: string;
-  /** `detailed` swaps the ring for a progress bar with the last result and adds a result button (subtopic tests). */
+  /** `detailed` замінює кільце прогрес-баром з останнім результатом і додає кнопку результату (тести підтем). */
   variant?: 'list' | 'detailed';
-  /** Replaces the test title as the heading. Subtopic tests are titled by their category. */
+  /** Замінює назву тесту як заголовок. Тести підтем називаються за їхньою категорією. */
   heading?: string;
-  /** One line under the heading that explains what kind of test this is. */
+  /** Один рядок під заголовком, що пояснює, що це за тест. */
   hint?: string;
 }
 
-/** Action buttons fill the width on a phone and keep their own size from `sm` up. */
+/** Кнопки дій на телефоні займають усю ширину, а від `sm` лишаються власного розміру. */
 const ACTION_CLASS = 'w-full sm:w-auto';
 
-/** The label of the button that opens the last finished attempt. */
+/** Підпис кнопки, що відкриває останню завершену спробу. */
 function resultButtonLabel(
   kind: StudentTestSummary['kind'],
   attempt: AttemptSummary,
@@ -68,13 +68,13 @@ function lastResultText(attempt: AttemptSummary | null): string | null {
 }
 
 /**
- * One test with everything the student can do with it: start, continue, retake, open the last
- * result with its mistakes, save it and look through the history of attempts.
+ * Один тест з усім, що студент може з ним робити: почати, продовжити, перездати, відкрити останній
+ * результат з помилками, зберегти й переглянути історію спроб.
  */
 export function TestCard({ test, origin, variant = 'list', heading, hint }: TestCardProps) {
   const copy = t.learning.tests;
   const title = heading ?? test.title;
-  // The test's own title stays visible when the card is titled by a category and the two differ.
+  // Власна назва тесту лишається видимою, коли картка названа за категорією і вони різняться.
   const ownTitle =
     heading && test.title.trim() !== '' && test.title !== heading ? test.title : null;
   const startTest = useStartTest();
@@ -82,7 +82,7 @@ export function TestCard({ test, origin, variant = 'list', heading, hint }: Test
 
   const state = getTestState(test);
   const hasAttempts = test.attemptCount > 0;
-  // The newest attempt can be an unfinished one, then the last result has to come from the history.
+  // Найновіша спроба може бути незавершеною, тоді останній результат треба брати з історії.
   const history = useAttemptHistory(test.id, state.needsHistory || (hasAttempts && historyOpen));
   const lastFinished = state.lastFinished ?? findLastFinished(history.data);
 
@@ -115,11 +115,11 @@ export function TestCard({ test, origin, variant = 'list', heading, hint }: Test
             <h2 id={titleId} className="text-h3 text-foreground min-w-0 break-words">
               {title}
             </h2>
-            {/* On a phone the bookmark sits next to the title; on a wide screen it ends the row of actions. */}
+            {/* На телефоні закладка стоїть поруч із заголовком; на широкому екрані завершує рядок дій. */}
             <FavoriteButton test={favoriteTarget} className="-mt-2 -mr-2 lg:hidden" />
           </div>
 
-          {/* A subtopic test in a list (saved, history...) says which subtopic it belongs to, with a link to it. */}
+          {/* Тест підтеми у списку (збережені, історія...) каже, до якої підтеми належить, з посиланням на неї. */}
           {!heading && test.subtopicId && test.subtopicTitle ? (
             <Link
               href={LEARNING_ROUTES.subtopic(test.subtopicId, 'tests')}

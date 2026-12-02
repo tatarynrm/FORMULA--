@@ -1,8 +1,8 @@
 import { LogoLoader } from './logo-loader';
 
 /**
- * Full-screen loader with the pulsing logo exactly in the middle of the viewport.
- * Used for route transitions and `loading.tsx`; it fades in after 150ms (see `.page-loader`).
+ * Повноекранний лоадер з пульсуючим логотипом точно посередині екрана.
+ * Для переходів між маршрутами й `loading.tsx`; з'являється через 150ms (див. `.page-loader`).
  */
 export function PageLoader() {
   return (

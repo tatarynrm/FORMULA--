@@ -1,6 +1,6 @@
 'use client';
 
-import type { Material, StudentSubtopic } from '@formula/shared';
+import type { FileMaterial, StudentSubtopic } from '@formula/shared';
 import { Download, FileSpreadsheet, FileText } from 'lucide-react';
 import type { MouseEvent } from 'react';
 
@@ -12,6 +12,7 @@ import { t } from '@/locales';
 
 import { type DocumentKind, getDocumentKind } from '../../utils/documents';
 import { ensureFreshSession } from '../../utils/session';
+import { StreamPlayer } from '@/features/video/components/stream-player';
 import { ProtectedVideo } from '../protected-video';
 
 const DOCUMENT_ICONS: Record<DocumentKind, typeof FileText> = {
@@ -21,13 +22,13 @@ const DOCUMENT_ICONS: Record<DocumentKind, typeof FileText> = {
   other: FileText,
 };
 
-function DocumentCard({ material }: { material: Material }) {
+function DocumentCard({ material }: { material: FileMaterial }) {
   const copy = t.learning.subtopic.materials;
   const kind = getDocumentKind(material.mimeType);
   const Icon = DOCUMENT_ICONS[kind];
   const url = fileUrl(material.fileId);
 
-  // A long reading session can outlive the session cookie that the download request uses, so it is renewed first.
+  // Довге читання може пережити cookie сесії, яку використовує запит на завантаження, тому її спершу оновлюємо.
   async function download(event: MouseEvent<HTMLAnchorElement>) {
     event.preventDefault();
     await ensureFreshSession();
@@ -67,7 +68,10 @@ function DocumentCard({ material }: { material: Material }) {
 export function SubtopicMaterials({ subtopic }: { subtopic: StudentSubtopic }) {
   const copy = t.learning.subtopic.materials;
   const videos = subtopic.materials.filter((material) => material.kind === 'video');
-  const documents = subtopic.materials.filter((material) => material.kind === 'document');
+  const documents = subtopic.materials.filter(
+    (material): material is FileMaterial =>
+      material.kind === 'document' && material.source === 'file',
+  );
   const hasDescription = subtopic.descriptionHtml.trim() !== '';
 
   if (!hasDescription && videos.length === 0 && documents.length === 0) {
@@ -93,7 +97,11 @@ export function SubtopicMaterials({ subtopic }: { subtopic: StudentSubtopic }) {
                 key={video.id}
                 className="bg-surface-raised border-input flex flex-col gap-3 rounded-2xl border p-4"
               >
-                <ProtectedVideo fileId={video.fileId} title={video.title} />
+                {video.source === 'stream' ? (
+                  <StreamPlayer materialId={video.id} title={video.title} />
+                ) : (
+                  <ProtectedVideo fileId={video.fileId} title={video.title} />
+                )}
                 <p className="text-body-md text-foreground font-semibold break-words">
                   {video.title}
                 </p>

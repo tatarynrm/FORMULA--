@@ -12,7 +12,7 @@ const text = z
   .min(TESTIMONIALS.TEXT_MIN_LENGTH, format(errors.textMin, { min: TESTIMONIALS.TEXT_MIN_LENGTH }))
   .max(TESTIMONIALS.TEXT_MAX_LENGTH, format(errors.textMax, { max: TESTIMONIALS.TEXT_MAX_LENGTH }));
 
-/** Empty is fine (the phone is optional); otherwise it must be written as +380 98 938 55 85. */
+/** Порожнє значення можна (телефон необов'язковий), інакше формат такий: +380 98 938 55 85. */
 const optionalPhone = z
   .string()
   .refine((value) => value === '' || UA_PHONE_PATTERN.test(value), errors.phoneFormat);
@@ -30,8 +30,8 @@ const rating = z
   .max(TESTIMONIALS.RATING_MAX, errors.ratingRequired);
 
 /**
- * The form of a testimonial. A signed-in author does not type a name (the api takes it from the
- * account), a guest must: `requireName` switches that. `website` is the hidden bot trap.
+ * Форма відгуку. Автору, що увійшов, ім'я вводити не треба (api бере його з акаунта),
+ * гість мусить: це перемикає `requireName`. `website` це приховане поле-пастка для ботів.
  */
 export const createTestimonialFormSchema = (requireName: boolean) =>
   z.object({
@@ -58,7 +58,7 @@ export const createTestimonialFormSchema = (requireName: boolean) =>
 
 export type TestimonialFormValues = z.infer<ReturnType<typeof createTestimonialFormSchema>>;
 
-/** What the admin may change before publishing. */
+/** Що адмін може змінити перед публікацією. */
 export const editTestimonialFormSchema = z.object({
   name: z
     .string()
@@ -70,7 +70,7 @@ export const editTestimonialFormSchema = z.object({
     .trim()
     .min(AUTH.SURNAME_MIN_LENGTH, errors.surnameRequired)
     .max(AUTH.SURNAME_MAX_LENGTH, format(errors.nameMax, { max: AUTH.SURNAME_MAX_LENGTH })),
-  /** Empty keeps the email as it is (an old testimonial may have none). */
+  /** Порожнє значення лишає email як є (у старого відгуку його може не бути). */
   email: z
     .string()
     .trim()

@@ -10,9 +10,9 @@ import { MailService } from './mail.service.js';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * The unsubscribe link of the news emails. Open to everyone (it is a link in an email), protected
- * by the signature in `t`. GET only shows a confirmation, because mail scanners open links on
- * their own; the POST, from the page button or from the mail client's one-click button, unsubscribes.
+ * Посилання відписки з листів з новинами. Відкрите для всіх (це посилання в листі), захищене
+ * підписом у `t`. GET лише показує підтвердження, бо поштові сканери відкривають посилання
+ * самі; відписує POST, з кнопки на сторінці або з однокліковової кнопки поштового клієнта.
  */
 @ApiExcludeController()
 @Controller('mail')

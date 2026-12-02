@@ -25,8 +25,8 @@ export class MessengerSettingsDto {
 }
 
 /**
- * Connect a messenger bot to the signed-in account. `:provider` is the messenger (`telegram`);
- * a new messenger needs no new routes.
+ * Підключення бота месенджера до акаунта, що увійшов. `:provider` це месенджер (`telegram`);
+ * для нового месенджера нові маршрути не потрібні.
  */
 @ApiTags('messengers')
 @ApiCookieAuth(AUTH_COOKIES.ACCESS)

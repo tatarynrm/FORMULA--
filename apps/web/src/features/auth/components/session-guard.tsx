@@ -8,8 +8,8 @@ import { useLogout } from '../hooks/use-auth-mutations';
 import { useCurrentUser } from '../hooks/use-current-user';
 
 /**
- * Sends the visitor to /login when the session is gone (the api already tried to refresh it).
- * It calls logout first, so the leftover cookies are cleared and the proxy does not bounce back.
+ * Відправляє відвідувача на /login, коли сесії вже немає (api уже пробувало її оновити).
+ * Спершу викликає logout, щоб очистити залишкові cookie і proxy не відкинув назад.
  */
 export function SessionGuard() {
   const { error } = useCurrentUser();

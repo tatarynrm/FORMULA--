@@ -2,19 +2,19 @@ import { Injectable } from '@nestjs/common';
 
 import { DatabaseService } from '../database/database.service.js';
 
-/** One subtopic of a published subject, as seen by one student. */
+/** Одна підтема опублікованого предмета очима одного студента. */
 export interface SubtopicProgressRow {
   subjectId: string;
   subjectTitle: string;
   subjectDescription: string | null;
   topicCount: number;
   hasFullAccess: boolean;
-  /** `null` for a subject that has no published subtopics yet. */
+  /** `null` для предмета, у якого ще немає опублікованих підтем. */
   subtopicId: string | null;
   hasAccess: boolean;
-  /** Published tests with at least one question. */
+  /** Опубліковані тести, у яких є хоча б одне питання. */
   testCount: number;
-  /** Of those, the ones the student finished at least once. */
+  /** З них ті, які студент завершив хоча б раз. */
   finishedTests: number;
 }
 
@@ -41,8 +41,8 @@ export class ProgressRepository {
   constructor(private readonly database: DatabaseService) {}
 
   /**
-   * Every published subtopic with the student's access and finished tests. `isAdmin` opens
-   * everything, like the catalog does for previews.
+   * Кожна опублікована підтема з доступом студента й завершеними тестами. `isAdmin` відкриває
+   * все, як це робить каталог для попереднього перегляду.
    */
   async findSubtopicProgress(userId: string, isAdmin: boolean): Promise<SubtopicProgressRow[]> {
     const rows = await this.database.query<SubtopicRow>(
@@ -92,7 +92,7 @@ export class ProgressRepository {
          WHERE user_id = $1 AND status <> 'in_progress'`,
         [userId],
       ),
-      // Best result of each graded test, averaged.
+      // Найкращий результат кожного оціненого тесту, усереднений.
       this.database.queryOne<{ average: string | null }>(
         `SELECT avg(best)::text AS average FROM (
            SELECT max(score / max_score * 100) AS best
@@ -102,7 +102,7 @@ export class ProgressRepository {
          ) results`,
         [userId],
       ),
-      // Wrong answers in the latest finished attempt of every choice test.
+      // Неправильні відповіді в останній завершеній спробі кожного тесту з вибором.
       this.database.queryOne<{ total: string }>(
         `SELECT COALESCE(sum(total_count - correct_count), 0)::text AS total FROM (
            SELECT DISTINCT ON (test_id) total_count, correct_count

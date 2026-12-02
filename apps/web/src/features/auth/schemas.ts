@@ -3,8 +3,8 @@ import { z } from 'zod';
 
 import { t } from '@/locales';
 
-// Form schemas mirror the api rules from `@formula/shared` (same limits via `AUTH`),
-// but carry Ukrainian error messages from the dictionary and UI-only fields.
+// Схеми форм повторюють правила api з `@formula/shared` (ті самі ліміти через `AUTH`),
+// але мають українські повідомлення про помилки зі словника та поля лише для UI.
 const { validation } = t.auth;
 
 const emailField = z.string().trim().toLowerCase().pipe(z.email(validation.emailInvalid));
@@ -14,14 +14,14 @@ const passwordField = z
   .min(AUTH.PASSWORD_MIN_LENGTH, validation.passwordMin)
   .max(AUTH.PASSWORD_MAX_LENGTH, validation.passwordMax);
 
-/** Login form = api payload + UI-only "remember me" flag (not sent to the api). */
+/** Форма входу = payload api + прапорець "запам'ятати мене" лише для UI (до api не йде). */
 export const loginFormSchema = z.object({
   email: emailField,
   password: passwordField,
   rememberMe: z.boolean(),
 });
 
-/** Register form = api payload + the terms checkbox (UI-only, must be ticked). */
+/** Форма реєстрації = payload api + чекбокс умов (лише UI, має бути відмічений). */
 export const registerFormSchema = z.object({
   name: z.string().trim().min(2, validation.nameMin).max(100, validation.nameMax),
   surname: z.string().trim().min(2, validation.surnameMin).max(100, validation.surnameMax),

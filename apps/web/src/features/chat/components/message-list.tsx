@@ -15,9 +15,9 @@ import { ImageLightbox } from './image-lightbox';
 import { MessageGroup } from './message-group';
 import { type MessageListActions, MessageListContext } from './message-list-context';
 
-/** Closer than this to the end counts as "at the bottom": new messages scroll into view by themselves. */
+/** Ближче за це до кінця вважається "унизу": нові повідомлення прокручуються в поле зору самі. */
 const NEAR_BOTTOM_PX = 96;
-/** Older messages start loading this far before the top is reached. */
+/** Старіші повідомлення починають вантажитись за стільки до досягнення верху. */
 const LOAD_AHEAD = '160px 0px 0px 0px';
 
 interface MessageListProps {
@@ -54,10 +54,10 @@ function NoticeRow({ notice }: { notice: StatusNotice }) {
 }
 
 /**
- * The scrollable messages. It opens at the bottom, loads older pages when scrolled to the top
- * (keeping what is on screen in place), follows new messages while the reader is at the bottom,
- * and otherwise offers a "new messages" pill. Pictures that load above the viewport do not push
- * the view either.
+ * Прокручуваний список повідомлень. Відкривається знизу, підвантажує старіші сторінки при прокрутці вгору
+ * (тримаючи на місці те, що на екрані), іде за новими повідомленнями, поки читач унизу, а інакше
+ * показує пілюлю "нові повідомлення". Картинки, що завантажились вище за видиму область, теж не
+ * штовхають вигляд.
  */
 export function MessageList({
   data,
@@ -75,9 +75,9 @@ export function MessageList({
   const containerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
-  /** Whether the reader is at the bottom and new content should scroll into view. */
+  /** Чи читач унизу і чи треба прокручувати новий вміст у поле зору. */
   const stickRef = useRef(true);
-  /** Scroll metrics taken before an older page was requested, to restore the view after it is prepended. */
+  /** Метрики прокрутки, зняті до запиту старішої сторінки, щоб відновити вигляд після її додавання на початок. */
   const anchorRef = useRef<{ height: number; top: number } | null>(null);
   const readyRef = useRef(false);
   const [unseen, setUnseen] = useState(0);
@@ -95,20 +95,20 @@ export function MessageList({
     if (container) container.scrollTo({ top: container.scrollHeight, behavior });
   }, []);
 
-  // Opens at the newest message.
+  // Відкривається на найновішому повідомленні.
   useLayoutEffect(() => {
     scrollToBottom('instant');
     readyRef.current = true;
   }, [scrollToBottom]);
 
-  // A message was appended: follow it when it is ours or the reader is at the bottom, else count it.
+  // Повідомлення додали: йдемо за ним, якщо воно наше або читач унизу, інакше рахуємо його.
   const previousRef = useRef(data.messages);
   useLayoutEffect(() => {
     const previous = previousRef.current;
     previousRef.current = data.messages;
     const previousLast = previous[previous.length - 1];
     if (!last || previousLast?.id === last.id) return;
-    // Our optimistic row was replaced by its server copy: the same message, not a new one.
+    // Наш оптимістичний рядок замінила серверна копія: це те саме повідомлення, а не нове.
     const replaced =
       previousLast?.localId !== undefined &&
       previousLast.senderRole === last.senderRole &&
@@ -126,7 +126,7 @@ export function MessageList({
     }
   }, [data.messages, last, side, scrollToBottom]);
 
-  // Older messages were prepended: keep the message the reader was looking at where it was.
+  // Старіші повідомлення додали на початок: лишаємо повідомлення, на яке дивився читач, на тому ж місці.
   const previousOldestRef = useRef(oldestId);
   useLayoutEffect(() => {
     if (oldestId === previousOldestRef.current) return;
@@ -160,7 +160,7 @@ export function MessageList({
     return () => observer.disconnect();
   }, [requestOlder]);
 
-  // Content grew (a picture loaded, text reflowed) while the reader is at the bottom: stay there.
+  // Вміст виріс (картинка завантажилась, текст перерозкладався), поки читач унизу: лишаємось унизу.
   useEffect(() => {
     const content = contentRef.current;
     const container = containerRef.current;
@@ -199,7 +199,7 @@ export function MessageList({
           container.scrollTop = container.scrollHeight;
           return;
         }
-        // Loaded above what is on screen: shift by its height so the view does not jump.
+        // Завантажилось вище за те, що на екрані: зсуваємо на його висоту, щоб вигляд не стрибав.
         const rect = image.getBoundingClientRect();
         if (rect.bottom <= container.getBoundingClientRect().top) {
           container.scrollTop += rect.height;

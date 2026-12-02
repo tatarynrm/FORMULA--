@@ -5,7 +5,7 @@ import { t } from '@/locales';
 
 export interface BreadcrumbItem {
   label: string;
-  /** Items without a link are plain text; the last one is the current page. */
+  /** Пункти без посилання це простий текст; останній це поточна сторінка. */
   href?: string;
 }
 

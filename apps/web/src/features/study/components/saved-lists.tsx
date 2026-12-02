@@ -20,7 +20,7 @@ import { useSavedMutation, useSavedQuestion } from '../hooks/use-study';
 
 const CARD = 'bg-surface-raised border-input flex flex-col gap-3 rounded-3xl border p-5 md:p-6';
 
-/** The options of an opened question; the right answer only when the api allows it. */
+/** Варіанти відповіді відкритого питання; правильна лише тоді, коли api це дозволяє. */
 function QuestionDetail({ questionId }: { questionId: string }) {
   const copy = t.learning.study.questions;
   const detail = useSavedQuestion(questionId, true);

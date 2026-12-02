@@ -38,7 +38,7 @@ function inTab(tests: readonly StudentTestSummary[], tab: TestTab): StudentTestS
   return tab === 'all' ? [...tests] : tests.filter((test) => test.collection === tab);
 }
 
-/** Everything the student saved: whole tests, single questions and base topics, by folder. */
+/** Усе, що студент зберіг: цілі тести, окремі питання й базові теми, по папках. */
 export function SavedScreen() {
   const copy = t.learning.saved;
   const favorites = useFavoriteTests();
@@ -51,8 +51,8 @@ export function SavedScreen() {
   const matches = (text: string) => text.toLocaleLowerCase('uk').includes(query);
   const testFolders = overview.data?.testFolders ?? {};
 
-  // A test that was just unsaved leaves the list at once, before the api list is re-read.
-  // The subtopic name counts in the search too: tests of a subtopic are titled after their category.
+  // Тест, який щойно прибрали зі збережених, одразу зникає зі списку, ще до повторного читання списку з api.
+  // Назва підтеми теж враховується в пошуку: тести підтеми названі за її категорією.
   const tests = favorites.data?.filter(
     (test) =>
       test.isFavorite &&

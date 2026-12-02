@@ -8,14 +8,14 @@ import { useConsent } from '../hooks/use-consent';
 interface ConsentGateProps {
   category: OptionalCategory;
   children: ReactNode;
-  /** Shown while the visitor has not agreed (for example a "show the map" button). */
+  /** Показується, поки відвідувач не погодився (наприклад, кнопка "показати карту"). */
   fallback?: ReactNode;
 }
 
 /**
- * Renders its children only after the visitor agreed to the category. Wrap every analytics
- * script, ad pixel or third-party embed in it; nothing inside runs, loads or sets a cookie before
- * the "yes", and it unmounts when the choice is withdrawn.
+ * Рендерить дітей лише після згоди відвідувача на категорію. Обгортай у нього кожен скрипт
+ * аналітики, рекламний піксель чи сторонній embed: до "так" нічого всередині не виконується,
+ * не вантажиться і не ставить cookie, а при відкликанні вибору воно розмонтовується.
  *
  *   <ConsentGate category="analytics"><AnalyticsScript /></ConsentGate>
  */

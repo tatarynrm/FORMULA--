@@ -1,6 +1,6 @@
 /**
- * Ukrainian UI texts. All user-facing strings live here (not inline in components),
- * so adding i18n later means adding sibling dictionaries with the same shape.
+ * UI-тексти українською. Усі рядки для користувача лежать тут (не прямо в компонентах),
+ * тож для i18n потім достатньо додати сусідні словники з такою самою формою.
  */
 
 import { adminContent } from './admin-content';
@@ -79,7 +79,7 @@ export const uk = {
         toastTitle: 'Тест пройдено',
         toastBody: 'Результат 92%',
       },
-      // The order places the cards around the phone as in the design.
+      // Порядок розкладає картки навколо телефона, як у дизайні.
       items: [
         {
           icon: 'file-text',
@@ -177,8 +177,8 @@ export const uk = {
     },
     faq: {
       title: 'FAQ',
-      // The design has the questions only (the answers there are placeholder text). Until an admin
-      // writes them, each question shows this honest line, and search engines are not given it.
+      // У дизайні є лише питання (відповіді там умовний текст). Поки адмін їх не напише, кожне питання
+      // показує цей чесний рядок, а пошуковикам його не віддаємо.
       pendingAnswer: 'Напишіть нам, і ми відповімо особисто. Контакти — унизу сторінки.',
       questions: [
         'Як я можу дізнатись свій рівень знань, щоб обрати комфортний формат навчання?',
@@ -199,8 +199,8 @@ export const uk = {
           handle: '@formula.chem',
           href: 'https://www.instagram.com/formula.chem/',
         },
-        // TODO: the Telegram address. The design shows "@formula.chem", but a Telegram user name
-        // cannot contain a dot, so no link can be derived from it.
+        // TODO: адреса Telegram. У дизайні «@formula.chem», але ім'я користувача Telegram не може
+        // містити крапку, тож посилання з цього не вивести.
         { id: 'telegram', name: 'Telegram', handle: '@formula.chem', href: '#' },
       ],
     },
@@ -215,7 +215,7 @@ export const uk = {
         { label: 'Відгуки', href: '/#reviews' },
         { label: 'Контакти', href: '/#contacts' },
       ],
-      // The phone numbers of the design are sample numbers (123-45-67), so they are left out.
+      // Номери телефонів у дизайні умовні (123-45-67), тому їх пропущено.
       socials: [
         {
           label: 'formula.chemistry.mariana@gmail.com',
@@ -298,7 +298,7 @@ export const uk = {
         goToStudy: 'Перейти до вивчення',
       },
     },
-    // The texts of tests, lists, results and saved items live in `learning.ts`.
+    // Тексти тестів, списків, результатів і збережених елементів лежать у `learning.ts`.
     tests: {
       progress: 'Прогрес',
     },
@@ -412,7 +412,7 @@ export const uk = {
       manageTopics: 'Керувати темами',
       newTitle: 'Новий предмет',
     },
-    // Texts of topics, subtopics, tests, reviews and access grants: see `adminContent`.
+    // Тексти тем, підтем, тестів, перевірок і доступів: див. `adminContent`.
     tests: {
       add: 'Додати тест',
       bases: 'Бази запитань',
@@ -576,7 +576,7 @@ export const uk = {
     organization: 'Formula: онлайн-школа біоорганічної хімії, біохімії та підготовки до КРОК',
     /** Prefix of a learning format in the structured data ("Заняття: Групові"). */
     serviceName: 'Заняття',
-    // Link previews of the sign-in and sign-up pages (people share these links; they are noindex).
+    // Прев'ю посилань для сторінок входу й реєстрації (ними діляться; вони noindex).
     login: {
       description:
         'Увійди в кабінет студента Formula, щоб продовжити підготовку: матеріали, тести та твій прогрес.',
@@ -587,20 +587,20 @@ export const uk = {
     },
   },
 
-  // Privacy policy. Structured data: the page in app/(public)/privacy renders it as-is.
+  // Політика конфіденційності. Структуровані дані: сторінка в app/(public)/privacy рендерить їх як є.
   //
-  // IMPORTANT: this text is a well-researched DRAFT, not legal advice, and it does not guarantee
-  // compliance with any law. It MUST be reviewed by a qualified lawyer before launch.
-  // Facts below reflect what the product does today (scrypt password hashes, two httpOnly session
-  // cookies, no analytics/ads, own VPS). Update this block whenever the behaviour changes.
+  // ВАЖЛИВО: цей текст це ретельно підготовлена ЧЕРНЕТКА, а не юридична консультація, і він не
+  // гарантує відповідності жодному закону. ПЕРЕД запуском його ОБОВ'ЯЗКОВО має переглянути юрист.
+  // Факти нижче відображають те, що продукт робить зараз (хеші паролів scrypt, два httpOnly session
+  // cookies, без аналітики й реклами, власний VPS). Оновлюй цей блок щоразу, коли поведінка змінюється.
   //
-  // TODO(owner/lawyer) before launch:
-  //  - Fill in `contacts` (operator legal name, email, address, server country). Never invent them.
-  //  - Set the exact retention period for IP addresses and request logs (section "retention").
-  //  - Confirm the children's age thresholds (under 14 / 14-18, based on the Civil Code split) and
-  //    implement a matching parental-consent step in the registration flow.
-  //  - Confirm the "we do not sell personal data" commitment and the stated legal grounds.
-  //  - Bump `lastUpdated` whenever the text changes.
+  // TODO(owner/lawyer) перед запуском:
+  //  - Заповнити `contacts` (юридична назва оператора, email, адреса, країна сервера). Ніколи не вигадувати.
+  //  - Задати точний строк зберігання IP-адрес і логів запитів (розділ «retention»).
+  //  - Підтвердити вікові межі для дітей (до 14 / 14-18, за поділом Цивільного кодексу) і
+  //    реалізувати відповідний крок згоди батьків у реєстрації.
+  //  - Підтвердити зобов'язання «ми не продаємо персональні дані» і вказані правові підстави.
+  //  - Оновлювати `lastUpdated` щоразу, коли текст змінюється.
   privacy: {
     title: 'Політика конфіденційності',
     description:
@@ -610,7 +610,7 @@ export const uk = {
     breadcrumbHome: 'Головна',
     lastUpdated: {
       label: 'Остання редакція',
-      // ISO date for <time> and structured data; keep in sync with `display`.
+      // ISO-дата для <time> і структурованих даних; тримай синхронно з `display`.
       iso: '2026-10-29',
       display: '29 жовтня 2026 року',
     },
@@ -903,8 +903,8 @@ export const uk = {
       title: 'Контакти',
       description:
         'З питань персональних даних, а також щоб скористатися своїми правами, напишіть нам. Ми відповімо без невиправданої затримки.',
-      // TODO: fill in the real values before launch. NEVER invent a company name, address or email.
-      // An email is rendered as a mailto link automatically once it looks like a valid address.
+      // TODO: заповнити справжні значення перед запуском. НІКОЛИ не вигадувати назву компанії, адресу чи email.
+      // Email автоматично рендериться як mailto-посилання, коли виглядає як коректна адреса.
       operatorLabel: 'Володілець даних',
       operator: '[Повне найменування власника сайту буде вказано]',
       emailLabel: 'Електронна пошта',
@@ -920,7 +920,7 @@ export const uk = {
       authorityUrl: 'https://ombudsman.gov.ua',
     },
   },
-  // Separate files, so the content builder and the learning flow can grow without editing this one.
+  // Окремі файли, щоб конструктор контенту й навчальний потік могли розростатися без правок цього.
   adminContent,
   learning,
 } as const;

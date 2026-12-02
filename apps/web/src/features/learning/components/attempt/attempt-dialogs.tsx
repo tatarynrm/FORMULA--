@@ -19,15 +19,15 @@ import { formatNumberRanges } from '../../utils/ranges';
 interface SkippedDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Numbers (1-based) of the questions without an answer. */
+  /** Номери (з 1) питань без відповіді. */
   numbers: readonly number[];
-  /** Close and open the first question without an answer. */
+  /** Закрити й відкрити перше питання без відповіді. */
   onReturn: () => void;
-  /** Finish the test anyway. */
+  /** Усе одно завершити тест. */
   onContinue: () => void;
 }
 
-/** Lists the questions without an answer: go back to them, or finish anyway. */
+/** Перелічує питання без відповіді: повернутись до них або все одно завершити. */
 export function SkippedDialog({
   open,
   onOpenChange,
@@ -61,7 +61,7 @@ export function SkippedDialog({
 interface LeaveDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** The attempt has a time limit, so the clock keeps running while the student is away. */
+  /** У спроби є ліміт часу, тож годинник іде, поки студента немає. */
   timed: boolean;
   onConfirm: () => void;
 }
@@ -96,7 +96,7 @@ interface DiscardExamDialogProps {
   onConfirm: () => void;
 }
 
-/** Leaving an exam throws it away, so the student is asked first. */
+/** Вихід з екзамену його знищує, тож студента спершу питають. */
 export function DiscardExamDialog({
   open,
   onOpenChange,
@@ -123,7 +123,7 @@ export function DiscardExamDialog({
           <AlertDialogAction
             disabled={busy}
             onClick={(event) => {
-              // The dialog stays until the exam is really gone.
+              // Діалог лишається, поки екзамен справді не зникне.
               event.preventDefault();
               onConfirm();
             }}
@@ -138,7 +138,7 @@ export function DiscardExamDialog({
 
 interface TimeOverDialogProps {
   open: boolean;
-  /** The result is ready, so the button can open it. */
+  /** Результат готовий, тож кнопка може його відкрити. */
   ready: boolean;
   failed: boolean;
   onOpenResult: () => void;

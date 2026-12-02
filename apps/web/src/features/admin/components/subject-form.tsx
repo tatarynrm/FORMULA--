@@ -21,12 +21,12 @@ import { AdminTextarea } from './admin-textarea';
 interface SubjectFormProps {
   form: UseFormReturn<SubjectFormValues>;
   onSubmit: () => void;
-  /** Buttons and messages under the two fields. */
+  /** Кнопки й повідомлення під двома полями. */
   children: ReactNode;
   className?: string;
 }
 
-/** Title and description of a subject, shared by the "new subject" page and the edit dialog. */
+/** Заголовок і опис предмета, спільні для сторінки «новий предмет» і діалогу редагування. */
 export function SubjectForm({ form, onSubmit, children, className }: SubjectFormProps) {
   const copy = t.adminContent.subjects.form;
 

@@ -1,9 +1,9 @@
 # syntax=docker/dockerfile:1
-# Build context is the repository root:  docker build -f apps/api/Dockerfile .
+# Контекст збірки це корінь репозиторію:  docker build -f apps/api/Dockerfile .
 
 ARG NODE_VERSION=22
 
-# ---- deps: full install (needed to compile TypeScript) ----
+# ---- deps: повне встановлення (потрібне, щоб скомпілювати TypeScript) ----
 FROM node:${NODE_VERSION}-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -12,15 +12,15 @@ COPY packages/shared/package.json packages/shared/
 COPY packages/config/package.json packages/config/
 RUN npm ci --ignore-scripts
 
-# ---- build: compile shared, then the api ----
+# ---- build: компілюємо shared, потім api ----
 FROM deps AS build
 COPY packages packages
 COPY apps/api apps/api
 RUN npm run build -w @formula/shared && npm run build -w @formula/api
-# An image without compiled code must fail here, not on the server.
+# Образ без скомпільованого коду має впасти тут, а не на сервері.
 RUN test -f apps/api/dist/main.js && test -f packages/shared/dist/index.js
 
-# ---- prod-deps: production dependencies only ----
+# ---- prod-deps: лише production-залежності ----
 FROM node:${NODE_VERSION}-alpine AS prod-deps
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -31,7 +31,7 @@ RUN npm ci --omit=dev --ignore-scripts -w @formula/api -w @formula/shared
 
 # ---- runner ----
 FROM node:${NODE_VERSION}-alpine AS runner
-# deploy/deploy.sh prunes only old images that carry this label.
+# deploy/deploy.sh чистить лише старі образи з цією міткою.
 LABEL com.formula.image="true"
 ENV NODE_ENV=production
 WORKDIR /app
@@ -44,7 +44,7 @@ COPY --from=build /app/apps/api/dist apps/api/dist
 COPY --from=build /app/apps/api/db apps/api/db
 COPY --from=build /app/apps/api/scripts apps/api/scripts
 
-# Upload storage. A named volume mounted here keeps the node user's ownership.
+# Сховище завантажень. Іменований volume, змонтований сюди, зберігає власника node.
 RUN mkdir -p /app/storage && chown node:node /app/storage
 
 USER node

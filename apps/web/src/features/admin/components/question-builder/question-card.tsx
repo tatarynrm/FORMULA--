@@ -22,19 +22,19 @@ import { OptionRow } from './option-row';
 
 interface QuestionCardProps {
   question: DraftQuestion;
-  /** Zero-based position in the test. */
+  /** Позиція в тесті з нуля. */
   index: number;
   total: number;
   kind: TestKind;
-  /** The question has something to fix before publishing: the card gets a red outline. */
+  /** У питанні є що виправити перед публікацією: картка отримує червону рамку. */
   invalid: boolean;
   dispatch: Dispatch<DraftAction>;
 }
 
 /**
- * One question of the builder. Choice questions have 2 to 10 answer options (letters from the
- * position), situational ones a model answer and a maximum score. Memoized, so typing in one
- * question does not re-render the others.
+ * Одне питання конструктора. Питання з вибором мають від 2 до 10 варіантів (літери за
+ * позицією), ситуативні мають зразкову відповідь і максимальний бал. Мемоїзовано, тож набір тексту в
+ * одному питанні не перерендерює решту.
  */
 export const QuestionCard = memo(function QuestionCard({
   question,

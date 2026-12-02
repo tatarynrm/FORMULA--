@@ -1,6 +1,6 @@
 /**
- * Texts of the cookie notice and the cookie settings (`features/consent`). Registered as
- * `t.consent`. The cookie texts below must match `COOKIE_CATALOG` and the privacy policy.
+ * Тексти cookie-повідомлення й налаштувань cookie (`features/consent`). Реєструється як
+ * `t.consent`. Тексти про cookie нижче мають збігатися з `COOKIE_CATALOG` і політикою конфіденційності.
  */
 export const consent = {
   banner: {
@@ -54,7 +54,7 @@ export const consent = {
     },
   },
 
-  /** What each cookie is for and how long it lives, by cookie name (see `COOKIE_CATALOG`). */
+  /** Для чого кожен cookie і скільки він живе, за назвою cookie (див. `COOKIE_CATALOG`). */
   cookies: {
     access_token: {
       purpose: 'Підтверджує, що запити надсилаєте саме ви (короткочасна перепустка).',

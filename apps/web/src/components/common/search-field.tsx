@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 
 import { MaskIcon } from './mask-icon';
 
-/** Pill search input with a leading icon (Figma "search-bar"). */
+/** Пілюля-поле пошуку з іконкою на початку (Figma «search-bar»). */
 export function SearchField({ className, ...props }: Omit<ComponentProps<'input'>, 'type'>) {
   return (
     <label

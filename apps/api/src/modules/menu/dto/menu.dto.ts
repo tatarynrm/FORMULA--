@@ -25,7 +25,7 @@ import {
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 
-/** Only paths inside the site: a menu item must never lead to another domain. */
+/** Лише шляхи всередині сайту: пункт меню ніколи не має вести на інший домен. */
 const INTERNAL_PATH = /^\/(?!\/)[\w\-./]*$/;
 
 export class CreateMenuItemDto {

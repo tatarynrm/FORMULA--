@@ -31,15 +31,15 @@ import {
 
 const PROVIDER = 'telegram' as const;
 
-/** The address of the bot itself, for a person who already pressed "Start" and only owes the phone. */
+/** Адреса самого бота, для людини, яка вже натиснула "Start" і якій лишилось тільки передати телефон. */
 function botUrl(status: MessengerBotStatus): string | null {
   return status.botUsername ? `https://t.me/${status.botUsername}` : null;
 }
 
 /**
- * The Telegram bot "Formula" in the profile. The person asks for a one-time link, opens the bot,
- * presses Start and shares their phone (the bot requires it); until then the card waits and then
- * switches by itself. Afterwards it shows who is connected and lets them mute or disconnect.
+ * Telegram-бот "Formula" у профілі. Людина просить одноразове посилання, відкриває бота,
+ * натискає Start і ділиться телефоном (бот цього вимагає); до того картка чекає, а потім
+ * перемикається сама. Далі показує, хто підключений, і дає заглушити сповіщення або відключити.
  */
 export function TelegramBotCard() {
   const copy = t.contacts.bot;
@@ -81,7 +81,7 @@ export function TelegramBotCard() {
   }
 
   const bot = status.data;
-  // The link is only useful until the person is connected.
+  // Посилання корисне лише доти, доки людина не підключена.
   const waitingLink = bot.linked && !bot.awaitingPhone ? null : link;
 
   return (

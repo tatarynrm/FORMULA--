@@ -10,15 +10,15 @@ const SIZES = {
 } as const;
 
 interface UserAvatarProps {
-  /** Used for the letter shown when there is no picture. */
+  /** Для літери, що показується, коли картинки немає. */
   name: string;
-  /** Id of the uploaded avatar. */
+  /** Id завантаженого аватара. */
   fileId?: string | null;
   size?: keyof typeof SIZES;
   className?: string;
 }
 
-/** Round avatar: the uploaded picture, or the first letter of the name on the brand color. */
+/** Круглий аватар: завантажена картинка або перша літера імені на брендовому кольорі. */
 export function UserAvatar({ name, fileId, size = 'md', className }: UserAvatarProps) {
   return (
     <span

@@ -1,15 +1,15 @@
 export const CONTENT_STATUSES = ['draft', 'published'] as const;
 export type ContentStatus = (typeof CONTENT_STATUSES)[number];
 
-/** `choice`: pick answer options, graded at once. `situational`: write an answer, graded by an admin. */
+/** `choice`: вибір варіантів відповіді, перевіряється одразу. `situational`: письмова відповідь, її оцінює адмін. */
 export const TEST_KINDS = ['choice', 'situational'] as const;
 export type TestKind = (typeof TEST_KINDS)[number];
 
-/** `subtopic` tests live inside a subtopic; the others are the "bases", "booklets" and "AMPS" lists. */
+/** Тести `subtopic` живуть усередині підтеми; решта це списки «бази», «буклети» й «AMPS». */
 export const TEST_COLLECTIONS = ['subtopic', 'base', 'booklet', 'amps'] as const;
 export type TestCollection = (typeof TEST_COLLECTIONS)[number];
 
-/** Admin section (menu key) that manages each collection of tests. */
+/** Адмінський розділ (ключ меню), що керує кожною колекцією тестів. */
 export const COLLECTION_SECTIONS: Record<TestCollection, string> = {
   subtopic: 'subjects',
   base: 'bases',
@@ -20,13 +20,13 @@ export const COLLECTION_SECTIONS: Record<TestCollection, string> = {
 export const MATERIAL_KINDS = ['video', 'document'] as const;
 export type MaterialKind = (typeof MATERIAL_KINDS)[number];
 
-/** `chat`: a picture sent in the support chat (any signed-in user may upload one). */
+/** `chat`: картинка, надіслана в чаті підтримки (завантажити може будь-який користувач, що увійшов). */
 export const FILE_PURPOSES = ['avatar', 'image', 'video', 'document', 'chat'] as const;
 export type FilePurpose = (typeof FILE_PURPOSES)[number];
 
 const MB = 1024 * 1024;
 
-/** Upload rules per purpose. Both api and web read them, so the form can warn before the upload. */
+/** Правила завантаження за призначенням. Їх читають і api, і web, тож форма може попередити до завантаження. */
 export const UPLOADS = {
   avatar: { maxBytes: 5 * MB, mimeTypes: ['image/png', 'image/jpeg', 'image/webp', 'image/gif'] },
   image: { maxBytes: 10 * MB, mimeTypes: ['image/png', 'image/jpeg', 'image/webp', 'image/gif'] },
@@ -44,13 +44,28 @@ export const UPLOADS = {
   },
 } as const satisfies Record<FilePurpose, { maxBytes: number; mimeTypes: readonly string[] }>;
 
+/**
+ * Відеолекції лежать у Bunny Stream (див. modules/videos в api). uploading: браузер ще шле файл;
+ * processing: Bunny готує якості; ready: можна дивитись; failed: щось зламалось, відео треба
+ * завантажити знову.
+ */
+export const VIDEO_STATUSES = ['uploading', 'processing', 'ready', 'failed'] as const;
+export type VideoStatus = (typeof VIDEO_STATUSES)[number];
+
+/** Що адмін може відправити в Bunny Stream. Браузер шле це одразу туди, не через api. */
+export const VIDEO_UPLOAD = {
+  maxBytes: 8 * 1024 * MB,
+  mimeTypes: ['video/mp4', 'video/webm', 'video/quicktime', 'video/x-matroska'],
+  extensions: ['.mp4', '.mov', '.webm', '.mkv'],
+} as const;
+
 export const ATTEMPT_STATUSES = ['in_progress', 'completed', 'pending_review', 'reviewed'] as const;
 export type AttemptStatus = (typeof ATTEMPT_STATUSES)[number];
 
 export const TESTS = {
   MIN_OPTIONS: 2,
   MAX_OPTIONS: 10,
-  /** Option letters: the first option is A, the second B... */
+  /** Літери варіантів: перший варіант A, другий B... */
   LETTERS: 'ABCDEFGHIJ',
   TITLE_MAX_LENGTH: 200,
   BODY_MAX_LENGTH: 5000,

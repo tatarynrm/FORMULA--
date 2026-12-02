@@ -10,7 +10,7 @@ import { AppModule } from './app.module.js';
 import type { Env } from './config/env.js';
 import { setupSwagger } from './config/swagger.js';
 
-/** `host:port/database` without credentials, so a wrong DATABASE_URL is obvious in the logs. */
+/** `host:port/database` без облікових даних, щоб неправильний DATABASE_URL було видно в логах. */
 function describeDatabase(connectionString: string): string {
   try {
     const url = new URL(connectionString);
@@ -24,10 +24,10 @@ async function bootstrap(): Promise<void> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const config = app.get<ConfigService<Env, true>>(ConfigService);
 
-  // The api sits behind nginx in production, so the client IP comes from X-Forwarded-For.
+  // У production api стоїть за nginx, тож IP клієнта береться з X-Forwarded-For.
   app.set('trust proxy', 1);
 
-  // Swagger UI needs inline scripts, so the strict CSP applies to everything except the docs.
+  // Swagger UI потребує inline-скриптів, тому сувора CSP діє на все, крім документації.
   const secureHeaders = helmet();
   const docsHeaders = helmet({ contentSecurityPolicy: false });
   app.use((req: { path: string }, res: unknown, next: () => void) => {
@@ -35,7 +35,7 @@ async function bootstrap(): Promise<void> {
     (middleware as (req: unknown, res: unknown, next: () => void) => void)(req, res, next);
   });
 
-  // A whole section of site texts (a long FAQ in Cyrillic) is larger than the 100 KB default.
+  // Ціла секція текстів сайту (довгий FAQ кирилицею) більша за 100 KB за замовчуванням.
   app.useBodyParser('json', { limit: '512kb' });
 
   app.use(cookieParser());

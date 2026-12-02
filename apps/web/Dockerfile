@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Build context is the repository root:  docker build -f apps/web/Dockerfile .
+# Контекст збірки це корінь репозиторію:  docker build -f apps/web/Dockerfile .
 
 ARG NODE_VERSION=22
 
@@ -14,7 +14,7 @@ RUN npm ci --ignore-scripts
 
 # ---- build ----
 FROM deps AS build
-# NEXT_PUBLIC_* values are inlined into the client bundle at build time.
+# Значення NEXT_PUBLIC_* вшиваються в клієнтський бандл під час збірки.
 ARG NEXT_PUBLIC_SITE_URL
 ARG NEXT_PUBLIC_API_URL
 ARG NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
@@ -25,9 +25,9 @@ COPY packages packages
 COPY apps/web apps/web
 RUN npm run build -w @formula/shared && npm run build -w @formula/web
 
-# ---- runner: Next.js standalone output ----
+# ---- runner: standalone-збірка Next.js ----
 FROM node:${NODE_VERSION}-alpine AS runner
-# deploy/deploy.sh prunes only old images that carry this label.
+# deploy/deploy.sh видаляє лише старі образи з цією міткою.
 LABEL com.formula.image="true"
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \

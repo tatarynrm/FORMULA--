@@ -1,6 +1,6 @@
 import type { ChatSenderRole, ChatStatus } from '../constants/index.js';
 
-/** The student side of a support conversation (the support side is "the team", not one person). */
+/** Студентська сторона розмови з підтримкою (сторона підтримки це «команда», а не одна людина). */
 export interface ChatParticipant {
   id: string;
   name: string;
@@ -12,16 +12,16 @@ export interface ChatParticipant {
 export interface ChatMessage {
   id: string;
   conversationId: string;
-  /** `null` once the account was deleted. */
+  /** `null`, коли акаунт видалено. */
   senderId: string | null;
   senderRole: ChatSenderRole;
   /** Display name of the sender at the time of sending ("Підтримка" for the team by default). */
   senderName: string;
   body: string;
-  /** A picture uploaded with purpose `chat`, shown inline. */
+  /** Картинка, завантажена з purpose `chat`, показується прямо в повідомленні. */
   imageFileId: string | null;
   createdAt: string;
-  /** When the other side read it (`null` = not yet). */
+  /** Коли інша сторона прочитала (`null` = ще ні). */
   readAt: string | null;
 }
 
@@ -32,7 +32,7 @@ export interface ChatLastMessage {
   createdAt: string;
 }
 
-/** One student ↔ support thread. `unreadCount` is for whoever asked (student or support). */
+/** Одна гілка студент ↔ підтримка. `unreadCount` для того, хто питає (студент чи підтримка). */
 export interface ChatConversation {
   id: string;
   status: ChatStatus;
@@ -43,14 +43,14 @@ export interface ChatConversation {
   updatedAt: string;
 }
 
-/** The thread with its latest messages, oldest first; `hasMore` says older ones exist. */
+/** Гілка з останніми повідомленнями, від старих до нових; `hasMore` каже, що старіші є. */
 export interface ChatThread {
   conversation: ChatConversation;
   messages: ChatMessage[];
   hasMore: boolean;
 }
 
-/** An older page of messages (oldest first); load it with `?before=<oldest message id on screen>`. */
+/** Старша сторінка повідомлень (від старих до нових); вантажиться через `?before=<id найстарішого повідомлення на екрані>`. */
 export interface ChatMessagesPage {
   messages: ChatMessage[];
   hasMore: boolean;
@@ -63,7 +63,7 @@ export interface SendChatMessageInput {
 
 export interface ChatConversationListQuery {
   status?: ChatStatus;
-  /** Matches the student's name, surname or email. */
+  /** Збігається з ім'ям, прізвищем або email студента. */
   q?: string;
   page?: number;
   limit?: number;

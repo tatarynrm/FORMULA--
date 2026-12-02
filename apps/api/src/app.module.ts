@@ -45,7 +45,7 @@ import { TestsModule } from './modules/tests/tests.module.js';
             limit: config.get('THROTTLE_LIMIT', { infer: true }),
           },
         ],
-        // Signed-in users get their own bucket, so one busy school IP cannot block a classroom.
+        // Користувачі, що увійшли, мають власний bucket, тож один завантажений шкільний IP не заблокує клас.
         getTracker: createUserAwareTracker(config.get('JWT_ACCESS_SECRET', { infer: true })),
       }),
     }),

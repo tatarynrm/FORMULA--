@@ -50,7 +50,7 @@ export class MenuRepository {
     return row ? toRecord(row) : null;
   }
 
-  /** Keys of the admin sections that can be granted to subadmins. */
+  /** Ключі адмін-секцій, які можна надавати subadmin. */
   async findGrantableAdminKeys(): Promise<string[]> {
     const rows = await this.database.query<{ key: string }>(
       "SELECT key FROM menu_items WHERE audience = 'admin' AND NOT superadmin_only",
@@ -59,8 +59,8 @@ export class MenuRepository {
   }
 
   /**
-   * Adds an item at the end of its menu. A `page` item also gets an empty page row, in the same
-   * transaction, so a page item without content storage can never exist.
+   * Додає пункт у кінець його меню. Пункт `page` також отримує порожній рядок сторінки в тій самій
+   * транзакції, тож пункт сторінки без сховища для контенту не може існувати.
    */
   async create(input: {
     id: string;
@@ -119,7 +119,7 @@ export class MenuRepository {
     return row ? toRecord(row) : null;
   }
 
-  /** Returns false when the item does not exist or is built in. */
+  /** Повертає false, якщо пункту не існує або він вбудований. */
   async deleteCustom(id: string): Promise<boolean> {
     const rows = await this.database.query(
       'DELETE FROM menu_items WHERE id = $1 AND NOT is_system RETURNING id',
@@ -128,7 +128,7 @@ export class MenuRepository {
     return rows.length > 0;
   }
 
-  /** Items get `sort_order` 10, 20, 30... in the given order. */
+  /** Пункти отримують `sort_order` 10, 20, 30... у переданому порядку. */
   async reorder(audience: MenuAudience, ids: string[]): Promise<void> {
     await this.database.transaction(async (client) => {
       for (const [index, id] of ids.entries()) {

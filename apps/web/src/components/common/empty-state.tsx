@@ -9,7 +9,7 @@ interface EmptyStateProps {
   className?: string;
 }
 
-/** Placeholder block for pages whose content is not built yet. */
+/** Заглушка для сторінок, контент яких ще не зроблено. */
 export function EmptyState({ title, description, action, className }: EmptyStateProps) {
   return (
     <div

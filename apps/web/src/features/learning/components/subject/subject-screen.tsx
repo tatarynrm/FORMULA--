@@ -18,7 +18,7 @@ import { TopicSection } from './topic-section';
 
 const matches = (title: string, query: string) => title.toLocaleLowerCase('uk').includes(query);
 
-/** A topic stays whole when its own title matches, otherwise only the matching subtopics are kept. */
+/** Тема лишається цілою, якщо збігається її власна назва, інакше зберігаються лише підтеми, що збіглись. */
 function filterTopics(topics: StudentTopic[], query: string): StudentTopic[] {
   if (!query) return topics;
 
@@ -29,7 +29,7 @@ function filterTopics(topics: StudentTopic[], query: string): StudentTopic[] {
   });
 }
 
-/** One subject: its topics with their subtopics (open, free or locked) and a search over them. */
+/** Один предмет: його теми з підтемами (відкритими, вільними або заблокованими) і пошук по них. */
 export function SubjectScreen({ subjectId }: { subjectId: string }) {
   const copy = t.learning.subject;
   const subject = useStudentSubject(subjectId);

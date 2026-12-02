@@ -13,7 +13,7 @@ export default async function BasesPage({ searchParams }: BasesPageProps) {
   const { subject, topic } = await searchParams;
   return (
     <TestCollectionScreen
-      // A new address (another saved topic) starts the screen with its filters.
+      // Нова адреса (інша збережена тема) запускає екран зі своїми фільтрами.
       key={`${subject ?? ''}|${topic ?? ''}`}
       collection="base"
       initialFilters={{ category: subject, topic }}

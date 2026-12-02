@@ -30,20 +30,20 @@ import { cn } from '@/lib/utils';
 import { t } from '@/locales';
 
 interface RichTextEditorProps {
-  /** Current html. The editor reports changes through `onChange`. */
+  /** Поточний html. Зміни редактор повідомляє через `onChange`. */
   value: string;
   onChange: (html: string) => void;
   placeholder?: string;
   className?: string;
-  /** Accessible name of the editing area. */
+  /** Доступна назва області редагування. */
   label: string;
   disabled?: boolean;
 }
 
 /**
- * WYSIWYG editor for subtopic descriptions (Tiptap). The html it produces is sanitized again by the
- * api before it is stored, so this component only needs to produce good html, not safe html.
- * Pictures are uploaded to the api and inserted by their file url.
+ * WYSIWYG-редактор опису підтем (Tiptap). Створений ним html api ще раз санітизує перед
+ * збереженням, тож компоненту треба видавати гарний html, а не безпечний.
+ * Картинки вантажаться в api і вставляються за url файлу.
  */
 export function RichTextEditor({
   value,
@@ -56,7 +56,7 @@ export function RichTextEditor({
   const imageInputRef = useRef<HTMLInputElement>(null);
 
   const editor = useEditor({
-    // Rendering on the server would not match the browser, so the editor appears after hydration.
+    // Рендер на сервері не збігся б із браузером, тому редактор з'являється після гідрації.
     immediatelyRender: false,
     editable: !disabled,
     content: value,
@@ -81,7 +81,7 @@ export function RichTextEditor({
     onUpdate: ({ editor: current }) => onChange(current.isEmpty ? '' : current.getHTML()),
   });
 
-  // Keep the editor in step when the parent replaces the value (loading data, switching items).
+  // Тримаємо редактор синхронним, коли батько підміняє значення (завантаження даних, перемикання елементів).
   useEffect(() => {
     if (!editor) return;
     const current = editor.isEmpty ? '' : editor.getHTML();
@@ -102,7 +102,7 @@ export function RichTextEditor({
         .setImage({ src: fileUrl(uploaded.id), alt: uploaded.name })
         .run();
     } catch {
-      // The toolbar has no room for errors; a failed upload simply inserts nothing.
+      // На панелі інструментів немає місця для помилок; невдале завантаження просто нічого не вставляє.
     }
   }
 
@@ -279,7 +279,7 @@ function ToolButton({
       title={label}
       aria-pressed={active}
       disabled={disabled}
-      // Keeps the text selection in the editor when a toolbar button is pressed.
+      // Тримає виділення тексту в редакторі, коли натискають кнопку панелі.
       onMouseDown={(event) => event.preventDefault()}
       onClick={onClick}
       className={cn(

@@ -1,18 +1,18 @@
 -- 0015_notifications_and_chat.sql
--- In-site notifications (the bell) and the support chat (one student <-> support conversation).
+-- Сповіщення на сайті (дзвіночок) і чат підтримки (одна розмова студент <-> підтримка).
 
--- One row per recipient. A news item for 1000 students is 1000 rows: cheap, and each one has its
--- own read mark. Future channels (Telegram, email) send the same row through their own transport.
+-- Один рядок на одержувача. Новина для 1000 студентів це 1000 рядків: дешево, і в кожного своя
+-- позначка про прочитання. Майбутні канали (Telegram, email) надсилатимуть той самий рядок власним транспортом.
 CREATE TABLE notifications (
   id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id    uuid NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-  -- See NOTIFICATION_TYPES in @formula/shared.
+  -- Див. NOTIFICATION_TYPES у @formula/shared.
   type       text NOT NULL,
   title      text NOT NULL,
   body       text NOT NULL DEFAULT '',
-  -- Path inside the site (never a full URL).
+  -- Шлях усередині сайту (ніколи не повний URL).
   link       text,
-  -- Ids and other details of the thing the notification is about.
+  -- Id та інші подробиці того, про що сповіщення.
   data       jsonb NOT NULL DEFAULT '{}'::jsonb,
   read_at    timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
@@ -25,7 +25,7 @@ CREATE TABLE notifications (
 CREATE INDEX notifications_user_created_idx ON notifications (user_id, created_at DESC);
 CREATE INDEX notifications_user_unread_idx ON notifications (user_id) WHERE read_at IS NULL;
 
--- News an admin sent to every student, kept for the history page.
+-- Новини, які адмін надіслав усім студентам, зберігаються для сторінки історії.
 CREATE TABLE notification_broadcasts (
   id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   title            text NOT NULL,
@@ -36,7 +36,7 @@ CREATE TABLE notification_broadcasts (
   created_at       timestamptz NOT NULL DEFAULT now()
 );
 
--- One conversation per student with "the support team" (every admin who has the support section).
+-- Одна розмова на студента з "командою підтримки" (кожен адмін, що має розділ підтримки).
 CREATE TABLE chat_conversations (
   id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   student_id      uuid NOT NULL UNIQUE REFERENCES users (id) ON DELETE CASCADE,
@@ -58,12 +58,12 @@ CREATE TABLE chat_messages (
   id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   conversation_id uuid NOT NULL REFERENCES chat_conversations (id) ON DELETE CASCADE,
   sender_id       uuid REFERENCES users (id) ON DELETE SET NULL,
-  -- 'student' or 'support' (an admin answering for the team).
+  -- 'student' або 'support' (адмін, що відповідає від імені команди).
   sender_role     text NOT NULL,
   body            text NOT NULL DEFAULT '',
   image_file_id   uuid REFERENCES files (id) ON DELETE SET NULL,
   created_at      timestamptz NOT NULL DEFAULT now(),
-  -- When the other side read it.
+  -- Коли інша сторона це прочитала.
   read_at         timestamptz,
 
   CONSTRAINT chat_messages_sender_role_check CHECK (sender_role IN ('student', 'support')),
@@ -73,14 +73,14 @@ CREATE TABLE chat_messages (
 CREATE INDEX chat_messages_conversation_idx ON chat_messages (conversation_id, created_at DESC);
 CREATE INDEX chat_messages_unread_idx ON chat_messages (conversation_id, sender_role) WHERE read_at IS NULL;
 
--- Pictures sent in the chat get their own purpose: any signed-in user may upload one, and only
--- the two sides of the conversation may open it.
+-- Картинки в чаті мають власне призначення: завантажити може будь-який авторизований користувач, а відкрити
+-- лише двоє учасників розмови.
 ALTER TABLE files DROP CONSTRAINT files_purpose_check;
 ALTER TABLE files ADD CONSTRAINT files_purpose_check
   CHECK (purpose IN ('avatar', 'image', 'video', 'document', 'chat'));
 
--- Menu: the student's support chat, and the admin sections "support" (answering students) and
--- "news" (sending a news item to every student). Both are grantable to subadmins like the others.
+-- Меню: чат підтримки студента та розділи адмінки "support" (відповіді студентам) і
+-- "news" (надсилання новини всім студентам). Обидва можна видавати subadmin, як і решту.
 INSERT INTO menu_items (audience, key, label, href, icon, exact_match, sort_order, is_system, superadmin_only) VALUES
   ('student', 'support', 'Підтримка', '/cabinet/support', 'chat', false, 60, true, false),
   ('admin',   'support', 'Підтримка', '/admin/support',   'chat', false, 52, true, false),

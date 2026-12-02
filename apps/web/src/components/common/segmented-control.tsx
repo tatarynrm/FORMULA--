@@ -10,7 +10,7 @@ interface SegmentedControlProps<T extends string> {
   className?: string;
 }
 
-/** Pill tab bar (Figma "tab-bar-container"): the active tab is a raised surface with pink text. */
+/** Таб-бар у формі пілюлі (Figma «tab-bar-container»): активний таб це піднята поверхня з рожевим текстом. */
 export function SegmentedControl<T extends string>({
   items,
   value,

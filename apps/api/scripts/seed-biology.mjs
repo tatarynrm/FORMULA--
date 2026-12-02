@@ -33,9 +33,9 @@ const stamp = Date.now().toString(36);
 const ADMIN_EMAIL = `seed.admin.${stamp}@example.com`;
 const ADMIN_PASSWORD = `seed-${stamp}-password`;
 
-// ---------- a tiny api client ----------
+// ---------- крихітний клієнт api ----------
 const jar = new Map();
-/** JSON request; pass a `FormData` as the body to upload a file instead. */
+/** JSON-запит; передайте `FormData` як тіло, щоб натомість завантажити файл. */
 async function call(method, path, body) {
   const cookie = [...jar].map(([k, v]) => `${k}=${v}`).join('; ');
   const isJson = body !== undefined && !(body instanceof FormData);
@@ -61,7 +61,7 @@ async function call(method, path, body) {
   return result.data;
 }
 
-// ---------- PDF cheat sheets through headless Chrome ----------
+// ---------- PDF-шпаргалки через headless Chrome ----------
 const workDir = mkdtempSync(join(tmpdir(), 'formula-seed-'));
 
 function cheatSheetPdf(title, html) {
@@ -100,7 +100,7 @@ async function uploadDocument(name, bytes) {
   return call('POST', '/uploads?purpose=document', form);
 }
 
-// ---------- seeding ----------
+// ---------- наповнення ----------
 async function findOrCreateSubject() {
   const existing = (await call('GET', '/admin/subjects')).find(
     (subject) => subject.title === CONTENT.subject.title,
@@ -215,7 +215,7 @@ try {
   console.log(`\nDone: "${CONTENT.subject.title}" is published.`);
 } finally {
   rmSync(workDir, { recursive: true, force: true });
-  // The temporary admin leaves; the content stays (its "created by" becomes empty).
+  // Тимчасовий адмін іде; контент лишається (його "створено ким" стає порожнім).
   try {
     sql(`DELETE FROM users WHERE email = '${ADMIN_EMAIL}';`);
   } catch (error) {

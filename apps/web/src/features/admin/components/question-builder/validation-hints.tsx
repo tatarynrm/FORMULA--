@@ -9,15 +9,15 @@ import type { ValidationProblem } from '../../types';
 
 interface ValidationHintsProps {
   problems: ValidationProblem[];
-  /** Turns the box red. Set after a save or publish attempt was blocked, so a new test does not start in red. */
+  /** Робить блок червоним. Ставиться після заблокованої спроби збереження чи публікації, щоб новий тест не стартував червоним. */
   emphasize: boolean;
-  /** Scrolls to the question (or form) a problem belongs to. */
+  /** Прокручує до питання (чи форми), до якого належить проблема. */
   onGoTo: (problem: ValidationProblem) => void;
 }
 
 /**
- * Everything that still has to be fixed before the test can be published (Ukrainian hints that
- * mirror the checks of the api). Items with a question open that question when clicked.
+ * Усе, що ще треба виправити, щоб тест можна було опублікувати (підказки українською, що
+ * дзеркалять перевірки api). Пункт із питанням відкриває це питання по кліку.
  */
 export function ValidationHints({ problems, emphasize, onGoTo }: ValidationHintsProps) {
   const copy = t.adminContent.validation;

@@ -3,13 +3,13 @@ import type { ChatSenderRole } from '@formula/shared';
 import type { StatusNotice, ThreadData, ThreadMessage } from '../types';
 import { dayKey, formatDayLabel } from './time';
 
-/** Messages of one sender closer than this are shown as one group (avatar and name once). */
+/** Повідомлення одного відправника ближче одне до одного за цей інтервал показуються як одна група (аватар і ім'я один раз). */
 const GROUP_GAP_MS = 5 * 60_000;
 
 export interface MessageGroup {
   kind: 'group';
   key: string;
-  /** Written by this side of the conversation (shown on the right). */
+  /** Написане цією стороною розмови (показується праворуч). */
   own: boolean;
   senderId: string | null;
   senderRole: ChatSenderRole;
@@ -34,8 +34,8 @@ export interface DaySection {
 type Entry = { at: number; message: ThreadMessage } | { at: number; notice: StatusNotice };
 
 /**
- * Splits the thread into days, and the messages of a day into groups: consecutive messages of
- * the same sender within five minutes. System rows (closed, reopened) break a group.
+ * Ділить тред на дні, а повідомлення дня на групи: підряд повідомлення одного відправника
+ * в межах п'яти хвилин. Системні рядки (закрито, відкрито знову) розривають групу.
  */
 export function buildTimeline(data: ThreadData, side: ChatSenderRole, now: number): DaySection[] {
   const entries: Entry[] = [
@@ -88,7 +88,7 @@ export function buildTimeline(data: ThreadData, side: ChatSenderRole, now: numbe
   return sections;
 }
 
-/** The last message written by this side: the one that carries the read receipt. */
+/** Останнє повідомлення цієї сторони: саме воно несе позначку про прочитання. */
 export function lastOwnMessage(data: ThreadData, side: ChatSenderRole): ThreadMessage | undefined {
   for (let index = data.messages.length - 1; index >= 0; index -= 1) {
     const message = data.messages[index];

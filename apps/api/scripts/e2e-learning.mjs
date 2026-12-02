@@ -1,6 +1,6 @@
-// End-to-end check of the whole learning API (content, files, tests, attempts, reviews, access).
-// It creates its own accounts and content in the dev database and removes them at the end.
-// Run: npm run test:e2e -w @formula/api   (the api must be running on :4000, Docker postgres up)
+// Наскрізна перевірка всього навчального API (контент, файли, тести, спроби, перевірки, доступ).
+// Створює власні акаунти й контент у dev-базі та видаляє їх наприкінці.
+// Запуск: npm run test:e2e -w @formula/api   (api має працювати на :4000, Docker postgres піднятий)
 import { execSync } from 'node:child_process';
 import { rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -40,7 +40,7 @@ class Client {
       if (value === '' || /Expires=Thu, 01 Jan 1970/i.test(line)) this.jar.delete(name);
       else this.jar.set(name, value);
     }
-    // An access token lives 15 minutes and a full run can take longer: renew once, like the web does.
+    // Access token живе 15 хвилин, а повний прогін може тривати довше: оновлюємо один раз, як це робить веб.
     if (
       response.status === 401 &&
       !retried &&
@@ -68,7 +68,7 @@ const png = Buffer.concat([
   Buffer.from('IHDR\0\0\0\x01\0\0\0\x01\x08\x02\0\0\0pretend'),
 ]);
 const pdf = Buffer.from('%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n');
-// "....ftypmp42" followed by filler so Range requests have something to slice.
+// "....ftypmp42", далі наповнювач, щоб запитам Range було що нарізати.
 const mp4 = Buffer.concat([
   Buffer.from([0, 0, 0, 0x18]),
   Buffer.from('ftypmp42'),
@@ -76,8 +76,8 @@ const mp4 = Buffer.concat([
 ]);
 
 /**
- * Reads Server-Sent Events from an open `GET /events` response until an event of `untilType`
- * arrives (or the time is up) and returns everything received.
+ * Читає Server-Sent Events з відкритої відповіді `GET /events`, доки не прийде подія типу `untilType`
+ * (або не вийде час), і повертає все отримане.
  */
 async function collectEvents(response, untilType, timeoutMs) {
   const reader = response.body.getReader();
@@ -196,7 +196,7 @@ try {
   const freeId = (
     await admin.post(`/admin/topics/${topic.id}/subtopics`, { title: 'Free intro', isFree: true })
   ).data.id;
-  // A subtopic has ONE test, so the situational test and the timer test get subtopics of their own.
+  // У підтеми ОДИН тест, тому ситуаційний тест і тест із таймером отримують власні підтеми.
   const sitSubId = (
     await admin.post(`/admin/topics/${topic.id}/subtopics`, {
       title: 'Case practice',
@@ -847,7 +847,7 @@ try {
     JSON.stringify(progress),
   );
   const courses = (await student.get('/progress/subjects')).data;
-  // The database may hold other published subjects (the numbers are global), so compare with the cards.
+  // У базі можуть бути інші опубліковані предмети (числа глобальні), тому порівнюємо з картками.
   check(
     'summary adds up the open and finished subtopics of all courses',
     progress.subtopicsTotal === courses.reduce((sum, c) => sum + c.subtopicsAccessible, 0) &&
@@ -956,7 +956,7 @@ try {
   );
 
   console.log('\n# Revoking access');
-  // An attempt is open while the access goes away: it must freeze, not carry on.
+  // Спроба відкрита, а доступ зникає: вона має заморозитися, а не йти далі.
   const open = (
     await student.post(`/tests/${choice.id}/attempts`, { timed: false, explanationsEnabled: false })
   ).data;
@@ -1286,7 +1286,7 @@ try {
   );
 
   console.log('\n# Live stream, support chat and the bell');
-  await student.get('/auth/me'); // renews the session if needed, so the stream gets fresh cookies
+  await student.get('/auth/me'); // оновлює сесію за потреби, тож потік отримує свіжі cookie
   const sseCookie = [...student.jar].map(([k, v]) => `${k}=${v}`).join('; ');
   const sseStream = await fetch(`${API}/events`, {
     headers: { cookie: sseCookie, accept: 'text/event-stream' },
@@ -1625,7 +1625,7 @@ try {
     name: 'E2E',
     surname: 'Guest',
     email: GUEST_EMAIL,
-    // Written the way people write it; the api stores it as +380 98 938 55 85.
+    // Записано так, як пишуть люди; api зберігає це як +380 98 938 55 85.
     phone: '098 938-55-85',
     text: TEXT,
     rating: 4,
@@ -1701,7 +1701,7 @@ try {
     JSON.stringify(summaryA),
   );
 
-  // The student gets a profile picture, so it can appear in a circle next to the testimonial.
+  // Студент отримує фото профілю, щоб воно могло з'явитися в колі поруч із відгуком.
   const avatarUpload = (await upload(student, 'avatar', png, 'image/png', 'me.png')).data;
   check(
     'the student sets an avatar',
@@ -1952,7 +1952,7 @@ try {
   console.log('\nSCRIPT ERROR', error);
 }
 
-// ---- cleanup ----
+// ---- очищення ----
 try {
   const sql = `DELETE FROM tests WHERE collection != 'subtopic' AND title = 'Bank of questions';
 DELETE FROM subjects WHERE title LIKE 'E2E Biochemistry%';
@@ -1969,7 +1969,7 @@ DELETE FROM users WHERE email LIKE 'e2e.%@example.com';
     stdio: ['pipe', 'pipe', 'pipe'],
   });
 
-  // The test uploads leave bytes on disk. When no file row is left, the dev storage holds only those.
+  // Тестові завантаження лишають байти на диску. Коли рядків файлів не лишилося, dev-сховище містить тільки їх.
   const left = execSync(
     'docker compose exec -T postgres psql -U formula -d formula -At -c "SELECT count(*) FROM files"',
     {

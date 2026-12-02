@@ -18,7 +18,7 @@ function toRecord(row: UserRow): UserRecord {
   };
 }
 
-/** Every read joins the profile, so the onboarding flag and the avatar are always known. */
+/** Кожне читання приєднує профіль, тож прапорець онбордингу й аватар відомі завжди. */
 const SELECT_USER = `
   SELECT u.*, p.onboarding_completed_at, p.avatar_file_id
   FROM users u
@@ -38,7 +38,7 @@ export class UsersRepository {
     return row ? toRecord(row) : null;
   }
 
-  /** Throws a pg unique violation (23505) when the email is already registered. */
+  /** Кидає pg unique violation (23505), якщо email уже зареєстровано. */
   async create(input: CreateUserInput): Promise<UserRecord> {
     const inserted = await this.database.queryOne<{ id: string }>(
       `INSERT INTO users (email, name, surname, password_hash, google_id)
@@ -60,7 +60,7 @@ export class UsersRepository {
     return row ? toRecord(row) : null;
   }
 
-  /** Ties an existing account (found by email) to the Google account that signed in. */
+  /** Прив'язує наявний акаунт (знайдений за email) до Google-акаунта, з якого ввійшли. */
   async linkGoogle(id: string, googleId: string): Promise<void> {
     await this.database.query('UPDATE users SET google_id = $2 WHERE id = $1', [id, googleId]);
   }

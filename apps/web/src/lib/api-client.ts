@@ -11,7 +11,7 @@ import { t } from '@/locales';
 
 import { env } from './env';
 
-/** Thrown for every non-success api response (and for network failures). */
+/** Кидається на кожну неуспішну відповідь api (і на помилки мережі). */
 export class ApiClientError extends Error {
   constructor(
     message: string,
@@ -26,15 +26,15 @@ export class ApiClientError extends Error {
 
 interface ApiFetchOptions extends Omit<RequestInit, 'body'> {
   body?: unknown;
-  /** Skip the silent session refresh on 401 (used by the auth endpoints themselves). */
+  /** Пропустити тихе оновлення сесії при 401 (так роблять самі auth endpoints). */
   skipRefresh?: boolean;
 }
 
-// Several requests can fail with 401 at once; they must share a single refresh call,
-// because the refresh token is rotated and a second call would be treated as token theft.
+// Кілька запитів можуть отримати 401 одночасно; вони мають ділити один виклик refresh,
+// бо refresh token ротується, і другий виклик сприйняли б як крадіжку токена.
 let refreshInFlight: Promise<boolean> | null = null;
 
-/** Renews the session cookies once. Also used by file uploads, which do not go through `apiFetch`. */
+/** Один раз оновлює session cookies. Його ж викликає завантаження файлів, яке не йде через `apiFetch`. */
 export function refreshSession(): Promise<boolean> {
   refreshInFlight ??= fetch(`${env.NEXT_PUBLIC_API_URL}/auth/refresh`, {
     method: 'POST',
@@ -54,7 +54,7 @@ async function send(path: string, options: ApiFetchOptions): Promise<Response> {
   try {
     return await fetch(`${env.NEXT_PUBLIC_API_URL}${path}`, {
       ...init,
-      // The session lives in httpOnly cookies set by the api.
+      // Сесія живе в httpOnly cookies, які ставить api.
       credentials: 'include',
       headers: {
         Accept: 'application/json',
@@ -91,15 +91,15 @@ async function request<T>(path: string, options: ApiFetchOptions): Promise<ApiSu
 }
 
 /**
- * Typed fetch wrapper for the Formula api. Unwraps `ApiSuccessResponse.data`, converts
- * `ApiErrorResponse` into `ApiClientError` and transparently refreshes an expired session once.
- * `path` is relative to the api base URL, e.g. `/auth/login`.
+ * Типізована обгортка fetch для api Formula. Розпаковує `ApiSuccessResponse.data`, перетворює
+ * `ApiErrorResponse` на `ApiClientError` і один раз непомітно оновлює протухлу сесію.
+ * `path` відносно базового URL api, напр. `/auth/login`.
  */
 export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): Promise<T> {
   return (await request<T>(path, options)).data;
 }
 
-/** Like `apiFetch`, for paginated endpoints: returns the items together with the pagination meta. */
+/** Як `apiFetch`, але для endpoint із пагінацією: повертає елементи разом із meta пагінації. */
 export async function apiFetchPage<T>(
   path: string,
   options: ApiFetchOptions = {},

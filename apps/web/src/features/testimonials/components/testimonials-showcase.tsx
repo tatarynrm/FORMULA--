@@ -10,17 +10,17 @@ import { t } from '@/locales';
 import { usePublicTestimonials } from '../hooks/use-testimonials';
 import { TestimonialCard } from './testimonial-card';
 
-/** Cards stacked in one scroll column. The number of columns follows from the number of testimonials. */
+/** Картки, складені в одну колонку зі скролом. Кількість колонок залежить від кількості відгуків. */
 const CARDS_PER_COLUMN = 2;
 
-/** The heading of the block when there is no carousel to carry it. */
+/** Заголовок блоку, коли немає каруселі, яка б його показала. */
 function Heading({ title }: { title: string }) {
   return <h2 className="text-h2 text-foreground">{title}</h2>;
 }
 
 /**
- * The published testimonials of the landing page, in columns of stacked cards that scroll
- * sideways. Loaded in the browser, so a new approval shows up without rebuilding the page.
+ * Опубліковані відгуки лендингу: колонки зі складених карток, які гортаються вбік.
+ * Вантажаться в браузері, тож новий схвалений відгук з'являється без перебудови сторінки.
  */
 export function TestimonialsShowcase({
   title,
@@ -72,7 +72,7 @@ export function TestimonialsShowcase({
     );
   }
 
-  // Masonry look from Figma: columns of stacked cards.
+  // Вигляд masonry з Figma: колонки зі складених карток.
   const columnCount = Math.ceil(items.length / CARDS_PER_COLUMN);
   const columns = Array.from({ length: columnCount }, (_, column) =>
     items.filter((_, index) => index % columnCount === column),

@@ -6,13 +6,13 @@ import { t } from '@/locales';
 
 interface AdminPageHeaderProps {
   title: ReactNode;
-  /** Shows a back arrow that links here. */
+  /** Показує стрілку назад із посиланням сюди. */
   backHref?: string;
   /** Right-aligned controls, usually the "Додати ..." button. */
   actions?: ReactNode;
 }
 
-/** Title row of the admin pages (Figma "page-title"): optional back arrow, title, action buttons. */
+/** Рядок заголовка сторінок адмінки (Figma «page-title»): необов'язкова стрілка назад, заголовок, кнопки дій. */
 export function AdminPageHeader({ title, backHref, actions }: AdminPageHeaderProps) {
   return (
     <header className="flex flex-wrap items-center justify-between gap-4">

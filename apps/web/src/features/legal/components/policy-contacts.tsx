@@ -18,13 +18,13 @@ interface PolicyContactsProps {
   authorityUrl: string;
 }
 
-// Placeholders in the dictionary look like "[...]", so they never match and stay plain text.
+// Плейсхолдери в словнику мають вигляд "[...]", тому не збігаються й лишаються звичайним текстом.
 const EMAIL_PATTERN = /^[^\s@[\]]+@[^\s@[\]]+\.[^\s@[\]]+$/;
 
 const LINK_CLASS =
   'text-foreground focus-visible:ring-ring hover:text-primary rounded-sm font-medium underline underline-offset-4 transition-colors outline-none focus-visible:ring-2';
 
-/** Closing card of a policy page: operator details and the supervisory authority. */
+/** Завершальна картка сторінки політики: дані оператора й наглядовий орган. */
 export function PolicyContacts(props: PolicyContactsProps) {
   const headingId = `${props.id}-title`;
   const rows = [

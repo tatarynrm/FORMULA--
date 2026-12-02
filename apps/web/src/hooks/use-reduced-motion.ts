@@ -10,7 +10,7 @@ function subscribe(onChange: () => void): () => void {
   return () => media.removeEventListener('change', onChange);
 }
 
-/** True when the visitor asked the OS for less motion. Always false on the server. */
+/** True, коли відвідувач попросив в ОС менше анімації. На сервері завжди false. */
 export function useReducedMotion(): boolean {
   return useSyncExternalStore(
     subscribe,

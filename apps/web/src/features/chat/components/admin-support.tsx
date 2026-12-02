@@ -13,14 +13,14 @@ import { AdminThreadPane, NoConversationSelected } from './admin-thread-pane';
 import { ConversationList } from './conversation-list';
 
 const PARAM = 'conversation';
-/** The id goes into an api path, so only a well-formed id is accepted from the url. */
+/** id потрапляє в шлях api, тому з url приймаємо лише коректно сформований id. */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * The admin support page: the inbox on the left (about 360 px wide) and the open conversation on
- * the right from the lg breakpoint; on smaller screens one of them at a time, with a back button
- * in the thread. The open conversation lives in the url (conversation query parameter), so a
- * notification can link straight to it.
+ * Сторінка підтримки в адмінці: зліва вхідні (завширшки близько 360 px), справа відкрита розмова,
+ * починаючи з breakpoint lg; на менших екранах по одному, із кнопкою "назад" у
+ * треді. Відкрита розмова живе в url (query-параметр conversation), тож сповіщення
+ * може вести просто до неї.
  */
 export function AdminSupport() {
   const router = useRouter();

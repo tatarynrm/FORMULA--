@@ -15,14 +15,14 @@ import { QuestionCard } from './question-card';
 interface QuestionBuilderProps {
   kind: TestKind;
   questions: DraftQuestion[];
-  /** Keys of the questions to outline in red (shown after a failed save or publish). */
+  /** Ключі питань, які обвести червоним (показується після невдалого збереження чи публікації). */
   invalidKeys: ReadonlySet<string>;
   dispatch: Dispatch<DraftAction>;
 }
 
 /**
- * The questions of a test: a counter with "add", then one card per question (edit, reorder,
- * delete). It has no heading of its own, so the page or section around it names it.
+ * Питання тесту: лічильник із «додати», потім по картці на питання (редагувати, переставляти,
+ * видаляти). Власного заголовка немає, тож його дає сторінка чи секція навколо.
  */
 export function QuestionBuilder({ kind, questions, invalidKeys, dispatch }: QuestionBuilderProps) {
   const copy = t.adminContent.testEditor.questions;

@@ -1,31 +1,31 @@
-/** Numbers on the student's home screen. */
+/** Числа на головному екрані студента. */
 export interface ProgressSummary {
-  /** Tests the student has finished at least once. */
+  /** Тести, які студент завершив принаймні раз. */
   testsPassed: number;
-  /** Average of the best result of every graded test, 0-100. `null` until there is one. */
+  /** Середнє з найкращих результатів по кожному тесту з оцінкою, 0-100. `null`, поки таких немає. */
   averagePercent: number | null;
-  /** Wrong answers in the latest finished attempt of each choice test: what is left to work through. */
+  /** Неправильні відповіді в останній завершеній спробі кожного тесту з вибором: те, що ще треба опрацювати. */
   mistakes: number;
-  /** Subtopics the student can open whose tests were all finished. */
+  /** Підтеми, які студент може відкрити і в яких усі тести завершено. */
   subtopicsDone: number;
-  /** Subtopics the student can open (free ones and the ones with granted access). */
+  /** Підтеми, які студент може відкрити (безкоштовні та ті, до яких видано доступ). */
   subtopicsTotal: number;
 }
 
-/** One course card on the student's home screen. */
+/** Одна картка курсу на головному екрані студента. */
 export interface SubjectProgress {
   subjectId: string;
   title: string;
   description: string | null;
   topicCount: number;
-  /** The whole subject was opened for the student (also covers subtopics added later). */
+  /** Студенту відкрито весь предмет (охоплює й підтеми, додані пізніше). */
   hasFullAccess: boolean;
-  /** All published subtopics of the subject. */
+  /** Усі опубліковані підтеми предмета. */
   subtopicsTotal: number;
-  /** Of those, the ones the student can open. */
+  /** З них ті, що студент може відкрити. */
   subtopicsAccessible: number;
-  /** Of those, the ones with every test finished. */
+  /** З них ті, де завершено всі тести. */
   subtopicsDone: number;
-  /** `subtopicsDone` of `subtopicsAccessible`, 0-100. */
+  /** `subtopicsDone` від `subtopicsAccessible`, 0-100. */
   percent: number;
 }

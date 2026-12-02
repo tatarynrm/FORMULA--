@@ -11,11 +11,11 @@ import { MessageText } from './message-text';
 interface MessageBubbleProps {
   message: ThreadMessage;
   own: boolean;
-  /** The last bubble of its group gets the "tail" corner. */
+  /** Остання бульбашка групи отримує кут із "хвостиком". */
   last: boolean;
 }
 
-/** One message: a picture, text, or both. A failed one offers to retry or drop it. */
+/** Одне повідомлення: картинка, текст або обидва. Невдале пропонує повторити чи прибрати. */
 export function MessageBubble({ message, own, last }: MessageBubbleProps) {
   const actions = useMessageListActions();
   const copy = t.chat.thread;

@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import { t } from '@/locales';
 
-// Mirrors the api limits from `@formula/shared`, with Ukrainian messages from the dictionary.
+// Відображає ліміти api з `@formula/shared`, з українськими повідомленнями зі словника.
 const { validation } = t.auth;
 const security = t.profile.security;
 
@@ -21,8 +21,8 @@ export const accountFormSchema = z.object({
 });
 
 /**
- * `requireCurrent` is false for an account created with Google that has no password yet: it sets
- * its first password without a current one (the api allows exactly that).
+ * `requireCurrent` має значення false для акаунта, створеного через Google, який ще без пароля:
+ * він задає перший пароль без поточного (api дозволяє саме це).
  */
 export const createPasswordFormSchema = (requireCurrent: boolean) =>
   z

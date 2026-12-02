@@ -5,8 +5,8 @@ import type { CreateUserInput, UserRecord } from './user.types.js';
 import { UsersRepository } from './users.repository.js';
 
 /**
- * Maps the internal record to the public shape (no password hash). A user row says nothing about
- * admin rights, so the caller passes the level it got from the access module (`null` = student).
+ * Перетворює внутрішній запис у публічну форму (без хеша пароля). Рядок користувача нічого не каже
+ * про права адміна, тож викликач передає рівень, який отримав від модуля access (`null` = студент).
  */
 export function toAuthUser(user: UserRecord, adminLevel: AdminLevel | null): AuthUser {
   return {

@@ -1,13 +1,13 @@
 /**
- * Attached to `request.user` after the access-token strategy validates a token. It deliberately has
- * no role: a token can be 15 minutes old, so rights are always read from the database
- * (see `AccessService`). The role claim inside the token is only a hint for the web proxy.
+ * Додається до `request.user`, коли стратегія access token перевірила token. Ролі тут навмисно
+ * немає: token може бути 15-хвилинної давності, тому права завжди читаються з бази
+ * (див. `AccessService`). Claim ролі всередині token лише підказка для веб-проксі.
  */
 export interface RequestUser {
   userId: string;
 }
 
-/** Attached to `request.user` after the refresh-token strategy validates a token. */
+/** Додається до `request.user`, коли стратегія refresh token перевірила token. */
 export interface RefreshPrincipal {
   userId: string;
   tokenId: string;

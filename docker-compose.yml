@@ -1,4 +1,4 @@
-# Local development services. The apps themselves run on the host via `npm run dev`.
+# Сервіси для локальної розробки. Самі застосунки запускаються на хості через `npm run dev`.
 name: formula-dev
 
 services:
@@ -34,7 +34,7 @@ services:
       timeout: 3s
       retries: 10
 
-  # Optional lightweight DB browser: http://localhost:8080 (server: postgres, user/db/password: formula)
+  # Необов'язковий легкий переглядач БД: http://localhost:8080 (server: postgres, user/db/password: formula)
   adminer:
     image: adminer:latest
     container_name: formula-adminer

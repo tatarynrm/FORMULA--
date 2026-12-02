@@ -22,7 +22,7 @@ import { AttemptsRepository } from '../attempts/attempts.repository.js';
 import { TestsService } from '../tests/tests.service.js';
 import { StudyRepository } from './study.repository.js';
 
-/** More than anyone needs by hand; stops a script from filling the table. */
+/** Більше, ніж будь-кому потрібно вручну; не дає скрипту заповнити таблицю. */
 const MAX_FOLDERS = 200;
 
 @Injectable()
@@ -34,7 +34,7 @@ export class StudyService {
     private readonly access: AccessService,
   ) {}
 
-  // ---- Saved ----
+  // ---- Збережене ----
 
   async overview(userId: string): Promise<SavedOverview> {
     const isAdmin = (await this.access.getContext(userId))?.role === 'admin';
@@ -49,7 +49,7 @@ export class StudyService {
   }
 
   async saveTest(userId: string, testId: string, folder: FolderChoice): Promise<void> {
-    // Only tests the student can see may be saved.
+    // Зберігати можна лише тести, які студент бачить.
     await this.tests.getForStudent(userId, testId);
     await this.repository.saveTest(userId, testId, await this.resolveFolder(userId, folder));
   }
@@ -123,7 +123,7 @@ export class StudyService {
     return this.repository.removeTopic(userId, id);
   }
 
-  // ---- Folders ----
+  // ---- Папки ----
 
   async renameFolder(userId: string, folderId: string, name: string): Promise<void> {
     const renamed = await this.unique('A folder with this name already exists', () =>
@@ -136,7 +136,7 @@ export class StudyService {
     return this.repository.deleteFolder(userId, folderId);
   }
 
-  // ---- Lists the team manages ----
+  // ---- Списки, якими керує команда ----
 
   listPresets(): Promise<FolderPreset[]> {
     return this.repository.listPresets();
@@ -173,9 +173,9 @@ export class StudyService {
     return this.repository.listDictionary();
   }
 
-  // ---- helpers ----
+  // ---- допоміжні ----
 
-  /** The folder to put an item into; creates it when the student picks a name for the first time. */
+  /** Папка, у яку класти елемент; створюється, коли студент уперше вибирає назву. */
   private async resolveFolder(userId: string, folder: FolderChoice): Promise<string | null> {
     if (!folder) return null;
 
@@ -197,7 +197,7 @@ export class StudyService {
   private async requireVisibleQuestion(userId: string, questionId: string) {
     const testId = await this.repository.testOfQuestion(questionId);
     if (!testId) throw new NotFoundException('Question not found');
-    // Throws 404 for a test the student may not see.
+    // Кидає 404 для тесту, якого студент не може бачити.
     return this.tests.getForStudent(userId, testId);
   }
 

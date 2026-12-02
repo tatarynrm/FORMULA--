@@ -2,12 +2,12 @@ export type TextPart =
   { kind: 'text'; value: string } | { kind: 'link'; value: string; href: string };
 
 const URL_PATTERN = /\b(?:https?:\/\/|www\.)[^\s<>"'«»]+/gi;
-/** Punctuation that usually ends a sentence rather than belongs to the address. */
+/** Розділові знаки, якими зазвичай закінчується речення, а не частина адреси. */
 const TRAILING = /[.,;:!?)\]]+$/;
 
 /**
- * Splits a message into plain text and links, so the text can be rendered as text (never as
- * html) with the addresses turned into anchors. Links without a scheme get `https://`.
+ * Розбиває повідомлення на звичайний текст і посилання, щоб текст виводився як текст (ніколи як
+ * html), а адреси ставали якорями. До посилань без схеми додається `https://`.
  */
 export function splitLinks(text: string): TextPart[] {
   const parts: TextPart[] = [];
@@ -16,7 +16,7 @@ export function splitLinks(text: string): TextPart[] {
   for (const match of text.matchAll(URL_PATTERN)) {
     const start = match.index;
     let value = match[0].replace(TRAILING, '');
-    // Keep a closing bracket when the address opened one: "(https://a.b/c)" vs "https://a.b/c(d)".
+    // Закриваючу дужку лишаємо, якщо адреса відкривала таку саму: "(https://a.b/c)" проти "https://a.b/c(d)".
     const opened = (value.match(/\(/g) ?? []).length;
     const closed = (value.match(/\)/g) ?? []).length;
     if (match[0][value.length] === ')' && opened > closed) value += ')';

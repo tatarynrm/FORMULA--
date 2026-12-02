@@ -11,13 +11,13 @@ export const messengerKeys = {
   bot: (provider: MessengerBot) => ['messengers', provider] as const,
 };
 
-/** A fallback while the live stream is down: how often to ask while a connection is being made. */
+/** Запасний варіант, поки живий потік не працює: як часто опитувати, поки триває підключення. */
 const WAITING_POLL_MS = 4000;
 
 /**
- * How a messenger bot is connected to this account. The api pushes `messenger.updated` when the
- * person finishes in the messenger (or changes something in another tab), so the card follows
- * without a reload; `waiting` adds a slow poll for the minutes between "open the bot" and "done".
+ * Як бот месенджера підключений до цього акаунта. api надсилає `messenger.updated`, коли
+ * людина завершує в месенджері (або щось змінює в іншій вкладці), тож картка слідує за цим
+ * без перезавантаження; `waiting` додає повільне опитування на ті хвилини між "відкрити бота" і "готово".
  */
 export function useMessengerBot(provider: MessengerBot, waiting = false) {
   const queryClient = useQueryClient();

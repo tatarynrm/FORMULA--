@@ -4,11 +4,11 @@ name: Deploy
 on:
   push:
     branches: [master]
-    # Documentation alone does not need a new build of the site.
+    # Для самої документації нова збірка сайту не потрібна.
     paths-ignore:
       - '**/*.md'
       - 'DEPLOY.html'
-  # The "Run workflow" button, to repeat a deploy by hand.
+  # Кнопка "Run workflow" для повторного деплою вручну.
   workflow_dispatch:
 
 permissions:
@@ -27,22 +27,22 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
-      # Tests that need a real database skip themselves without DATABASE_URL.
+      # Тести, яким потрібна справжня база, самі пропускаються без DATABASE_URL.
       - run: npm run test
 
   deploy:
     needs: check
     if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-24.04
-    # The server builds the images itself.
+    # Образи сервер збирає сам.
     timeout-minutes: 30
     environment: production
-    # One deploy at a time; a running one is never cut off in the middle.
+    # Один деплой за раз; той, що вже йде, ніколи не обривається посередині.
     concurrency:
       group: production
       cancel-in-progress: false
     steps:
-      # Plain ssh on purpose: no third-party action gets to see the key.
+      # Навмисно звичайний ssh: жодна стороння action не бачить ключа.
       - name: Deploy over SSH
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
@@ -63,8 +63,8 @@ jobs:
           (umask 077 && printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/deploy_key)
           printf '%s\n' "$SSH_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
 
-          # The server runs the command fixed in its authorized_keys (deploy/deploy.sh --pull),
-          # whatever is asked here. Without that restriction "deploy" is unknown and the job fails.
+          # Сервер виконує команду, зафіксовану в його authorized_keys (deploy/deploy.sh --pull),
+          # що б тут не просили. Без цього обмеження "deploy" невідомий, і job падає.
           ssh -i ~/.ssh/deploy_key -p "${SSH_PORT:-22}" \
             -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
             -o ServerAliveInterval=30 -o ServerAliveCountMax=10 \

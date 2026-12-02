@@ -4,7 +4,7 @@ import { t } from '@/locales';
 import { NewsComposer } from './news-composer';
 import { NewsHistory } from './news-history';
 
-/** `/admin/news`: write a news item for every student, then see what was sent before. */
+/** `/admin/news`: написати новину для всіх студентів і побачити, що було надіслано раніше. */
 export function NewsPage() {
   const copy = t.notifications.news;
 

@@ -15,7 +15,7 @@ function fromCookie(request: Request): string | null {
   return typeof value === 'string' ? value : null;
 }
 
-/** The refresh token is only ever accepted from its httpOnly cookie. */
+/** Refresh token приймається лише з його httpOnly cookie. */
 @Injectable()
 export class JwtRefreshStrategy extends PassportStrategy(Strategy, JWT_REFRESH_STRATEGY) {
   constructor(config: ConfigService<Env, true>) {

@@ -8,12 +8,13 @@ import type {
   CatalogSubtopic,
   SubjectGrant,
   SubtopicGrant,
+  VideoStatus,
 } from '@formula/shared';
 import { Injectable } from '@nestjs/common';
 
 import { DatabaseService } from '../database/database.service.js';
 
-// ---- Row types ----
+// ---- Типи рядків ----
 
 interface SubjectRow {
   id: string;
@@ -56,11 +57,18 @@ interface MaterialRow {
   id: string;
   kind: MaterialKind;
   title: string;
-  file_id: string;
-  original_name: string;
-  mime_type: string;
-  size_bytes: string;
   sort_order: number;
+  // Збережений файл (документи, старі відеофайли)...
+  file_id: string | null;
+  original_name: string | null;
+  mime_type: string | null;
+  size_bytes: string | null;
+  // ...або відео в Bunny Stream.
+  video_id: string | null;
+  video_status: VideoStatus | null;
+  video_progress: number | null;
+  video_duration: number | null;
+  video_size: string | null;
 }
 
 export interface StudentSubtopicRow {
@@ -82,20 +90,38 @@ export interface SubtopicContext {
   topicTitle: string;
   subjectId: string;
   subjectTitle: string;
-  /** Visible to students only when the subtopic, its topic and its subject are all published. */
+  /** Студентам видно лише тоді, коли підтема, її тема і її предмет усі опубліковані. */
   visible: boolean;
 }
 
 function toMaterial(row: MaterialRow): Material {
+  if (row.video_id && row.video_status) {
+    return {
+      id: row.id,
+      source: 'stream',
+      kind: 'video',
+      title: row.title,
+      sortOrder: row.sort_order,
+      video: {
+        id: row.video_id,
+        status: row.video_status,
+        progress: row.video_progress,
+        durationSeconds: row.video_duration,
+        sizeBytes: row.video_size === null ? null : Number(row.video_size),
+      },
+    };
+  }
+
   return {
     id: row.id,
+    source: 'file',
     kind: row.kind,
     title: row.title,
-    fileId: row.file_id,
-    fileName: row.original_name,
-    mimeType: row.mime_type,
-    sizeBytes: Number(row.size_bytes),
     sortOrder: row.sort_order,
+    fileId: row.file_id ?? '',
+    fileName: row.original_name ?? '',
+    mimeType: row.mime_type ?? '',
+    sizeBytes: Number(row.size_bytes ?? 0),
   };
 }
 
@@ -117,15 +143,19 @@ const SUBTOPIC_COUNTS = `
   (SELECT count(*) FROM tests t WHERE t.subtopic_id = s.id) AS test_count`;
 
 const MATERIAL_SELECT = `
-  SELECT m.id, m.kind, m.title, m.file_id, f.original_name, f.mime_type, f.size_bytes, m.sort_order
+  SELECT m.id, m.kind, m.title, m.sort_order,
+         m.file_id, f.original_name, f.mime_type, f.size_bytes,
+         v.id AS video_id, v.status AS video_status, v.progress AS video_progress,
+         v.duration_seconds AS video_duration, v.size_bytes AS video_size
   FROM materials m
-  JOIN files f ON f.id = m.file_id`;
+  LEFT JOIN files f ON f.id = m.file_id
+  LEFT JOIN videos v ON v.id = m.video_id`;
 
 @Injectable()
 export class CatalogRepository {
   constructor(private readonly database: DatabaseService) {}
 
-  // ---- Subjects ----
+  // ---- Предмети ----
 
   async listSubjects(): Promise<AdminSubject[]> {
     const rows = await this.database.query<SubjectRow>(
@@ -183,7 +213,7 @@ export class CatalogRepository {
     );
   }
 
-  // ---- Topics ----
+  // ---- Теми ----
 
   async listTopics(subjectId: string): Promise<AdminTopic[]> {
     const topics = await this.database.query<TopicRow>(
@@ -238,7 +268,7 @@ export class CatalogRepository {
     );
   }
 
-  // ---- Subtopics ----
+  // ---- Підтеми ----
 
   async createSubtopic(topicId: string, title: string, isFree: boolean): Promise<string | null> {
     const row = await this.database.queryOne<{ id: string }>(
@@ -280,7 +310,7 @@ export class CatalogRepository {
     );
   }
 
-  /** A subtopic with its topic and subject, whatever their status. */
+  /** Підтема разом зі своєю темою і предметом, незалежно від їхнього статусу. */
   async findSubtopicContext(
     id: string,
   ): Promise<(SubtopicContext & { materialCount: number; testCount: number }) | null> {
@@ -315,7 +345,7 @@ export class CatalogRepository {
     };
   }
 
-  // ---- Materials ----
+  // ---- Матеріали ----
 
   async listMaterials(subtopicId: string): Promise<Material[]> {
     const rows = await this.database.query<MaterialRow>(
@@ -325,7 +355,7 @@ export class CatalogRepository {
     return rows.map(toMaterial);
   }
 
-  /** Adds a material only if the file exists and has the matching purpose (video / document). */
+  /** Додає матеріал, лише якщо файл існує і має відповідне призначення (відео / документ). */
   async createMaterial(input: {
     subtopicId: string;
     kind: MaterialKind;
@@ -362,17 +392,22 @@ export class CatalogRepository {
     );
   }
 
-  /** Deletes the material and returns the id of its file (to clean the file up), or `null` if it was not there. */
-  async deleteMaterial(id: string): Promise<string | null> {
-    const row = await this.database.queryOne<{ file_id: string }>(
-      'DELETE FROM materials WHERE id = $1 RETURNING file_id',
+  /**
+   * Видаляє матеріал і повертає, що він використовував (файл або відео Bunny), щоб це
+   * прибрати. Якщо матеріалу не було, поверне null.
+   */
+  async deleteMaterial(
+    id: string,
+  ): Promise<{ fileId: string | null; videoId: string | null } | null> {
+    const row = await this.database.queryOne<{ file_id: string | null; video_id: string | null }>(
+      'DELETE FROM materials WHERE id = $1 RETURNING file_id, video_id',
       [id],
     );
-    return row?.file_id ?? null;
+    return row ? { fileId: row.file_id, videoId: row.video_id } : null;
   }
 
-  // ---- Order (admin) ----
-  // Each statement renumbers the given ids 10, 20, 30... in the order sent, only inside their parent.
+  // ---- Порядок (адмін) ----
+  // Кожен запит перенумеровує передані id як 10, 20, 30... у порядку надсилання, лише в межах свого батька.
 
   async reorderSubjects(ids: string[]): Promise<void> {
     await this.database.query(
@@ -410,9 +445,9 @@ export class CatalogRepository {
     );
   }
 
-  // ---- Student catalog ----
+  // ---- Каталог студента ----
 
-  /** Published subjects with published topics and subtopics. `isAdmin` opens everything for previews. */
+  /** Опубліковані предмети з опублікованими темами й підтемами. `isAdmin` відкриває все для прев'ю. */
   async findPublishedTree(
     userId: string,
     isAdmin: boolean,
@@ -469,7 +504,7 @@ export class CatalogRepository {
     return row?.ok ?? false;
   }
 
-  // ---- Access grants (admin) ----
+  // ---- Надання доступу (адмін) ----
 
   async listGrants(userId: string): Promise<SubtopicGrant[]> {
     const rows = await this.database.query<{
@@ -540,7 +575,7 @@ export class CatalogRepository {
     }));
   }
 
-  /** Opens a whole subject (all its subtopics, also the ones added later). */
+  /** Відкриває предмет цілком (усі його підтеми, також ті, що додадуть пізніше). */
   async grantSubject(userId: string, subjectId: string, grantedBy: string): Promise<boolean> {
     const rows = await this.database.query(
       `INSERT INTO subject_access (user_id, subject_id, granted_by)
@@ -559,7 +594,7 @@ export class CatalogRepository {
     ]);
   }
 
-  /** Flat list for the "give access" picker. */
+  /** Плаский список для вибору "дати доступ". */
   async listAllSubtopics(): Promise<CatalogSubtopic[]> {
     const rows = await this.database.query<{
       id: string;
@@ -589,9 +624,9 @@ export class CatalogRepository {
   }
 
   /**
-   * Makes the individual subtopic grants of a student exactly `subtopicIds`: missing ones are
-   * added, the others removed, in one transaction. Unknown ids are ignored. Grants on whole
-   * subjects are not touched.
+   * Робить окремі доступи студента до підтем рівно такими, як `subtopicIds`: відсутні додаються,
+   * решта прибираються, усе в одній транзакції. Невідомі id ігноруються. Доступи до цілих
+   * предметів не чіпаються.
    */
   async setGrants(userId: string, subtopicIds: string[], grantedBy: string): Promise<void> {
     await this.database.transaction(async (tx) => {

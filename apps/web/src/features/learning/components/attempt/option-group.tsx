@@ -9,22 +9,22 @@ import { type OptionVisualState, OptionButton } from './option-item';
 
 interface OptionGroupProps {
   question: StudentQuestion;
-  /** Id of the element that names the group (the question text). */
+  /** Id елемента, що називає групу (текст питання). */
   labelId: string;
-  /** Id of the hint that says whether one or several options can be chosen. */
+  /** Id підказки, яка каже, чи можна обрати один варіант, чи кілька. */
   hintId: string;
   selected: readonly string[];
-  /** Explanation mode: set once the answer is final; right and wrong options are then marked. */
+  /** Режим пояснень: виставляється, коли відповідь остаточна; тоді правильні й неправильні варіанти позначаються. */
   feedback: AnswerFeedback | null;
-  /** An answer is being sent, so the options wait. */
+  /** Відповідь надсилається, тож варіанти чекають. */
   busy: boolean;
   onToggle: (optionId: string) => void;
 }
 
 /**
- * The options of one question: radio buttons when one answer is right, checkboxes when several are.
- * They are buttons with radio/checkbox semantics on purpose: in explanation mode a click is a final
- * answer, so arrow keys only move the focus and Space or Enter chooses.
+ * Варіанти одного питання: radio-кнопки, коли правильна одна відповідь, чекбокси, коли кілька.
+ * Це навмисно кнопки із семантикою radio/checkbox: у режимі пояснень клік це остаточна
+ * відповідь, тому стрілки лише рухають фокус, а обирає Space або Enter.
  */
 export function OptionGroup({
   question,

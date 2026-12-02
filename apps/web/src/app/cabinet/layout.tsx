@@ -9,14 +9,14 @@ import { t } from '@/locales';
 
 export const metadata: Metadata = {
   title: { default: t.cabinet.nav.home, template: `%s | ${t.brand.name}` },
-  // Private area: never show in search results.
+  // Приватна зона: ніколи не показувати в пошуковій видачі.
   robots: { index: false, follow: false },
 };
 
-// Access is gated by `proxy.ts` (cookie present) and `SessionGuard` (session still valid).
-// `StartTestProvider` hosts the one "start a test" dialog that every list and result can open.
-// `RealtimeProvider` keeps the live stream (notifications, chat) open for the whole cabinet.
-// `AccessUnlockDialog` celebrates a subject or subtopic the admin has just opened, on any page.
+// Доступ перевіряють `proxy.ts` (є cookie) і `SessionGuard` (сесія ще дійсна).
+// `StartTestProvider` тримає єдиний діалог "розпочати тест", який можуть відкрити будь-який список і результат.
+// `RealtimeProvider` тримає живий потік (сповіщення, чат) відкритим у всьому кабінеті.
+// `AccessUnlockDialog` вітає зі щойно відкритим адміном предметом чи підтемою, на будь-якій сторінці.
 export default function CabinetLayout({ children }: { children: ReactNode }) {
   return (
     <RealtimeProvider>

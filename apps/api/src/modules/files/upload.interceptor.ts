@@ -20,8 +20,8 @@ export function parsePurpose(value: unknown): FilePurpose | null {
 }
 
 /**
- * Receives one multipart file (field `file`) into a temp directory. The upload purpose comes from
- * the `purpose` query parameter, so the size and type limits are known before the file is read.
+ * Приймає один multipart-файл (поле `file`) у тимчасову теку. Призначення завантаження береться з
+ * query-параметра `purpose`, тож ліміти розміру й типу відомі ще до читання файлу.
  */
 @Injectable()
 export class UploadInterceptor implements NestInterceptor {
@@ -42,7 +42,7 @@ export class UploadInterceptor implements NestInterceptor {
     const upload = multer({
       storage: multer.diskStorage({
         destination: tempDir,
-        // Random name, and no extension from the client beyond a short safe one.
+        // Випадкове ім'я, а розширення від клієнта лише коротке безпечне.
         filename: (_req, file, callback) =>
           callback(
             null,
@@ -79,7 +79,7 @@ export class UploadInterceptor implements NestInterceptor {
   }
 }
 
-/** Where a committed file is stored, spread over month folders so no directory grows huge. */
+/** Де зберігається підтверджений файл: розкладений по теках за місяцями, щоб жодна тека не розрослась. */
 export function buildStorageKey(fileId: string, originalName: string): string {
   const now = new Date();
   const month = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}`;

@@ -31,8 +31,8 @@ interface StartTestDialogProps {
 }
 
 /**
- * The question before every new attempt: show explanations after each answer or only at the end, and
- * (when the admin set a time limit) accept the limit or take the test without one.
+ * Питання перед кожною новою спробою: показувати пояснення після кожної відповіді чи лише в кінці
+ * і (якщо адмін поставив ліміт часу) прийняти ліміт або пройти тест без нього.
  */
 export function StartTestDialog({ request, onClose }: StartTestDialogProps) {
   return (
@@ -73,7 +73,7 @@ function StartTestContent({
     ? EXAM_COLLECTIONS.includes(data.collection) && data.kind === 'choice'
     : false;
   const exam = examCapable && mode === 'exam';
-  // Booklets and AMPS can be practised against the clock even without a limit of their own.
+  // Буклети й AMPS можна тренувати на час, навіть якщо власного ліміту в них немає.
   const timeLimit = data?.timeLimitSeconds ?? (examCapable ? EXAM_SECONDS : null);
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -85,7 +85,7 @@ function StartTestContent({
         testId: data.id,
         mode: exam ? 'exam' : 'practice',
         timed: exam || (timeLimit !== null && timed),
-        // Written answers have no feedback to show; an exam shows it only at the end.
+        // У письмових відповідей немає фідбеку, який можна показати; екзамен показує його лише в кінці.
         explanationsEnabled: !exam && !situational && explanations,
       },
       {

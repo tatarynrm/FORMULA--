@@ -2,10 +2,10 @@ import { AUTH_COOKIES } from '@formula/shared';
 import { JwtService } from '@nestjs/jwt';
 
 /**
- * Decides whose bucket a request counts against. A signed-in student counts against their own
- * account, so a whole classroom behind one school IP does not use up a shared limit. Everyone else
- * (anonymous, or a token that is expired or forged) counts against the IP address, so the token is
- * never trusted without verifying its signature.
+ * Визначає, чий bucket враховує запит. Студент, що увійшов, рахується за власним акаунтом,
+ * тож цілий клас за одним шкільним IP не вичерпує спільний ліміт. Усі інші
+ * (анонімні або з token, який прострочений чи підроблений) рахуються за IP-адресою, тому token
+ * ніколи не береться на віру без перевірки підпису.
  */
 export function createUserAwareTracker(accessSecret: string) {
   const jwt = new JwtService();
@@ -23,7 +23,7 @@ export function createUserAwareTracker(accessSecret: string) {
           return `user:${payload.sub}`;
         }
       } catch {
-        // Expired or forged: fall back to the address below.
+        // Прострочений чи підроблений: переходимо до адреси нижче.
       }
     }
 

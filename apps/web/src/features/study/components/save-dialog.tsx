@@ -26,7 +26,7 @@ import { useSavedOverview } from '../hooks/use-study';
 interface SaveDialogProps {
   open: boolean;
   onClose: () => void;
-  /** Saves into the chosen folder (`null`: without one). The dialog closes when it resolves. */
+  /** Зберігає у вибрану папку (`null`: без неї). Діалог закривається, коли це завершується. */
   onSave: (folder: FolderChoice) => Promise<unknown>;
 }
 
@@ -37,7 +37,7 @@ interface SaveDialogProps {
 export function SaveDialog({ open, onClose, onSave }: SaveDialogProps) {
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-      {/* The content mounts anew every time, so the dialog always starts at the first step. */}
+      {/* Вміст монтується наново щоразу, тож діалог завжди починається з першого кроку. */}
       {open ? <SaveSteps onClose={onClose} onSave={onSave} /> : null}
     </Dialog>
   );
@@ -72,7 +72,7 @@ function SaveSteps({ onClose, onSave }: Omit<SaveDialogProps, 'open'>) {
 
   function createOwn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    // The dialog may sit inside another form or a clickable card.
+    // Діалог може стояти всередині іншої форми або клікабельної картки.
     event.stopPropagation();
     const trimmed = name.trim();
     if (group && trimmed) void save({ group, name: trimmed });

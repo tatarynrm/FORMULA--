@@ -26,7 +26,7 @@ import { TopicTree } from './topic-tree';
 
 type OpenDialog = 'edit' | 'add-topic';
 
-/** One subject: its title, status, description and the tree of topics and subtopics. */
+/** Один предмет: заголовок, статус, опис і дерево тем та підтем. */
 export function SubjectEditor({ id }: { id: string }) {
   const copy = t.adminContent;
   const router = useRouter();

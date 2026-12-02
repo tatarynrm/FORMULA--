@@ -1,12 +1,12 @@
 import { cn } from '@/lib/utils';
 
 interface ErrorNoticeProps {
-  /** Nothing is rendered while there is no message. */
+  /** Нічого не рендериться, поки немає повідомлення. */
   message: string | null | undefined;
   className?: string;
 }
 
-/** Inline error box. `role="alert"` makes screen readers announce it when it appears. */
+/** Рядок помилки в потоці. `role="alert"` змушує скрінрідери озвучити його, коли він з'являється. */
 export function ErrorNotice({ message, className }: ErrorNoticeProps) {
   if (!message) return null;
 

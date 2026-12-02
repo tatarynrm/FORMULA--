@@ -30,7 +30,7 @@ export interface SubtopicInput {
 
 export interface SubtopicPatch {
   title?: string;
-  /** Rich text from the editor; the api sanitizes it. */
+  /** Rich text з редактора; api його санітизує. */
   descriptionHtml?: string;
   isFree?: boolean;
   status?: ContentStatus;
@@ -39,11 +39,11 @@ export interface SubtopicPatch {
 export interface MaterialInput {
   kind: MaterialKind;
   title: string;
-  /** Id returned by `POST /uploads` (the purpose must match the kind). */
+  /** Id, який повертає `POST /uploads` (purpose має відповідати типу). */
   fileId: string;
 }
 
-/** Subjects, topics, subtopics and their materials. The api needs the `subjects` section. */
+/** Предмети, теми, підтеми та їхні матеріали. Api потребує секції `subjects`. */
 export const catalogApi = {
   listSubjects: () => apiFetch<AdminSubject[]>('/admin/subjects'),
   getSubject: (id: string) => apiFetch<AdminSubjectTree>(`/admin/subjects/${id}`),
@@ -75,7 +75,7 @@ export const catalogApi = {
   deleteSubtopic: (id: string) =>
     apiFetch<{ deleted: true }>(`/admin/subtopics/${id}`, { method: 'DELETE' }),
 
-  // Ordering: `ids` are the ids of ALL siblings in the new order.
+  // Порядок: `ids` це id УСІХ сусідніх елементів у новому порядку.
   reorderSubjects: (ids: string[]) =>
     apiFetch<{ ordered: true }>('/admin/subjects/order', { method: 'PUT', body: { ids } }),
   reorderTopics: (subjectId: string, ids: string[]) =>

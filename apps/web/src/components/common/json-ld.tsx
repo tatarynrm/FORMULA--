@@ -2,7 +2,7 @@ interface JsonLdProps {
   data: Record<string, unknown>;
 }
 
-/** Structured data for search engines. `<` is escaped so the JSON can never close the script tag. */
+/** Структуровані дані для пошукових систем. `<` екранується, щоб JSON не міг закрити тег script. */
 export function JsonLd({ data }: JsonLdProps) {
   return (
     <script

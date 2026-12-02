@@ -19,7 +19,7 @@ const isSectionKey = (key: string): key is SiteSectionKey =>
 export class SiteContentService {
   constructor(private readonly repository: SiteContentRepository) {}
 
-  /** The changed sections, for the public site. No names or dates: anyone may read this. */
+  /** Змінені секції для публічного сайту. Без імен і дат: це може читати будь-хто. */
   async listPublic(): Promise<SiteContentOverrides> {
     const result: SiteContentOverrides = {};
     for (const record of await this.repository.findAll()) {
@@ -55,7 +55,7 @@ export class SiteContentService {
     return this.listForAdmin();
   }
 
-  /** Back to the default text. Not an error when the section was never changed. */
+  /** Повертає стандартний текст. Не помилка, якщо секцію ніколи не змінювали. */
   async reset(key: string): Promise<AdminSiteContent> {
     await this.repository.remove(this.requireSection(key).key);
     return this.listForAdmin();

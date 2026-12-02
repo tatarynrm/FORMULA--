@@ -28,14 +28,14 @@ import { t } from '@/locales';
 
 interface MenuItemDialogProps {
   audience: MenuAudience;
-  /** `null` adds a new item. */
+  /** `null` додає новий елемент. */
   item: MenuItemAdmin | null;
   onClose: () => void;
-  /** Called with the new item when it is a page, so its text can be written right away. */
+  /** Викликається з новим елементом, якщо це сторінка, щоб одразу можна було писати її текст. */
   onPageCreated?: (item: MenuItemAdmin) => void;
 }
 
-/** Create or edit one menu item: name, what it opens (a link or a page with text) and icon. */
+/** Створити чи змінити один пункт меню: назву, що він відкриває (посилання чи сторінку з текстом) та іконку. */
 export function MenuItemDialog({ audience, item, onClose, onPageCreated }: MenuItemDialogProps) {
   const copy = t.admin.menu.dialog;
   const editing = item !== null;
@@ -47,7 +47,7 @@ export function MenuItemDialog({ audience, item, onClose, onPageCreated }: MenuI
   const [kind, setKind] = useState<MenuItemKind>(item?.kind ?? 'link');
 
   const mutation = editing ? update : create;
-  // The address of a page is made by the api and never changes.
+  // Адресу сторінки створює api, і вона ніколи не змінюється.
   const needsHref = kind === 'link';
 
   function submit() {

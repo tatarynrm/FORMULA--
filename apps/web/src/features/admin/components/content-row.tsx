@@ -15,32 +15,32 @@ import { StatusBadge } from './status-badge';
 
 interface ContentRowProps {
   title: string;
-  /** Makes the title a link to the editor of this item. */
+  /** Робить заголовок посиланням на редактор цього елемента. */
   href?: string;
   status?: ContentStatus;
-  /** Line under the title: counters, free / paid pill, test kind. */
+  /** Рядок під заголовком: лічильники, пілюля безкоштовно / платно, тип тесту. */
   meta?: ReactNode;
-  /** Shows the pencil next to the title; it opens the rename dialog. */
+  /** Показує олівець біля заголовка; він відкриває діалог перейменування. */
   onRename?: () => void;
-  /** The drag grip (`<DragHandle />`) at the start of the row, when the row can be reordered. */
+  /** Ручка перетягування (`<DragHandle />`) на початку рядка, коли рядок можна переставляти. */
   handle?: ReactNode;
-  /** Shows the "+" button (add a nested item). */
+  /** Показує кнопку «+» (додати вкладений елемент). */
   onAdd?: () => void;
   /** Accessible name of the "+" button, e.g. "Додати підтему". */
   addLabel?: string;
-  /** Items of the kebab menu; the menu is hidden when there are none. */
+  /** Пункти kebab-меню; без них меню приховане. */
   actions?: RowAction[];
-  /** Nested rows; makes the row expandable. */
+  /** Вкладені рядки; робить рядок розкривним. */
   children?: ReactNode;
-  /** Nested rows are drawn smaller and indented. */
+  /** Вкладені рядки менші й з відступом. */
   nested?: boolean;
-  /** Whether the nested rows are shown at first; the lifted copy of a dragged row starts closed. */
+  /** Чи показані вкладені рядки спочатку; піднята копія перетягуваного рядка стартує закритою. */
   defaultOpen?: boolean;
 }
 
 /**
- * One row of an admin list (topic, subtopic, base, booklet, AMPS test): title with an edit icon,
- * status pill, optional "+", expand toggle and the kebab menu. Matches the Figma "course-card" rows.
+ * Один рядок адмінського списку (тема, підтема, база, буклет, тест AMPS): заголовок з іконкою редагування,
+ * пілюля статусу, необов'язковий «+», перемикач розкриття й kebab-меню. Відповідає рядкам «course-card» у Figma.
  */
 export function ContentRow({
   title,

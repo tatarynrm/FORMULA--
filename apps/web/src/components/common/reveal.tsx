@@ -8,17 +8,17 @@ import { cn } from '@/lib/utils';
 interface RevealProps {
   children: ReactNode;
   className?: string;
-  /** Delay in ms before the block animates in (single-block mode). */
+  /** Затримка в мс перед появою блоку (режим одного блоку). */
   delay?: number;
-  /** Animate the direct children one after another instead of the block itself. */
+  /** Анімувати прямі дочірні елементи по черзі, а не сам блок. */
   group?: boolean;
   as?: ElementType;
 }
 
 /**
- * Fades and lifts its content in when it scrolls into view. The animation itself lives in
- * globals.css (`.reveal`, `[data-reveal-group]`), so it is skipped for visitors who prefer
- * reduced motion and the content stays visible when scripting is off.
+ * Плавно з'являється й піднімається, коли його контент прокручується у видиму область. Сама анімація
+ * лежить у globals.css (`.reveal`, `[data-reveal-group]`), тож її пропускають ті, хто просить
+ * менше руху, а без скриптів контент лишається видимим.
  */
 export function Reveal({
   children,

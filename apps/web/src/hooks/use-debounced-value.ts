@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-/** Follows `value` with a delay, so typing in a search box does not fire a request per key. */
+/** Іде за `value` із затримкою, щоб набір у полі пошуку не слав запит на кожну клавішу. */
 export function useDebouncedValue<T>(value: T, delayMs: number): T {
   const [debounced, setDebounced] = useState(value);
 

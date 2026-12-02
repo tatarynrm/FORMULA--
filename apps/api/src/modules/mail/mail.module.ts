@@ -5,8 +5,8 @@ import { MailRepository } from './mail.repository.js';
 import { MailService } from './mail.service.js';
 
 /**
- * Global: auth (welcome email) and notifications (news) send mail without importing the module.
- * Without `RESEND_API_KEY` and `MAIL_FROM` it is dormant.
+ * Глобальний: auth (вітальний лист) і notifications (новини) надсилають пошту без імпорту модуля.
+ * Без `RESEND_API_KEY` і `MAIL_FROM` він неактивний.
  */
 @Global()
 @Module({

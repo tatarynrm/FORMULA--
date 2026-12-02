@@ -9,22 +9,22 @@ import type { ThreadData, ThreadScope } from '../types';
 import { patchConversation } from '../utils/conversation-cache';
 import { markRead, unreadCount } from '../utils/thread-cache';
 
-/** A short pause, so a burst of incoming messages is acknowledged with one request. */
+/** Коротка пауза, щоб пачка вхідних повідомлень підтверджувалась одним запитом. */
 const DEBOUNCE_MS = 400;
 
 const otherSide = (scope: ThreadScope) => (scope.side === 'student' ? 'support' : 'student');
 
 /**
- * Tells the api that the messages of the other side were read: when the thread is on screen,
- * the tab is visible and the window has focus, and there is something unread. Runs again when
- * the window gets focus or a new message arrives.
+ * Повідомляє api, що повідомлення іншої сторони прочитано: коли тред на екрані, вкладка видима,
+ * вікно має фокус і є щось непрочитане. Спрацьовує знову, коли вікно отримує фокус або приходить
+ * нове повідомлення.
  */
 export function useMarkRead(scope: ThreadScope, data: ThreadData | undefined): void {
   const queryClient = useQueryClient();
   const inFlight = useRef(false);
   const unread = data ? unreadCount(data, otherSide(scope)) : 0;
-  // The id of the newest unread message: a new arrival re-arms the effect even when the count is equal
-  // (one was read elsewhere while another came in).
+  // Id найновішого непрочитаного повідомлення: нове надходження заново запускає ефект, навіть коли
+  // кількість та сама (одне прочитали деінде, а інше прийшло).
   const newestUnreadId = data?.messages.findLast(
     (message) => message.senderRole === otherSide(scope) && message.readAt === null,
   )?.id;
@@ -58,7 +58,7 @@ export function useMarkRead(scope: ThreadScope, data: ThreadData | undefined): v
         // The counter in the menu next to «Підтримка» counts these messages.
         void queryClient.invalidateQueries({ queryKey: notificationKeys.summary });
       } catch {
-        // Not acknowledged: the next focus or message tries again.
+        // Не підтверджено: наступний фокус чи повідомлення спробує ще раз.
       } finally {
         inFlight.current = false;
       }

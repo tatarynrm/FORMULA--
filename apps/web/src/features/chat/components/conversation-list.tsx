@@ -43,9 +43,9 @@ function ListSkeleton() {
 }
 
 /**
- * The inbox: search, "open / closed", and one row per student, newest activity first. The rows
- * are kept live by `useInboxRealtime` (mounted by the page), so a new message moves its row to
- * the top with an unread badge without a reload.
+ * Вхідні: пошук, "відкриті / закриті" і по одному рядку на студента, найновіша активність угорі. Рядки
+ * тримає живими `useInboxRealtime` (його монтує сторінка), тож нове повідомлення піднімає свій рядок
+ * нагору з бейджем непрочитаного без перезавантаження.
  */
 export function ConversationList({
   status,

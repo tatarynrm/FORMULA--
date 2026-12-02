@@ -13,7 +13,7 @@ import { t } from '@/locales';
 import { useAdminTests } from '../hooks/use-admin-tests';
 import { Field, FieldHint } from './field';
 
-/** How a base, booklet or AMPS test is filed; every value is the text of the form ('' = none). */
+/** Як класифіковано тест бази, буклета чи AMPS; кожне значення це текст форми ('' = немає). */
 export interface Classification {
   category: string;
   year: string;
@@ -34,7 +34,7 @@ interface SelectFieldProps {
 
 function SelectField({ label, value, options, onChange }: SelectFieldProps) {
   const id = useId();
-  // A value that left the list since the test was saved must not silently disappear.
+  // Значення, що зникло зі списку після збереження тесту, не повинно мовчки пропадати.
   const known = value === '' || options.some((option) => option.value === value);
 
   return (
@@ -58,7 +58,7 @@ function SelectField({ label, value, options, onChange }: SelectFieldProps) {
   );
 }
 
-/** Bases: subject and topic. Booklets and AMPS: category, year, specialty and day. */
+/** Бази: предмет і тема. Буклети та AMPS: категорія, рік, спеціальність і день. */
 export function ClassificationFields({
   collection,
   value,

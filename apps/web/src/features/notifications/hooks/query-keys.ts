@@ -12,23 +12,23 @@ export type NotificationListData = InfiniteData<NotificationPage, number>;
 
 export const notificationKeys = {
   all: ['notifications'] as const,
-  /** Prefix of every list (the full feed and the unread-only feed). */
+  /** Префікс усіх списків (повна стрічка й лише непрочитані). */
   lists: ['notifications', 'list'] as const,
-  /** One infinite list per filter; the bell shows the head of the full one. */
+  /** Один нескінченний список на фільтр; дзвіночок показує початок повного. */
   list: (unreadOnly: boolean) => ['notifications', 'list', { unread: unreadOnly }] as const,
   summary: ['notifications', 'summary'] as const,
-  /** Admin news history (`/admin/news`). */
+  /** Історія новин для адмінів (`/admin/news`). */
   news: ['admin', 'news'] as const,
 };
 
-/** A 4xx answer will not change by asking again; only network and server errors are worth a retry. */
+/** Відповідь 4xx не зміниться від повторного запиту; повторювати варто лише мережеві й серверні помилки. */
 export function retryOnServerError(failureCount: number, error: unknown): boolean {
   const clientError =
     error instanceof ApiClientError && error.statusCode >= 400 && error.statusCode < 500;
   return !clientError && failureCount < 1;
 }
 
-/** Updates the unread count of the cached summary (no-op when the summary was never loaded). */
+/** Оновлює кількість непрочитаних у закешованому зведенні (нічого не робить, якщо зведення не вантажилось). */
 export function setUnreadCount(
   queryClient: QueryClient,
   update: number | ((current: number) => number),
@@ -41,8 +41,8 @@ export function setUnreadCount(
 }
 
 /**
- * Rewrites every cached list with `update(data, unreadOnly)`. Only lists that were loaded are
- * touched: a list that was never opened fetches fresh data when it is.
+ * Переписує кожен закешований список через `update(data, unreadOnly)`. Чіпає лише завантажені
+ * списки: список, який ніколи не відкривали, при відкритті візьме свіжі дані.
  */
 export function updateLists(
   queryClient: QueryClient,
@@ -87,7 +87,7 @@ export function findCachedNotification(
   return undefined;
 }
 
-/** Marks the lists, the summary and the news history as outdated. */
+/** Позначає списки, зведення й історію новин застарілими. */
 export function invalidateNotifications(queryClient: QueryClient): Promise<void> {
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: notificationKeys.all }),

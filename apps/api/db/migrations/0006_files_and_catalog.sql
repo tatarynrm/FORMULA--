@@ -1,5 +1,5 @@
 -- 0006_files_and_catalog.sql
--- Uploaded files and the learning catalog: subject -> topic -> subtopic (+ materials).
+-- Завантажені файли та навчальний каталог: предмет -> тема -> підтема (+ матеріали).
 
 -- A fix to a built-in label (the admin root page is "Предмети і теми" in the design).
 UPDATE menu_items SET label = 'Предмети і теми' WHERE audience = 'admin' AND key = 'subjects';
@@ -7,12 +7,12 @@ UPDATE menu_items SET label = 'Предмети і теми' WHERE audience = 'a
 CREATE TABLE files (
   id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   owner_id      uuid REFERENCES users (id) ON DELETE SET NULL,
-  -- What the file is for; decides who may upload and read it.
+  -- Для чого файл; від цього залежить, хто може його завантажити й прочитати.
   purpose       text NOT NULL,
   original_name text NOT NULL,
   mime_type     text NOT NULL,
   size_bytes    bigint NOT NULL,
-  -- Path relative to the storage root. Never exposed to clients.
+  -- Шлях відносно кореня сховища. Клієнтам його ніколи не віддаємо.
   storage_key   text NOT NULL UNIQUE,
   created_at    timestamptz NOT NULL DEFAULT now(),
 
@@ -44,14 +44,14 @@ CREATE TABLE topics (
 );
 CREATE INDEX topics_subject_id_idx ON topics (subject_id, sort_order);
 
--- A subtopic is the unit a student opens and pays for. It holds materials and tests.
+-- Підтема це одиниця, яку студент відкриває й за яку платить. У ній лежать матеріали й тести.
 CREATE TABLE subtopics (
   id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   topic_id         uuid NOT NULL REFERENCES topics (id) ON DELETE CASCADE,
   title            text NOT NULL,
-  -- Rich text written in the editor, sanitized by the api before it is stored.
+  -- Форматований текст із редактора, api очищає його перед збереженням.
   description_html text NOT NULL DEFAULT '',
-  -- Free subtopics are open to every student (trial lessons); the rest need an access grant.
+  -- Безкоштовні підтеми відкриті всім студентам (пробні уроки); решта потребують доступу.
   is_free          boolean NOT NULL DEFAULT false,
   status           text NOT NULL DEFAULT 'draft',
   sort_order       integer NOT NULL DEFAULT 0,
@@ -62,7 +62,7 @@ CREATE TABLE subtopics (
 );
 CREATE INDEX subtopics_topic_id_idx ON subtopics (topic_id, sort_order);
 
--- Videos (the file itself, not a link) and documents (PDF, Word, Excel) of a subtopic.
+-- Відео (сам файл, не посилання) та документи (PDF, Word, Excel) підтеми.
 CREATE TABLE materials (
   id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   subtopic_id uuid NOT NULL REFERENCES subtopics (id) ON DELETE CASCADE,
@@ -76,7 +76,7 @@ CREATE TABLE materials (
 );
 CREATE INDEX materials_subtopic_id_idx ON materials (subtopic_id, sort_order);
 
--- Who may open a paid subtopic. Payments will create these rows later; for now admins grant them.
+-- Хто може відкрити платну підтему. Ці рядки згодом створюватимуть платежі, а поки що їх видають адміни.
 CREATE TABLE subtopic_access (
   user_id     uuid NOT NULL REFERENCES users (id) ON DELETE CASCADE,
   subtopic_id uuid NOT NULL REFERENCES subtopics (id) ON DELETE CASCADE,

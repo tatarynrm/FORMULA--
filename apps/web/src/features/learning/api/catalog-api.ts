@@ -4,6 +4,6 @@ import { apiFetch } from '@/lib/api-client';
 
 export const catalogApi = {
   subject: (id: string) => apiFetch<StudentSubject>(`/catalog/subjects/${id}`),
-  /** Description and materials are empty while the student has no access to the subtopic. */
+  /** Опис і матеріали порожні, поки студент не має доступу до підтеми. */
   subtopic: (id: string) => apiFetch<StudentSubtopic>(`/catalog/subtopics/${id}`),
 };

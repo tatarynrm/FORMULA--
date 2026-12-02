@@ -16,13 +16,13 @@ import { AdminPageHeader } from './admin-page-header';
 import { ErrorNotice } from './error-notice';
 import { SubjectForm } from './subject-form';
 
-/** "New subject" page: a title and an optional description; creating it opens the subject page. */
+/** Сторінка «Новий предмет»: заголовок і необов'язковий опис; після створення відкривається сторінка предмета. */
 export function NewSubjectForm() {
   const copy = t.adminContent.subjects.form;
   const router = useRouter();
   const { create } = useSubjectMutations();
   const [submitError, setSubmitError] = useState<string | null>(null);
-  // Keeps the button disabled while the browser navigates to the new subject.
+  // Тримає кнопку вимкненою, поки браузер переходить на новий предмет.
   const [created, setCreated] = useState(false);
 
   const form = useForm<SubjectFormValues>({

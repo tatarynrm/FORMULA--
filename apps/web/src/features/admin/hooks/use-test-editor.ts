@@ -19,7 +19,7 @@ import { validateTest } from '../utils/test-validation';
 import { useTestMutations } from './use-admin-tests';
 import { useUnsavedChangesWarning } from './use-unsaved-changes-warning';
 
-/** What the request in flight is for. Everything is locked while there is one. */
+/** Для чого запит у польоті. Поки він є, усе заблоковано. */
 export type WorkKind = 'save' | 'publish' | 'other';
 
 export interface EditorNotice {
@@ -28,42 +28,42 @@ export interface EditorNotice {
 }
 
 interface UseTestEditorOptions {
-  /** The stored test. The editor copies it once; mount a new editor (by key) for another test. */
+  /** Збережений тест. Редактор копіює його один раз; для іншого тесту змонтуй новий редактор (через key). */
   initial: AdminTest;
   scope: SettingsScope;
-  /** Called after the test was deleted (the page editor then leaves for the list). */
+  /** Викликається після видалення тесту (тоді редактор-сторінка переходить до списку). */
   onDeleted?: () => void;
 }
 
 const EMPTY_KEYS: ReadonlySet<string> = new Set();
 
 /**
- * State and actions of one test editor: the settings, the question draft, what is invalid, and
- * save / publish / unpublish / delete. The page editor (bases, booklets, AMPS) and the inline
- * editor of a subtopic share it and only differ in layout.
+ * Стан і дії одного редактора тесту: налаштування, чернетка питань, що невалідне та
+ * збереження / публікація / зняття з публікації / видалення. Редактор-сторінка (бази, буклети, AMPS) і
+ * вбудований редактор підтеми користуються ним спільно й відрізняються лише розкладкою.
  *
- * The form copies `initial` once; edits live here until they are saved.
+ * Форма копіює `initial` один раз; правки живуть тут, доки їх не збережено.
  */
 export function useTestEditor({ initial, scope, onDeleted }: UseTestEditorOptions) {
   const copy = t.adminContent.testEditor;
   const { update, saveQuestions, remove } = useTestMutations();
   const anchor = useId();
-  // The kind decides how questions look; the api only lets it change while there are none, and
-  // the editor is then mounted anew.
+  // Вид визначає, як виглядають питання; api дозволяє змінити його лише поки питань немає,
+  // і тоді редактор монтується заново.
   const { kind } = initial;
 
-  /** The test as stored on the server, as far as this editor knows. */
+  /** Тест у тому вигляді, в якому він збережений на сервері, наскільки це відомо редактору. */
   const [stored, setStored] = useState<AdminTest>(initial);
   const [settings, setSettings] = useState<TestSettingsDraft>(() => settingsFromTest(initial));
   const [questions, dispatch] = useReducer(draftReducer, initial.questions, toDraft);
-  // Texts of what was loaded or saved last, to tell whether there is anything to save.
+  // Тексти того, що востаннє завантажили чи зберегли, щоб знати, чи є що зберігати.
   const [baseline, setBaseline] = useState(() => ({
     settings: settingsSnapshot(settingsFromTest(initial), scope),
     questions: JSON.stringify(toQuestionInputs(toDraft(initial.questions), kind)),
   }));
   const [working, setWorking] = useState<WorkKind | null>(null);
   const [notice, setNotice] = useState<EditorNotice | null>(null);
-  // After a blocked save or publish the problems are drawn in red; a new test does not start red.
+  // Після заблокованого збереження чи публікації проблеми підсвічуються червоним; новий тест не стартує червоним.
   const [showProblems, setShowProblems] = useState(false);
 
   const status: ContentStatus = stored.status;
@@ -102,7 +102,7 @@ export function useTestEditor({ initial, scope, onDeleted }: UseTestEditorOption
     else scrollToElement(`${anchor}-${problem.id === 'no-questions' ? 'questions' : 'settings'}`);
   }
 
-  /** Blocks an action while there are problems: shows them and takes the admin to the first one. */
+  /** Блокує дію, поки є проблеми: показує їх і веде адміна до першої. */
   function refuse(blocking: ValidationProblem[], text: string): boolean {
     const first = blocking[0];
     if (!first) return false;
@@ -114,8 +114,8 @@ export function useTestEditor({ initial, scope, onDeleted }: UseTestEditorOption
   }
 
   /**
-   * Sends what changed: the settings, then all questions. Returns the stored test, or `null` when
-   * something failed (the notice says what).
+   * Надсилає зміни: спершу налаштування, потім усі питання. Повертає збережений тест або `null`,
+   * якщо щось не вдалось (що саме, каже сповіщення).
    */
   async function persist(): Promise<AdminTest | null> {
     try {
@@ -136,7 +136,7 @@ export function useTestEditor({ initial, scope, onDeleted }: UseTestEditorOption
           questions: toQuestionInputs(questions, kind),
         });
         setStored(current);
-        // New questions and options got their ids; keep them so the next save updates in place.
+        // Нові питання й варіанти отримали id; зберігаємо їх, щоб наступне збереження оновлювало на місці.
         const withIds = applySavedIds(questions, current.questions);
         dispatch({ type: 'replace', questions: withIds });
         questionsBaseline = JSON.stringify(toQuestionInputs(withIds, kind));
@@ -162,7 +162,7 @@ export function useTestEditor({ initial, scope, onDeleted }: UseTestEditorOption
 
   async function save() {
     if (!dirty) return;
-    // A published test must stay valid, so every problem blocks; a draft only needs what the api demands.
+    // Опублікований тест має лишатись валідним, тому блокує кожна проблема; чернетці потрібне лише те, чого вимагає api.
     const blocking = published ? problems : problems.filter((problem) => problem.blocksSave);
     if (refuse(blocking, published ? copy.publishedNeedsValid : copy.cannotSave)) return;
 
@@ -183,7 +183,7 @@ export function useTestEditor({ initial, scope, onDeleted }: UseTestEditorOption
         setShowProblems(false);
         setNotice({ kind: 'success', text: copy.publishedNow });
       } catch (error) {
-        // The api answers 409 with the reason (for example "Question 2 has no correct option").
+        // Api відповідає 409 з причиною (наприклад "Question 2 has no correct option").
         setNotice({ kind: 'error', text: describeApiError(error, copy.publishError) });
       }
     });
@@ -215,12 +215,12 @@ export function useTestEditor({ initial, scope, onDeleted }: UseTestEditorOption
     });
   }
 
-  // A success message belongs to the saved state; new edits make it stale.
+  // Повідомлення про успіх належить збереженому стану; нові правки роблять його неактуальним.
   const visibleNotice = notice && !(notice.kind === 'success' && dirty) ? notice : null;
 
   return {
     kind,
-    /** Prefix of the element ids the layout gives to its settings and questions blocks. */
+    /** Префікс id елементів, які розкладка дає блокам налаштувань і питань. */
     anchor,
     stored,
     status,
@@ -230,9 +230,9 @@ export function useTestEditor({ initial, scope, onDeleted }: UseTestEditorOption
     questions,
     dispatch,
     problems,
-    /** Questions to outline in red. */
+    /** Питання, які обвести червоним. */
     invalidKeys: showProblems || published ? invalidKeys : EMPTY_KEYS,
-    /** Draws the list of problems in red. */
+    /** Малює список проблем червоним. */
     emphasizeProblems: showProblems || published,
     dirty,
     working,

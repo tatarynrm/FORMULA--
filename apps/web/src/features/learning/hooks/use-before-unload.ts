@@ -2,14 +2,14 @@
 
 import { useEffect } from 'react';
 
-/** Asks the browser to confirm before the tab is closed or reloaded while `active` is true. */
+/** Просить браузер підтвердити закриття чи перезавантаження вкладки, поки `active` дорівнює true. */
 export function useBeforeUnload(active: boolean): void {
   useEffect(() => {
     if (!active) return;
 
     const handler = (event: BeforeUnloadEvent) => {
       event.preventDefault();
-      // Older browsers need a return value to show the prompt.
+      // Старіші браузери потребують повернутого значення, щоб показати запит.
       event.returnValue = '';
     };
 

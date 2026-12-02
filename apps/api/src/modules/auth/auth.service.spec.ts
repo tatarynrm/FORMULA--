@@ -63,7 +63,7 @@ class FakeUsers {
   }
 }
 
-/** Stands in for the `admins` table: only ids listed here are admins. */
+/** Імітує таблицю `admins`: адмінами є лише id із цього списку. */
 class FakeAccess {
   readonly superadmins = new Set<string>();
 
@@ -182,7 +182,7 @@ describe('AuthService', () => {
     expect(rotated.user.id).toBe(user.id);
     expect(refreshTokens.rows.get(firstId)?.revokedAt).not.toBeNull();
 
-    // Replaying the already used token is treated as theft: every token of the family is revoked.
+    // Повторне використання вже використаного token вважається крадіжкою: усі token цієї родини відкликаються.
     await expect(service.refresh(user.id, firstId)).rejects.toBeInstanceOf(UnauthorizedException);
     expect([...refreshTokens.rows.values()].every((row) => row.revokedAt !== null)).toBe(true);
   });
@@ -225,7 +225,7 @@ describe('AuthService', () => {
     const result = await service.changePassword(user.id, credentials.password, 'new-password-456');
     expect(result.tokens.refreshToken).toBeTruthy();
 
-    // The two earlier sessions are revoked, the new one is active.
+    // Дві попередні сесії відкликано, нова активна.
     const active = [...refreshTokens.rows.values()].filter((row) => row.revokedAt === null);
     expect(active).toHaveLength(1);
 
@@ -252,7 +252,7 @@ describe('AuthService', () => {
     expect(first.user.hasPassword).toBe(false);
     expect(users.rows[0]?.googleId).toBe('google-1');
 
-    // No password: the password form must not let anyone in.
+    // Без пароля: форма пароля нікого не має пускати.
     await expect(
       service.login({ email: profile.email, password: 'whatever-123' }),
     ).rejects.toBeInstanceOf(UnauthorizedException);

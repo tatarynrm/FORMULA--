@@ -4,24 +4,24 @@ import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service.js';
 
 export interface AdminContext {
-  /** `admin` exactly when the user has a row in `admins`. */
+  /** `admin` рівно тоді, коли в користувача є рядок в `admins`. */
   role: UserRole;
   adminLevel: AdminLevel | null;
-  /** Section keys granted to a subadmin. Superadmins are not limited by it. */
+  /** Ключі розділів, видані subadmin. Superadmin цим не обмежені. */
   permissions: string[];
 }
 
 /**
- * The only place that answers "is this user an admin, and what may they do?". Everything comes from
- * the `admins` and `admin_permissions` tables, never from the user row or from the token.
+ * Єдине місце, що відповідає на питання "чи є цей користувач адміном і що йому можна?". Усе береться з
+ * таблиць `admins` та `admin_permissions`, ніколи з рядка користувача чи з token.
  */
 @Injectable()
 export class AccessRepository {
   constructor(private readonly database: DatabaseService) {}
 
   /**
-   * Reads the rights from the database on every call, so a demotion applies at once (a token can be
-   * 15 minutes old). `null` means the user does not exist any more.
+   * Читає права з бази при кожному виклику, тому пониження діє одразу (token може бути
+   * 15-хвилинної давності). `null` означає, що користувача вже не існує.
    */
   async findContext(userId: string): Promise<AdminContext | null> {
     const user = await this.database.queryOne<{ admin_level: AdminLevel | null }>(
@@ -45,7 +45,7 @@ export class AccessRepository {
     };
   }
 
-  /** Every admin who may use a section: all superadmins plus the subadmins granted it. */
+  /** Кожен адмін, що може користуватися розділом: усі superadmin плюс subadmin, яким його видано. */
   async listUserIdsWithSection(sectionKey: string): Promise<string[]> {
     const rows = await this.database.query<{ user_id: string }>(
       `SELECT a.user_id

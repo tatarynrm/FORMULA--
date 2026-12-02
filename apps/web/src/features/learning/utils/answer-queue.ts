@@ -3,29 +3,29 @@ import type { SaveAnswerInput } from '../api/attempts-api';
 export type SaveStatus = 'saving' | 'saved' | 'error';
 
 interface QueueEntry {
-  /** The newest value that was not sent yet. Older unsent values are dropped: the last write wins. */
+  /** Найновіше значення, яке ще не відправлено. Старіші невідправлені відкидаються: перемагає останній запис. */
   pending: SaveAnswerInput | null;
   running: boolean;
-  /** The value that could not be saved, kept so that "retry" can send it again. */
+  /** Значення, яке не вдалося зберегти; лишається, щоб "ще раз" могло відправити його знову. */
   failed: SaveAnswerInput | null;
-  /** Debounce timer of a written answer. */
+  /** Таймер debounce для письмової відповіді. */
   timer: ReturnType<typeof setTimeout> | null;
 }
 
 export interface AnswerQueueOptions {
-  /** Sends one answer. Rejects with the api error when it is not accepted. */
+  /** Відправляє одну відповідь. Відхиляється помилкою api, якщо її не прийнято. */
   send: (questionId: string, payload: SaveAnswerInput) => Promise<void>;
   onStatus: (questionId: string, status: SaveStatus) => void;
-  /** Tells whether an error means "the attempt is closed": its time is over or it was finished elsewhere. */
+  /** Визначає, чи помилка означає "спробу закрито": час вийшов або її завершили деінде. */
   isClosedError: (error: unknown) => boolean;
-  /** Tells whether an error means the student may not take this test any more (access withdrawn). */
+  /** Визначає, чи помилка означає, що студент більше не може проходити цей тест (доступ відкликано). */
   isRefusedError: (error: unknown) => boolean;
 }
 
 /**
- * Sends the answers that can change until the end (exam mode and written answers) to the api.
- * Requests of one question never overlap, so a slow older request cannot overwrite a newer answer: while
- * one is in flight only the newest value waits. `flush` resolves once everything has been sent.
+ * Відправляє в api відповіді, які можна змінювати до кінця (режим іспиту й письмові відповіді).
+ * Запити одного питання не перетинаються, тож повільний старий запит не затре новішу відповідь: поки
+ * один у польоті, чекає лише найновіше значення. `flush` завершується, коли все відправлено.
  */
 export class AnswerQueue {
   private readonly entries = new Map<string, QueueEntry>();
@@ -35,17 +35,17 @@ export class AnswerQueue {
 
   constructor(private readonly options: AnswerQueueOptions) {}
 
-  /** What to do when the api reports that the attempt is closed (time is over, or it was finished elsewhere). */
+  /** Що робити, коли api повідомляє, що спробу закрито (час вийшов або її завершили деінде). */
   setClosedHandler = (handler: () => void): void => {
     this.closedHandler = handler;
   };
 
-  /** What to do when the api refuses the answer because access to the test was withdrawn. */
+  /** Що робити, коли api відхиляє відповідь, бо доступ до тесту відкликано. */
   setRefusedHandler = (handler: () => void): void => {
     this.refusedHandler = handler;
   };
 
-  /** Saves `payload` for a question, at once or after `delayMs` of silence (for text that is being typed). */
+  /** Зберігає `payload` для питання: одразу або після `delayMs` тиші (для тексту, який ще друкують). */
   enqueue = (questionId: string, payload: SaveAnswerInput, delayMs = 0): void => {
     const entry = this.entryOf(questionId);
     entry.pending = payload;
@@ -63,7 +63,7 @@ export class AnswerQueue {
     void this.run(questionId);
   };
 
-  /** Sends the value that failed once more. */
+  /** Відправляє значення, яке не вдалося зберегти, ще раз. */
   retry = (questionId: string): void => {
     const entry = this.entries.get(questionId);
     if (!entry?.failed) return;
@@ -72,7 +72,7 @@ export class AnswerQueue {
     void this.run(questionId);
   };
 
-  /** Sends everything that is waiting. Resolves with the ids of questions that still could not be saved. */
+  /** Відправляє все, що чекає. Повертає id питань, які так і не вдалося зберегти. */
   flush = async (): Promise<string[]> => {
     for (const [questionId, entry] of this.entries) {
       if (entry.timer !== null) {
@@ -116,7 +116,7 @@ export class AnswerQueue {
           await this.options.send(questionId, payload);
           entry.failed = null;
         } catch (error) {
-          // The answer changed while this request was in flight: the newer value replaces it.
+          // Поки цей запит був у польоті, відповідь змінилась: його замінює нове значення.
           if (entry.pending) continue;
 
           this.options.onStatus(questionId, 'error');

@@ -21,7 +21,7 @@ import { AdminTestimonialCard } from './admin-testimonial-card';
 
 const STATUSES: readonly TestimonialStatus[] = ['pending', 'approved', 'rejected'];
 
-/** Moderation: the testimonials by state, with the number of each waiting on the tab. */
+/** Модерація: відгуки за станами, на вкладці видно, скільки їх чекає. */
 export function TestimonialsAdminPage() {
   const copy = t.testimonials.admin;
   const [status, setStatus] = useState<TestimonialStatus>('pending');

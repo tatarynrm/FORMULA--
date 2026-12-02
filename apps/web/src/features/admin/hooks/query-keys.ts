@@ -5,19 +5,19 @@ import { ApiClientError } from '@/lib/api-client';
 
 import type { ReviewQueueStatus } from '../api/reviews-api';
 
-/** Query keys of the admin content builder. Everything starts with `admin` so it never clashes. */
+/** Ключі запитів адмінського конструктора контенту. Усі починаються з `admin`, щоб не конфліктувати. */
 export const adminKeys = {
   subjects: ['admin', 'subjects'] as const,
   subject: (id: string) => ['admin', 'subject', id] as const,
   subtopic: (id: string) => ['admin', 'subtopic', id] as const,
-  /** Tests of one collection, optionally narrowed to one subtopic. */
+  /** Тести однієї колекції, за потреби звужені до однієї підтеми. */
   tests: (collection: TestCollection, subtopicId?: string) =>
     ['admin', 'tests', collection, subtopicId ?? 'all'] as const,
   test: (id: string) => ['admin', 'test', id] as const,
   reviews: (status: ReviewQueueStatus) => ['admin', 'reviews', status] as const,
   reviewsAll: ['admin', 'reviews'] as const,
   review: (attemptId: string) => ['admin', 'review', attemptId] as const,
-  /** Every page and filter of the students list. */
+  /** Усі сторінки й фільтри списку студентів. */
   studentsAll: ['admin', 'students'] as const,
   students: (query: StudentListQuery) => ['admin', 'students', 'list', query] as const,
   student: (id: string) => ['admin', 'student', id] as const,
@@ -28,8 +28,9 @@ export const adminKeys = {
 };
 
 /**
- * Admin data is edited by people, so it is always re-checked on mount (`staleTime: 0`). A 4xx answer
- * (not found, no rights) will not change by asking again, so only network and server errors retry.
+ * Адмінські дані редагують люди, тому їх завжди перевіряємо заново при монтуванні (`staleTime: 0`).
+ * Відповідь 4xx (не знайдено, немає прав) не зміниться від повторного запиту, тож повторюємо лише
+ * при помилках мережі й сервера.
  */
 export const adminQueryOptions = {
   staleTime: 0,
@@ -39,18 +40,18 @@ export const adminQueryOptions = {
 } as const;
 
 /**
- * Same, for editors that copy the loaded data into their own form state once. Dropping the cache
- * when the page closes makes the next visit start from fresh data instead of a stale copy.
+ * Те саме для редакторів, що один раз копіюють завантажені дані у власний стан форми. Скидання кешу
+ * при закритті сторінки дає змогу наступному візиту почати зі свіжих даних, а не зі старої копії.
  */
 export const editorQueryOptions = { ...adminQueryOptions, gcTime: 0 } as const;
 
-/** Queries that show counts or lists of content; any content change can make them outdated. */
+/** Запити, що показують кількості чи списки контенту; будь-яка зміна контенту може їх застарити. */
 const CONTENT_SCOPES = new Set(['subjects', 'subject', 'subtopic', 'tests']);
 
 /**
- * Marks the content queries as outdated after a change, so every list and tree shows fresh counts.
- * `except` keeps the page that is being deleted from refetching (it would answer 404 while the
- * browser navigates away).
+ * Позначає запити контенту застарілими після зміни, щоб усі списки й дерева показували свіжі кількості.
+ * `except` не дає перезапитуватись сторінці, яку видаляють (вона відповіла б 404, поки браузер
+ * переходить далі).
  */
 export function invalidateContent(queryClient: QueryClient, except?: QueryKey): Promise<void> {
   return queryClient.invalidateQueries({
@@ -62,7 +63,7 @@ export function invalidateContent(queryClient: QueryClient, except?: QueryKey): 
   });
 }
 
-/** After a change of a student's grants or name: their page and every list are outdated. */
+/** Після зміни доступів чи імені студента: його сторінка й усі списки застарівають. */
 export function invalidateStudent(queryClient: QueryClient, userId: string): Promise<void> {
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: adminKeys.student(userId) }),

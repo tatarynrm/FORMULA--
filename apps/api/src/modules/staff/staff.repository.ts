@@ -13,7 +13,7 @@ interface StaffRow {
   permissions: string[];
 }
 
-/** One row per admin. Everything comes from `admins` and `admin_permissions`, joined to the user for the name. */
+/** Один рядок на адміна. Усе береться з `admins` і `admin_permissions`, а ім'я з приєднаного користувача. */
 const SELECT_STAFF = `
   SELECT u.id, u.email, u.name, u.surname, a.level AS admin_level, a.created_at,
          COALESCE(
@@ -31,7 +31,7 @@ function toMember(row: StaffRow): StaffMember {
     name: row.name,
     surname: row.surname,
     adminLevel: row.admin_level,
-    // Superadmins use everything, so stored rows (if any) are not meaningful for them.
+    // Суперадміни користуються всім, тому збережені рядки (якщо вони є) для них нічого не означають.
     permissions: row.admin_level === 'superadmin' ? [] : row.permissions,
     createdAt: row.created_at.toISOString(),
   };
@@ -56,7 +56,7 @@ export class StaffRepository {
     return row ? toMember(row) : null;
   }
 
-  /** Replaces the sections of an admin. Runs in the caller's transaction when one is given. */
+  /** Замінює секції адміна. Якщо передано транзакцію викликача, виконується в ній. */
   private async writePermissions(
     tx: Queryable,
     adminId: string,
@@ -73,7 +73,7 @@ export class StaffRepository {
     }
   }
 
-  /** Replaces the granted sections of an admin in one transaction. */
+  /** Замінює надані секції адміна в одній транзакції. */
   async setPermissions(
     adminId: string,
     sectionKeys: string[],
@@ -85,7 +85,7 @@ export class StaffRepository {
     });
   }
 
-  /** Makes an existing account a subadmin with the given sections. */
+  /** Робить наявний акаунт субадміном із вказаними секціями. */
   async promote(
     userId: string,
     sectionKeys: string[],
@@ -103,9 +103,9 @@ export class StaffRepository {
   }
 
   /**
-   * Creates a brand-new account that is a subadmin from the start. The user and the admin row are
-   * written together, so a failure cannot leave a half-made admin. Throws a pg unique violation
-   * (23505) when the email is already registered.
+   * Створює новий акаунт, який від початку є субадміном. Користувач і запис в admins пишуться
+   * разом, тож збій не залишить напівствореного адміна. Кидає pg unique violation (23505),
+   * якщо email уже зареєстровано.
    */
   async createSubadminAccount(input: {
     email: string;
@@ -132,8 +132,8 @@ export class StaffRepository {
   }
 
   /**
-   * Takes the admin rights away: the `admins` row goes, and its permissions with it (cascade).
-   * Only subadmins can be removed here. Returns false if nothing was removed.
+   * Забирає права адміна: рядок `admins` видаляється, а разом із ним і його permissions (cascade).
+   * Тут можна видалити лише субадмінів. Повертає false, якщо нічого не видалено.
    */
   async demote(userId: string): Promise<boolean> {
     const rows = await this.database.query(

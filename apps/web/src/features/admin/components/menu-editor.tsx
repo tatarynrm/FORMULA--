@@ -43,17 +43,17 @@ const AUDIENCE_TABS = [
   { id: 'admin', label: t.admin.menu.audiences.admin },
 ] as const;
 
-/** Superadmin tool: reorder, rename, hide and add the sections of the student and the admin menu. */
+/** Інструмент superadmin: змінювати порядок, перейменовувати, ховати й додавати розділи меню студента й адміна. */
 export function MenuEditor() {
   const copy = t.admin.menu;
   const [audience, setAudience] = useState<MenuAudience>('student');
   const { data: items, isPending, isError } = useMenuEditor(audience);
   const { update, remove, reorder } = useMenuMutations(audience);
 
-  // `undefined` while closed, `null` when adding.
+  // `undefined`, поки закрито, `null` при додаванні.
   const [editing, setEditing] = useState<MenuItemAdmin | null | undefined>(undefined);
   const [toDelete, setToDelete] = useState<MenuItemAdmin | null>(null);
-  // The page whose text is being written (a page item's text is edited in its own dialog).
+  // Сторінка, текст якої пишуть (текст page-елемента редагується в його власному діалозі).
   const [pageItem, setPageItem] = useState<MenuItemAdmin | null>(null);
 
   function move(index: number, direction: -1 | 1) {

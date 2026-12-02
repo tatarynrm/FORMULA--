@@ -6,12 +6,12 @@ import { t } from '@/locales';
 import { ChatImage } from './chat-image';
 
 interface ImageLightboxProps {
-  /** The picture to show; `null` keeps the dialog closed. */
+  /** Картинка для показу; `null` лишає діалог закритим. */
   fileId: string | null;
   onClose: () => void;
 }
 
-/** Full-size view of a picture from the thread. */
+/** Перегляд картинки з треду в повному розмірі. */
 export function ImageLightbox({ fileId, onClose }: ImageLightboxProps) {
   return (
     <Dialog

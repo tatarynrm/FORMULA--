@@ -1,13 +1,13 @@
 /**
- * Which admin sections (menu keys) may open an admin route. The api enforces access per section on
- * every request; this map lets the UI show a "no access" state, or redirect, before any request.
- * An empty list means "any admin" (for example the profile).
+ * Які розділи адмінки (ключі меню) можуть відкривати адмінський маршрут. Api перевіряє доступ до
+ * розділу на кожному запиті; ця мапа дає змогу UI показати стан "немає доступу" або зробити
+ * редірект ще до запиту. Порожній список означає "будь-який адмін" (наприклад профіль).
  */
 const ROUTE_SECTIONS: ReadonlyArray<{ prefix: string; sections: readonly string[] }> = [
   { prefix: '/admin/subjects', sections: ['subjects'] },
   { prefix: '/admin/subtopics', sections: ['subjects'] },
-  // A test belongs to the section of its collection (subtopic tests: subjects, then bases, booklets,
-  // AMPS), which is only known after it loads, so any of them opens the editor. The api decides.
+  // Тест належить до розділу своєї колекції (тести підтем: предмети, потім бази, буклети,
+  // AMPS), а це відомо лише після завантаження, тому редактор відкриває будь-який із них. Рішення за api.
   { prefix: '/admin/tests', sections: ['subjects', 'bases', 'booklets', 'amps'] },
   { prefix: '/admin/bases', sections: ['bases'] },
   { prefix: '/admin/booklets', sections: ['booklets'] },
@@ -19,18 +19,18 @@ const ROUTE_SECTIONS: ReadonlyArray<{ prefix: string; sections: readonly string[
   { prefix: '/admin/testimonials', sections: ['testimonials'] },
   { prefix: '/admin/site', sections: ['site'] },
   { prefix: '/admin/catalogs', sections: ['catalogs'] },
-  // The admin's own notification feed (the bell): any admin.
+  // Власна стрічка сповіщень адміна (дзвіночок): будь-який адмін.
   { prefix: '/admin/inbox', sections: [] },
   { prefix: '/admin/staff', sections: ['staff'] },
   { prefix: '/admin/menu', sections: ['menu'] },
   { prefix: '/admin/profile', sections: [] },
-  // Pages the superadmin added to the admin menu: the api opens one only for admins who may see its item.
+  // Сторінки, які суперадмін додав у меню адмінки: api відкриває сторінку лише адмінам, які бачать її пункт.
   { prefix: '/admin/pages', sections: [] },
 ];
 
 /**
- * Sections that may open `pathname`: `[]` for any admin, `null` for an unknown route.
- * The admin root is the subjects list.
+ * Розділи, що можуть відкривати `pathname`: `[]` для будь-якого адміна, `null` для невідомого
+ * маршруту. Корінь адмінки це список предметів.
  */
 export function getAdminSections(pathname: string): readonly string[] | null {
   if (pathname === '/admin') return ['subjects'];

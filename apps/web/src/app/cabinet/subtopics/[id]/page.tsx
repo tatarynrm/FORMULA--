@@ -16,6 +16,6 @@ export default async function SubtopicPage({ params, searchParams }: SubtopicPag
   const [{ id }, { tab }] = await Promise.all([params, searchParams]);
   if (!isUuid(id)) notFound();
 
-  // `?tab=tests` opens the tests tab, which is where "back to subtopic" from a test result leads.
+  // `?tab=tests` відкриває вкладку з тестами, куди веде "назад до підтеми" з результату тесту.
   return <SubtopicScreen subtopicId={id} initialTab={tab === 'tests' ? 'tests' : 'materials'} />;
 }

@@ -6,7 +6,7 @@ import { t } from '@/locales';
 
 import { LEARNING_ROUTES } from '../utils/paths';
 
-/** Logo with pulses while a screen waits for its data. */
+/** Логотип з пульсацією, поки екран чекає на дані. */
 export function PageLoading({ className }: { className?: string }) {
   return <LogoLoader fill className={className} />;
 }
@@ -17,7 +17,7 @@ interface LoadErrorStateProps {
   description?: string;
 }
 
-/** The api could not be reached or answered with an error. */
+/** До api не вдалось достукатись, або воно відповіло помилкою. */
 export function LoadErrorState({
   onRetry,
   title = t.learning.common.loadErrorTitle,
@@ -47,7 +47,7 @@ interface NotFoundStateProps {
   label?: string;
 }
 
-/** The api answered 404: the item does not exist, is not published, or belongs to someone else. */
+/** Api відповіло 404: елемента не існує, він не опублікований або належить комусь іншому. */
 export function NotFoundState({
   title,
   description,

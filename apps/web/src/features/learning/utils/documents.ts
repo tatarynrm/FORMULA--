@@ -9,7 +9,7 @@ const EXCEL_TYPES = [
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 ];
 
-/** What kind of office document a stored file is, judged by its mime type. */
+/** Який це тип офісного документа, судячи з mime type збереженого файлу. */
 export function getDocumentKind(mimeType: string): DocumentKind {
   if (mimeType === 'application/pdf') return 'pdf';
   if (WORD_TYPES.includes(mimeType)) return 'word';

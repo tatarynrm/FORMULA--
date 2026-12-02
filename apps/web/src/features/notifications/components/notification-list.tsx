@@ -13,13 +13,13 @@ import { useMarkRead, useNotificationsList } from '../hooks/use-notifications';
 import { NotificationRow } from './notification-item';
 
 interface NotificationListProps {
-  /** `compact` is the bell popover (no paging), `full` the feed page. */
+  /** `compact` це popover дзвіночка (без сторінок), `full` сторінка стрічки. */
   variant: 'compact' | 'full';
   limit?: number;
   unreadOnly?: boolean;
-  /** `false` while the popover is closed, so nothing is fetched until it opens. */
+  /** `false`, поки popover закритий, тож нічого не вантажиться, доки він не відкриється. */
   enabled?: boolean;
-  /** Called after a row was clicked (the popover closes itself). */
+  /** Викликається після кліку по рядку (popover закривається сам). */
   onNavigate?: () => void;
 }
 
@@ -47,7 +47,7 @@ interface NoticeProps {
   action?: React.ReactNode;
 }
 
-/** Empty and error states: a plain paragraph in the popover, the dashed card on the page. */
+/** Порожній стан і стан помилки: простий абзац у popover, картка з пунктиром на сторінці. */
 function ListNotice({ compact, title, description, action }: NoticeProps) {
   if (!compact) return <EmptyState title={title} description={description} action={action} />;
   return (
@@ -59,7 +59,7 @@ function ListNotice({ compact, title, description, action }: NoticeProps) {
   );
 }
 
-/** The feed itself, shared by the bell popover and the full page. */
+/** Сама стрічка, спільна для popover дзвіночка й повної сторінки. */
 export function NotificationList({
   variant,
   limit,
@@ -112,7 +112,7 @@ export function NotificationList({
         compact={compact}
         title={unreadOnly ? copy.emptyUnread : copy.empty}
         description={unreadOnly ? undefined : copy.emptyHint}
-        // The unread filter narrows the loaded pages: more pages may still hold unread ones.
+        // Фільтр непрочитаних звужує завантажені сторінки: у наступних можуть бути ще непрочитані.
         action={compact ? undefined : loadMore}
       />
     );

@@ -5,7 +5,7 @@ import { Switch as SwitchPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
-// On/off toggle in the Figma palette: pink track when on, light blue when off, white thumb.
+// Перемикач on/off у палітрі Figma: рожева доріжка, коли ввімкнено, світло-блакитна, коли вимкнено, білий повзунок.
 function Switch({
   className,
   ...props

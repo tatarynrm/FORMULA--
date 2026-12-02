@@ -4,29 +4,29 @@ import { Injectable, Logger } from '@nestjs/common';
 import { RedisService } from '../redis/redis.service.js';
 import { PresenceRepository } from './presence.repository.js';
 
-/** Redis key with the time of the last request; it expires when the user stops being "online". */
+/** Ключ Redis із часом останнього запиту; спливає, коли користувач перестає бути "онлайн". */
 const seenKey = (userId: string) => `presence:seen:${userId}`;
-/** Sorted set of users seen lately (score = time), so the online ones can be listed. */
+/** Sorted set користувачів, яких нещодавно бачили (score = час), щоб можна було перелічити тих, хто онлайн. */
 const ONLINE_SET = 'presence:online';
-/** Redis key that exists while the last database write is recent enough. */
+/** Ключ Redis, який існує, поки останній запис у базу достатньо свіжий. */
 const writtenKey = (userId: string) => `presence:written:${userId}`;
 
-/** Writes to PostgreSQL happen at most this often per user; Redis absorbs everything in between. */
+/** Запис у PostgreSQL на одного користувача не частіше за цей інтервал; усе між ними приймає Redis. */
 const DB_WRITE_INTERVAL_SECONDS = 60;
 const HISTORY_LIMIT = 60;
 
 /**
- * Who is online. Every authenticated request calls `touch`: the live mark goes to Redis with a
- * short expiry (cheap, no disk), and once a minute the activity is also written to PostgreSQL,
- * which keeps the history the admin sees. Without Redis the same works on PostgreSQL alone,
- * with an in-memory throttle for the writes.
+ * Хто онлайн. Кожен автентифікований запит викликає `touch`: жива позначка йде в Redis з коротким
+ * терміном дії (дешево, без диска), а раз на хвилину активність ще й пишеться в PostgreSQL,
+ * звідки береться історія для адміна. Без Redis працює так само, лише на PostgreSQL,
+ * з throttle в пам'яті для записів.
  */
 @Injectable()
 export class PresenceService {
   private readonly logger = new Logger(PresenceService.name);
-  /** Fallback throttle when Redis is away: user id -> time of the last database write. */
+  /** Резервний throttle, коли Redis недоступний: id користувача -> час останнього запису в базу. */
   private readonly lastWrite = new Map<string, number>();
-  /** Fallback when Redis is away: users who signed out since their last request. */
+  /** Резерв, коли Redis недоступний: користувачі, які вийшли після свого останнього запиту. */
   private readonly signedOut = new Set<string>();
 
   constructor(
@@ -34,7 +34,7 @@ export class PresenceService {
     private readonly repository: PresenceRepository,
   ) {}
 
-  /** Marks the user as active now. Never throws: tracking must not break the request it rides on. */
+  /** Позначає користувача активним зараз. Ніколи не кидає помилку: облік не має ламати запит, до якого прив'язаний. */
   async touch(userId: string): Promise<void> {
     try {
       const client = this.redis.client;
@@ -44,7 +44,7 @@ export class PresenceService {
         const [, , written] = await Promise.all([
           client.set(seenKey(userId), String(now), 'EX', PRESENCE.ONLINE_WINDOW_SECONDS),
           client.zadd(ONLINE_SET, now, userId),
-          // `NX` makes this an atomic "first one in a minute wins", also across api instances.
+          // `NX` робить це атомарним правилом "перший за хвилину виграє", у тому числі між інстансами api.
           client.set(writtenKey(userId), '1', 'EX', DB_WRITE_INTERVAL_SECONDS, 'NX'),
         ]);
         if (written === 'OK') await this.repository.markSeen(userId);
@@ -62,7 +62,7 @@ export class PresenceService {
     }
   }
 
-  /** The user signed out: they are offline at once, and the session closes at this moment. */
+  /** Користувач вийшов: він одразу офлайн, а сесія закривається саме в цей момент. */
   async leave(userId: string): Promise<void> {
     try {
       await this.repository.markSeen(userId);
@@ -78,7 +78,7 @@ export class PresenceService {
     }
   }
 
-  /** Online flag and last request for several users at once (one Redis and one SQL round trip). */
+  /** Прапорець онлайн і останній запит для кількох користувачів разом (один запит до Redis і один до SQL). */
   async getMany(userIds: string[]): Promise<Map<string, UserPresence>> {
     const result = new Map<string, UserPresence>();
     if (userIds.length === 0) return result;
@@ -91,8 +91,8 @@ export class PresenceService {
       const liveAt = live?.get(userId) ?? null;
       const storedAt = stored.get(userId)?.getTime() ?? null;
       const lastSeen = Math.max(liveAt ?? 0, storedAt ?? 0) || null;
-      // With Redis the live mark decides: it expires by itself and sign-out removes it. Without
-      // Redis the stored time decides, unless the user signed out since.
+      // З Redis вирішує жива позначка: вона спливає сама, а вихід її видаляє. Без Redis вирішує
+      // збережений час, якщо користувач не вийшов після нього.
       const online = live
         ? liveAt !== null
         : storedAt !== null && storedAt > threshold && !this.signedOut.has(userId);
@@ -114,7 +114,7 @@ export class PresenceService {
     return { ...current, sessions, activeDaysLast30 };
   }
 
-  /** Ids of everyone online right now, or `null` when Redis is away (then the caller uses the stored time). */
+  /** Id усіх, хто зараз онлайн, або `null`, коли Redis недоступний (тоді викликач бере збережений час). */
   async listOnlineIds(): Promise<string[] | null> {
     const client = this.redis.client;
     if (!client) return null;
@@ -128,7 +128,7 @@ export class PresenceService {
     }
   }
 
-  /** Times of the last request kept in Redis, for the users that have one. */
+  /** Часи останнього запиту, що лежать у Redis, для користувачів, які там є. */
   private async readLive(userIds: string[]): Promise<Map<string, number>> {
     const client = this.redis.client;
     const result = new Map<string, number>();

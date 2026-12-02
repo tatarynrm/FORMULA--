@@ -6,7 +6,7 @@ import { t } from '@/locales';
 
 import { TEST_TEXT_LIMITS, parseYear } from './utils/test-settings';
 
-// Form schemas use the limits of the api DTOs but carry Ukrainian messages from the dictionary.
+// Схеми форм беруть ліміти з DTO api, але мають українські повідомлення зі словника.
 const copy = t.adminContent.forms;
 
 const titleField = z
@@ -15,12 +15,12 @@ const titleField = z
   .min(1, copy.titleRequired)
   .max(TESTS.TITLE_MAX_LENGTH, format(copy.titleMax, { max: TESTS.TITLE_MAX_LENGTH }));
 
-/** One name: topic, subtopic, material. */
+/** Одна назва: тема, підтема, матеріал. */
 export const nameFormSchema = z.object({ title: titleField });
 
 export const SUBJECT_DESCRIPTION_MAX = 2000;
 
-/** Create or edit a subject. */
+/** Створення чи редагування предмета. */
 export const subjectFormSchema = z.object({
   title: titleField,
   description: z
@@ -37,7 +37,7 @@ export const createTestFormSchema = z.object({
     .string()
     .trim()
     .max(TEST_TEXT_LIMITS.category, format(copy.textMax, { max: TEST_TEXT_LIMITS.category })),
-  // Typed as text: an empty field means "no year".
+  // Тип текст: порожнє поле означає "без року".
   year: z
     .string()
     .trim()

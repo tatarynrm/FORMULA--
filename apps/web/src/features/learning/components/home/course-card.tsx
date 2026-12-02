@@ -9,7 +9,7 @@ import { t } from '@/locales';
 
 import { LEARNING_ROUTES } from '../../utils/paths';
 
-/** Subject tile of the home screen: subtopics counter, progress bar and a link to the subject (Figma "course-card"). */
+/** Плитка предмета на головному екрані: лічильник підтем, прогрес-бар і посилання на предмет (Figma "course-card"). */
 export function CourseCard({ course }: { course: SubjectProgress }) {
   const copy = t.learning.home.course;
   const hasAccess = course.subtopicsAccessible > 0;

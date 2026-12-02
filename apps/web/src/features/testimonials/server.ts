@@ -1,9 +1,9 @@
-// Server side only: the published testimonials for the server rendered landing page.
+// Лише серверна частина: опубліковані відгуки для лендингу, що рендериться на сервері.
 import type { PublicTestimonial } from '@formula/shared';
 
 import { serverApiUrl } from '@/features/site-content/server';
 
-/** `undefined` when the api cannot be asked: the browser then loads them itself. */
+/** `undefined`, коли api не вдалося опитати: тоді браузер вантажить їх сам. */
 export async function getPublicTestimonials(): Promise<PublicTestimonial[] | undefined> {
   if (process.env.NEXT_PHASE === 'phase-production-build') return undefined;
   try {

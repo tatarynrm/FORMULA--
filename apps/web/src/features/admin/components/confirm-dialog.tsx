@@ -17,11 +17,11 @@ import { format } from '@/lib/format';
 import { t } from '@/locales';
 
 /**
- * For the actions that cannot be undone: the person must type this text (a name, an email) before
- * the button works, so nothing is deleted by an unlucky click.
+ * Для дій, які не скасувати: людина має ввести цей текст (ім'я, email), перш ніж
+ * кнопка запрацює, щоб невдалий клік нічого не видалив.
  */
 export interface RequiredText {
-  /** What has to be typed. */
+  /** Що треба ввести. */
   value: string;
   /** What it is, in the sentence "Введіть {kind}": for example "назву" or "пошту студента". */
   kind: string;
@@ -33,9 +33,9 @@ interface ConfirmDialogProps {
   title: string;
   description: string;
   confirmLabel: string;
-  /** Runs when the admin confirms. The dialog closes at once; the page shows a failure itself. */
+  /** Виконується, коли адмін підтверджує. Діалог закривається одразу; збій сторінка показує сама. */
   onConfirm: () => void;
-  /** Ask to type this text first; the confirm button stays off until it matches. */
+  /** Спершу попросити ввести цей текст; кнопка підтвердження вимкнена, доки він не збігся. */
   requireText?: RequiredText;
 }
 
@@ -44,7 +44,7 @@ function normalize(text: string): string {
   return text.trim().replace(/\s+/g, ' ').toLowerCase();
 }
 
-/** The typing box of the dialog. It lives inside the dialog content, so it is empty on every opening. */
+/** Поле вводу діалогу. Воно всередині вмісту діалогу, тому при кожному відкритті порожнє. */
 function TypedConfirmation({
   required,
   onMatch,
@@ -85,8 +85,8 @@ function TypedConfirmation({
 }
 
 /**
- * "Are you sure?" modal for destructive actions (deleting content, finishing a review). With
- * `requireText` the admin must also type a name or an email before it can be confirmed.
+ * Модалка «Ви впевнені?» для руйнівних дій (видалення контенту, завершення перевірки). З
+ * `requireText` адмін ще має ввести ім'я чи email, перш ніж підтвердити.
  */
 export function ConfirmDialog({
   open,
@@ -104,7 +104,7 @@ export function ConfirmDialog({
     <AlertDialog
       open={open}
       onOpenChange={(next) => {
-        // A fresh opening starts with an empty box, so it starts "not confirmed" too.
+        // Нове відкриття починається з порожнього поля, тож і «не підтверджено».
         if (!next) setMatches(false);
         onOpenChange(next);
       }}

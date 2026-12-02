@@ -1,4 +1,4 @@
-/** Path data of the Formula molecule logo (viewBox 0 0 44 33), exported from Figma. */
+/** Дані контурів логотипа-молекули Formula (viewBox 0 0 44 33), експортовані з Figma. */
 export const LOGO_PATHS: readonly { kind: 'line' | 'atom'; d: string }[] = [
   {
     kind: 'line',

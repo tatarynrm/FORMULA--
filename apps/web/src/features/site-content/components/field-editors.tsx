@@ -18,7 +18,7 @@ import { format } from '@/lib/format';
 import { t } from '@/locales';
 
 type Values = Record<string, unknown>;
-/** Validation messages by the dot path of the field inside the section. */
+/** Повідомлення валідації за dot-шляхом поля всередині розділу. */
 export type ErrorMap = ReadonlyMap<string, string>;
 
 interface TextControlProps {
@@ -84,7 +84,7 @@ function TextControl({
   );
 }
 
-/** Up, down and delete for one entry of a list. */
+/** Вгору, вниз і видалити для одного елемента списку. */
 function ItemActions({
   itemLabel,
   index,
@@ -97,7 +97,7 @@ function ItemActions({
   itemLabel: string;
   index: number;
   count: number;
-  /** The number of entries is set by the design: they can be reordered, not removed. */
+  /** Кількість елементів задана дизайном: їх можна переставляти, але не видаляти. */
   fixed: boolean;
   canRemove: boolean;
   onMove: (to: number) => void;
@@ -228,7 +228,7 @@ function StringsEditor({
   );
 }
 
-/** A new card with every field empty. */
+/** Нова картка з порожніми полями. */
 function blankItem(fields: readonly SiteField[]): Values {
   return Object.fromEntries(
     fields.map((field) => [field.key, field.kind === 'strings' || field.kind === 'list' ? [] : '']),
@@ -297,7 +297,7 @@ function ListEditor({
   );
 }
 
-/** The form of a group of fields, built from their description. */
+/** Форма групи полів, побудована з їх опису. */
 export function FieldsEditor({
   fields,
   value,

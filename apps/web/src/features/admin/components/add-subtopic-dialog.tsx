@@ -10,7 +10,7 @@ import { FreeSubtopicSwitch } from './free-subtopic-switch';
 import { TextFieldDialog } from './text-field-dialog';
 
 interface AddSubtopicDialogProps {
-  /** Shown under the title, so the admin sees which topic the subtopic goes into. */
+  /** Показується під заголовком, щоб адмін бачив, у яку тему потрапить підтема. */
   topicTitle: string;
   onSubmit: (input: SubtopicInput) => Promise<unknown>;
   onClose: () => void;

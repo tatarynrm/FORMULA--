@@ -11,16 +11,16 @@ export function formatClock(totalSeconds: number): string {
 }
 
 /**
- * How far the device clock is from the server clock, in ms: `Date.now() + offset` is the server time.
- * `serverNow` is the server's ISO time sent with the data, `receivedAtMs` the device time (ms) when it
- * arrived. The network delay (a few ms) is ignored. An unreadable `serverNow` means "no correction".
+ * На скільки годинник пристрою відхиляється від серверного, у мс: `Date.now() + offset` це серверний час.
+ * `serverNow` це ISO-час сервера, надісланий разом з даними, `receivedAtMs` час пристрою (мс), коли вони
+ * прийшли. Мережеву затримку (кілька мс) ігноруємо. Якщо `serverNow` не читається, поправки нема.
  */
 export function clockOffsetMs(serverNow: string, receivedAtMs: number): number {
   const server = Date.parse(serverNow);
   return Number.isFinite(server) ? server - receivedAtMs : 0;
 }
 
-/** Whole seconds from `serverNowMs` to `deadlineAt` (ISO). Never negative; a started second counts as a whole one. */
+/** Цілі секунди від `serverNowMs` до `deadlineAt` (ISO). Ніколи не від'ємні; розпочата секунда рахується за цілу. */
 export function secondsUntil(deadlineAt: string, serverNowMs: number): number {
   return Math.max(0, Math.ceil((Date.parse(deadlineAt) - serverNowMs) / 1000));
 }
@@ -36,7 +36,7 @@ export function formatDuration(totalSeconds: number): string {
   return parts.join(' ');
 }
 
-/** Seconds between the start and the end of an attempt, or `null` while it is still open. */
+/** Секунди між початком і кінцем спроби або `null`, поки вона ще відкрита. */
 export function elapsedSeconds(startedAt: string, finishedAt: string | null): number | null {
   if (!finishedAt) return null;
   const elapsed = Date.parse(finishedAt) - Date.parse(startedAt);

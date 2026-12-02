@@ -22,7 +22,7 @@ import { useConsent } from '../hooks/use-consent';
 
 const CATEGORIES: readonly ConsentCategory[] = ['necessary', ...ACTIVE_OPTIONAL];
 
-/** What is stored for one category: name, kind, purpose and how long it lives. */
+/** Що зберігається для однієї категорії: назва, вид, призначення і скільки воно живе. */
 function CookieList({ category }: { category: ConsentCategory }) {
   const copy = t.consent.settings;
   const items = COOKIE_CATALOG.filter((item) => item.category === category);
@@ -60,7 +60,7 @@ function CookieList({ category }: { category: ConsentCategory }) {
   );
 }
 
-/** The categories with their switches. Mounted only while the dialog is open, so the draft starts fresh. */
+/** Категорії з перемикачами. Монтується лише поки діалог відкритий, тож чернетка щоразу починається заново. */
 function PreferencesBody() {
   const { mode, decided, record, acceptAll, rejectOptional, save, closeSettings } = useConsent();
   const copy = t.consent.settings;
@@ -142,7 +142,7 @@ function PreferencesBody() {
   );
 }
 
-/** "Cookie settings": the full list and, when there is something optional, the switches. */
+/** "Налаштування cookie": повний список і, якщо є щось необов'язкове, перемикачі. */
 export function CookiePreferences() {
   const { settingsOpen, closeSettings } = useConsent();
 

@@ -1,12 +1,12 @@
-/** Whether a user is on the site right now, and when they were last seen. */
+/** Чи користувач зараз на сайті і коли його востаннє бачили. */
 export interface UserPresence {
-  /** Seen within the online window (see `PRESENCE.ONLINE_WINDOW_SECONDS`). */
+  /** Бачили в межах онлайн-вікна (див. `PRESENCE.ONLINE_WINDOW_SECONDS`). */
   online: boolean;
-  /** Last request of the user (ISO), `null` for an account that never signed in. */
+  /** Останній запит користувача (ISO), `null` для акаунта, що ніколи не входив. */
   lastSeenAt: string | null;
 }
 
-/** One stretch of activity: from the first request to the last one before a long pause. */
+/** Один відрізок активності: від першого запиту до останнього перед довгою паузою. */
 export interface PresenceSession {
   id: string;
   startedAt: string;
@@ -14,9 +14,9 @@ export interface PresenceSession {
   durationSeconds: number;
 }
 
-/** The activity history of one student, newest session first. */
+/** Історія активності одного студента, найновіша сесія першою. */
 export interface StudentPresenceHistory extends UserPresence {
   sessions: PresenceSession[];
-  /** Days with at least one session in the last 30 days. */
+  /** Дні, коли за останні 30 днів була хоча б одна сесія. */
   activeDaysLast30: number;
 }

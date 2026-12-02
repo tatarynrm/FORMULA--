@@ -17,14 +17,14 @@ export const LEARNING_ROUTES = {
   subject: (id: string) => `/cabinet/subjects/${id}`,
   subtopic: (id: string, tab: SubtopicTab = 'materials') =>
     tab === 'tests' ? `/cabinet/subtopics/${id}?tab=tests` : `/cabinet/subtopics/${id}`,
-  /** `from` is the page the student started from; the result page offers a way back to it. */
+  /** `from` це сторінка, з якої студент почав; сторінка результату пропонує повернутися на неї. */
   attempt: (id: string, from?: string | null) => withFrom(`/cabinet/attempts/${id}`, from),
   result: (id: string, from?: string | null) => withFrom(`/cabinet/attempts/${id}/result`, from),
 } as const;
 
 const SAFE_BASE = 'http://localhost';
 
-/** Accepts only paths inside the cabinet, so `?from=` can never lead to another site. */
+/** Пропускає лише шляхи всередині кабінету, щоб `?from=` ніколи не вів на інший сайт. */
 export function safeOrigin(value: string | null | undefined): string | null {
   if (!value?.startsWith('/cabinet')) return null;
   try {
@@ -37,7 +37,7 @@ export function safeOrigin(value: string | null | undefined): string | null {
   }
 }
 
-/** The page the student was on when starting a test, taken in an event handler (browser only). */
+/** Сторінка, на якій був студент, коли запускав тест; береться в обробнику події (лише в браузері). */
 export function currentLocation(): string {
   return `${window.location.pathname}${window.location.search}`;
 }

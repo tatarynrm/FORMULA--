@@ -16,6 +16,7 @@ import { AccessService } from '../access/access.service.js';
 import { FilesService } from '../files/files.service.js';
 import { NOTIFICATION_TEXTS } from '../notifications/notification-texts.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
+import { VideosService } from '../videos/videos.service.js';
 import { CatalogRepository } from './catalog.repository.js';
 import type {
   CreateMaterialDto,
@@ -34,9 +35,10 @@ export class CatalogService {
     private readonly access: AccessService,
     private readonly files: FilesService,
     private readonly notifications: NotificationsService,
+    private readonly videos: VideosService,
   ) {}
 
-  // ---- Admin: subjects, topics, subtopics ----
+  // ---- Адмін: предмети, теми, підтеми ----
 
   listSubjects(): Promise<AdminSubject[]> {
     return this.repository.listSubjects();
@@ -60,8 +62,11 @@ export class CatalogService {
   }
 
   async deleteSubject(id: string): Promise<void> {
+    // Відео в Bunny видаляємо разом із предметом.
+    const videos = await this.videos.listUnder('subject', id);
     if (!(await this.repository.deleteSubject(id)))
       throw new NotFoundException('Subject not found');
+    await this.videos.removeMany(videos);
   }
 
   async createTopic(subjectId: string, dto: CreateTopicDto): Promise<AdminSubjectTree> {
@@ -76,7 +81,9 @@ export class CatalogService {
   }
 
   async deleteTopic(id: string): Promise<void> {
+    const videos = await this.videos.listUnder('topic', id);
     if (!(await this.repository.deleteTopic(id))) throw new NotFoundException('Topic not found');
+    await this.videos.removeMany(videos);
   }
 
   async createSubtopic(topicId: string, dto: CreateSubtopicDto): Promise<{ id: string }> {
@@ -102,7 +109,7 @@ export class CatalogService {
       subjectId: subtopic.subjectId,
       subjectTitle: subtopic.subjectTitle,
       topicTitle: subtopic.topicTitle,
-      materials: await this.repository.listMaterials(id),
+      materials: await this.videos.syncPending(await this.repository.listMaterials(id)),
     };
   }
 
@@ -119,11 +126,13 @@ export class CatalogService {
   }
 
   async deleteSubtopic(id: string): Promise<void> {
+    const videos = await this.videos.listUnder('subtopic', id);
     if (!(await this.repository.deleteSubtopic(id)))
       throw new NotFoundException('Subtopic not found');
+    await this.videos.removeMany(videos);
   }
 
-  // ---- Admin: materials ----
+  // ---- Адмін: матеріали ----
 
   async addMaterial(subtopicId: string, dto: CreateMaterialDto): Promise<Material> {
     const material = await this.repository.createMaterial({ subtopicId, ...dto });
@@ -141,13 +150,17 @@ export class CatalogService {
   }
 
   async deleteMaterial(id: string): Promise<void> {
-    const fileId = await this.repository.deleteMaterial(id);
-    if (!fileId) throw new NotFoundException('Material not found');
-    // The uploaded video or document is useless once its material is gone.
-    await this.files.deleteIfUnused(fileId);
+    const removed = await this.repository.deleteMaterial(id);
+    if (!removed) throw new NotFoundException('Material not found');
+    // Завантажене відео чи документ нікому не потрібні, коли матеріалу вже немає.
+    if (removed.fileId) await this.files.deleteIfUnused(removed.fileId);
+    if (removed.videoId) {
+      const video = (await this.videos.findVideo(removed.videoId)) ?? null;
+      if (video) await this.videos.removeMany([video]);
+    }
   }
 
-  // ---- Admin: order ----
+  // ---- Адмін: порядок ----
 
   reorderSubjects(ids: string[]): Promise<void> {
     return this.repository.reorderSubjects(ids);
@@ -165,7 +178,7 @@ export class CatalogService {
     return this.repository.reorderMaterials(subtopicId, ids);
   }
 
-  // ---- Admin: access grants ----
+  // ---- Адмін: доступи ----
 
   listGrants(userId: string): Promise<SubtopicGrant[]> {
     return this.repository.listGrants(userId);
@@ -184,7 +197,7 @@ export class CatalogService {
     return grants;
   }
 
-  /** Replaces the individual subtopic grants of a student with the given set (several at once). */
+  /** Замінює окремі доступи студента до підтем переданим набором (одразу кілька). */
   async setGrants(
     userId: string,
     subtopicIds: string[],
@@ -200,7 +213,7 @@ export class CatalogService {
     return grants;
   }
 
-  /** The student's bell: one entry for everything opened in this action. */
+  /** Дзвіночок студента: один запис на все, що відкрито за цю дію. */
   private async notifyNewGrants(userId: string, added: SubtopicGrant[]): Promise<void> {
     if (added.length === 0) return;
     const [first] = added;
@@ -221,7 +234,7 @@ export class CatalogService {
     return this.repository.listSubjectGrants(userId);
   }
 
-  /** Opens every subtopic of a subject for the student, including the ones added later. */
+  /** Відкриває студенту всі підтеми предмета, і ті, що додадуть пізніше. */
   async grantSubject(
     userId: string,
     subjectId: string,
@@ -251,7 +264,7 @@ export class CatalogService {
     return this.repository.listAllSubtopics();
   }
 
-  // ---- Student ----
+  // ---- Студент ----
 
   async listStudentSubjects(userId: string): Promise<StudentSubject[]> {
     return this.buildStudentTree(userId);
@@ -263,13 +276,13 @@ export class CatalogService {
     return subject;
   }
 
-  /** Content (description and materials) is only sent to students who have access. */
+  /** Контент (опис і матеріали) віддається лише студентам, які мають доступ. */
   async getStudentSubtopic(userId: string, id: string): Promise<StudentSubtopic> {
     const [subtopic, context] = await Promise.all([
       this.repository.findSubtopicContext(id),
       this.access.getContext(userId),
     ]);
-    // Drafts are invisible to students; admins may open them to preview.
+    // Чернетки студентам невидимі; адміни можуть відкрити їх для прев'ю.
     const isAdmin = context?.role === 'admin';
     if (!subtopic || (!subtopic.visible && !isAdmin))
       throw new NotFoundException('Subtopic not found');
@@ -285,11 +298,16 @@ export class CatalogService {
       subjectTitle: subtopic.subjectTitle,
       topicTitle: subtopic.topicTitle,
       descriptionHtml: hasAccess ? subtopic.descriptionHtml : '',
-      materials: hasAccess ? await this.repository.listMaterials(id) : [],
+      // Студент бачить відео лише коли його можна грати, а адмінка показує все.
+      materials: hasAccess
+        ? (await this.videos.syncPending(await this.repository.listMaterials(id))).filter(
+            (material) => material.source === 'file' || material.video.status === 'ready',
+          )
+        : [],
     };
   }
 
-  /** Whether the student may open the subtopic's content and take its tests. */
+  /** Чи може студент відкрити контент підтеми й проходити її тести. */
   async canOpenSubtopic(userId: string, subtopicId: string): Promise<boolean> {
     const context = await this.access.getContext(userId);
     if (context?.role === 'admin') return true;

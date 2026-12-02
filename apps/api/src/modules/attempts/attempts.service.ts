@@ -36,7 +36,7 @@ import {
 } from './attempts.repository.js';
 import type { SaveAnswerDto, StartAttemptDto, SubmitReviewDto } from './dto/attempts.dto.js';
 
-/** A little slack for network delay when the deadline is checked. */
+/** Невеликий запас на затримку мережі під час перевірки дедлайну. */
 const DEADLINE_GRACE_MS = 5_000;
 
 const sameSet = (left: string[], right: string[]) =>
@@ -101,9 +101,9 @@ export class AttemptsService {
     private readonly notifications: NotificationsService,
   ) {}
 
-  // ---- Student ----
+  // ---- Студент ----
 
-  /** Starts an attempt, or continues the unfinished one (an expired one is closed first). */
+  /** Починає спробу або продовжує незавершену (прострочену спершу закриває). */
   async start(userId: string, testId: string, dto: StartAttemptDto): Promise<AttemptSession> {
     const test = await this.tests.getForStudent(userId, testId);
 
@@ -121,8 +121,8 @@ export class AttemptsService {
     if (mode === 'exam' && (!examCapable || test.kind !== 'choice')) {
       throw new BadRequestException('Only booklet and AMPS tests with options have an exam mode');
     }
-    // An exam is always 150 minutes. A booklet or AMPS test without its own limit can still be
-    // practised against the clock with the same time.
+    // Іспит завжди триває 150 хвилин. Буклет або тест AMPS без власного ліміту можна так само
+    // відпрацьовувати на час, ті самі 150 хвилин.
     const timeLimitSeconds =
       mode === 'exam'
         ? EXAM_SECONDS
@@ -201,7 +201,7 @@ export class AttemptsService {
     if (attempt.explanationsEnabled) {
       if (optionIds.length === 0) throw new BadRequestException('Choose an option');
 
-      // With explanations on, the answer is final: the student sees the result at once.
+      // Коли пояснення увімкнені, відповідь остаточна: студент одразу бачить результат.
       const previous = (await this.repository.getAnswers(attemptId)).find(
         (answer) => answer.questionId === questionId,
       );
@@ -225,7 +225,7 @@ export class AttemptsService {
     return { saved: true, feedback: attempt.explanationsEnabled ? feedback : null };
   }
 
-  /** Marks a question of a running attempt to come back to. */
+  /** Позначає питання у спробі, що триває, щоб повернутися до нього. */
   async setFlag(
     userId: string,
     attemptId: string,
@@ -238,7 +238,7 @@ export class AttemptsService {
     }
   }
 
-  /** "Back" during an exam: the attempt disappears, as if it had not been started. */
+  /** "Назад" під час іспиту: спроба зникає, ніби її не починали. */
   async discardExam(userId: string, attemptId: string): Promise<void> {
     const attempt = await this.requireRunningAttempt(userId, attemptId);
     if (attempt.mode !== 'exam') {
@@ -250,7 +250,7 @@ export class AttemptsService {
     await this.repository.remove(attempt.id);
   }
 
-  /** Grades a choice attempt at once; a situational one waits for an admin. Safe to call twice. */
+  /** Спробу з вибором оцінює одразу, ситуативна чекає на адміна. Можна викликати двічі без шкоди. */
   async finish(userId: string, attemptId: string): Promise<AttemptResult> {
     const attempt = await this.requireAttempt(userId, attemptId);
     if (attempt.status === 'in_progress') {
@@ -274,7 +274,7 @@ export class AttemptsService {
     return (await this.repository.listByTest(userId, testId)).map(toSummary);
   }
 
-  /** The attempts of one student for the admin panel (any collection, any status). */
+  /** Спроби одного студента для адмін-панелі (будь-яка колекція, будь-який статус). */
   async listForAdmin(userId: string, limit: number): Promise<StudentAttemptItem[]> {
     const attempts = await this.repository.listByUser(userId, limit);
     return attempts.map((attempt) => {
@@ -300,7 +300,7 @@ export class AttemptsService {
     });
   }
 
-  // ---- Reviews (admins) ----
+  // ---- Перевірки (адміни) ----
 
   async listReviews(status: AttemptStatus): Promise<ReviewListItem[]> {
     const rows = await this.repository.listForReview(
@@ -388,7 +388,7 @@ export class AttemptsService {
     return this.getReview(attemptId);
   }
 
-  // ---- helpers ----
+  // ---- допоміжне ----
 
   private async requireRunningAttempt(userId: string, attemptId: string): Promise<AttemptRecord> {
     const attempt = await this.requireAttempt(userId, attemptId);
@@ -404,14 +404,14 @@ export class AttemptsService {
 
   private async requireAttempt(userId: string, attemptId: string): Promise<AttemptRecord> {
     const attempt = await this.repository.findById(attemptId);
-    // Someone else's attempt looks the same as a missing one.
+    // Чужа спроба виглядає так само, як неіснуюча.
     if (!attempt || attempt.userId !== userId) throw new NotFoundException('Attempt not found');
     return attempt;
   }
 
   /**
-   * A subtopic test can be continued only while the student still has access to its subtopic: when an
-   * admin withdraws it, the open attempt freezes (and continues from the same place if access returns).
+   * Тест підтеми можна продовжити, лише поки студент ще має доступ до цієї підтеми: якщо адмін
+   * його забрав, відкрита спроба завмирає (і продовжиться з того ж місця, якщо доступ повернуть).
    */
   private async assertStillAllowed(userId: string, attempt: AttemptRecord): Promise<void> {
     if (attempt.testCollection !== 'subtopic' || !attempt.testSubtopicId) return;
@@ -467,7 +467,7 @@ export class AttemptsService {
     };
   }
 
-  /** Grades what was answered. Anything left blank counts as wrong (choice) or 0 points (situational). */
+  /** Оцінює те, на що відповіли. Усе незаповнене вважається неправильним (вибір) або 0 балів (ситуативні). */
   private async closeAttempt(attempt: AttemptRecord): Promise<void> {
     const [questions, answers] = await Promise.all([
       this.repository.loadQuestions(attempt.testId),
@@ -484,7 +484,7 @@ export class AttemptsService {
         totalCount: questions.length,
         answerGrades: [],
       });
-      // The reviewers' bell: one entry per work waiting for them.
+      // Дзвіночок для перевіряючих: один запис на кожну роботу, що чекає.
       const student = await this.repository.findStudent(attempt.userId);
       await this.notifications.notifySection('reviews', {
         type: 'review_pending',
@@ -535,7 +535,7 @@ export class AttemptsService {
     const resultQuestions: ResultQuestion[] = questions.map((question) => {
       const answer = answerOf(question.id);
       const selected = answer?.optionIds ?? [];
-      // A situational answer key and grades appear to the student only once the review is done.
+      // Ключ відповіді й оцінки за ситуативне студент бачить лише після завершення перевірки.
       const revealModel = !situational || reviewed || options.forReviewer;
 
       return {

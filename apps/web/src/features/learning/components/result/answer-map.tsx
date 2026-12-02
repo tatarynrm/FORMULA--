@@ -6,7 +6,7 @@ import type { AnswerState } from '../../types';
 import { ANSWER_STATE_STYLES } from './answer-state';
 
 export interface AnswerMapItem {
-  /** Number of the question, from 1. */
+  /** Номер питання, з 1. */
   position: number;
   state: AnswerState;
 }

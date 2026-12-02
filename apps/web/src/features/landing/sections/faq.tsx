@@ -28,7 +28,7 @@ export function Faq({ content }: { content: SiteContent['faq'] }) {
                 className="bg-card rounded-2xl border-b-0 px-6 last:border-b-0"
               >
                 <AccordionTrigger className="text-foreground items-center py-6 hover:no-underline">
-                  {/* On its own element: `cn` takes `text-h3` for a colour and would drop it. */}
+                  {/* На окремому елементі: `cn` сприймає `text-h3` як колір і прибрав би його. */}
                   <span className="text-h3">{item.question}</span>
                 </AccordionTrigger>
                 <AccordionContent

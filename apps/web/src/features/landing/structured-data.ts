@@ -7,7 +7,7 @@ const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
 const PAGE_ID = `${SITE_URL}/#webpage`;
 
-/** Real profile addresses only: a placeholder `#` must not be declared as a profile. */
+/** Лише справжні адреси профілів: заглушка `#` не повинна декларуватись як профіль. */
 function profileLinks(content: SiteContent): string[] {
   const links = [...content.social.channels, ...content.footer.socials].map((item) => item.href);
   return [...new Set(links.filter((href) => /^https?:\/\//i.test(href)))];
@@ -33,7 +33,7 @@ function contactPoint(content: SiteContent): Record<string, string> | null {
  * and the FAQ. Every text is the one visible on the page (and edited in «Керування сайтом»).
  */
 export function getLandingStructuredData(content: SiteContent): Record<string, unknown> {
-  // Only questions that really have an answer are offered to search engines.
+  // Пошуковикам віддаємо лише ті питання, на які справді є відповідь.
   const answered = content.faq.items.filter((item) => item.answer !== t.landing.faq.pendingAnswer);
   const sameAs = profileLinks(content);
   const contact = contactPoint(content);

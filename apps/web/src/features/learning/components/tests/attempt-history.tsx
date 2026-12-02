@@ -23,7 +23,7 @@ interface AttemptHistoryProps {
   onRetry: () => void;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** The page the history is shown on: opened attempts lead back to it. */
+  /** Сторінка, на якій показана історія: відкриті спроби ведуть назад на неї. */
   origin: string;
 }
 
@@ -49,7 +49,7 @@ function describeResult(attempt: AttemptSummary): string | null {
   return null;
 }
 
-/** Expandable list of every attempt of a test: date, state, result and a link to open it. */
+/** Список, що розгортається, з кожною спробою тесту: дата, стан, результат і посилання, щоб її відкрити. */
 export function AttemptHistory({
   attemptCount,
   attempts,

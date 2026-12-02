@@ -7,7 +7,7 @@ type LinkButtonProps = Omit<ComponentProps<typeof Button>, 'asChild'> & {
   href: ComponentProps<typeof Link>['href'];
 };
 
-/** Brand button rendered as a Next.js link (keeps client-side navigation and prefetch). */
+/** Брендова кнопка, що рендериться як посилання Next.js (зберігає клієнтську навігацію й prefetch). */
 export function LinkButton({ href, children, ...props }: LinkButtonProps) {
   return (
     <Button asChild {...props}>

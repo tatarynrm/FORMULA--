@@ -26,7 +26,7 @@ import { PasswordInput } from './password-input';
 
 interface LoginFormProps {
   redirectTo?: string;
-  /** Message to show at once, e.g. after a Google sign-in that did not go through. */
+  /** Повідомлення, яке треба показати одразу, наприклад після входу через Google, що не вдався. */
   notice?: string | null;
 }
 
@@ -40,14 +40,14 @@ export function LoginForm({ redirectTo, notice }: LoginFormProps) {
   const errorMessage = getAuthErrorMessage(login.error) ?? notice ?? null;
 
   function onSubmit({ email, password }: LoginFormValues) {
-    // TODO: honor rememberMe (session cookie vs. persistent cookie) once it is needed.
+    // TODO: враховувати rememberMe (cookie сесії чи постійний cookie), коли це знадобиться.
     login.mutate({ email, password });
   }
 
   return (
     <Form {...form}>
-      {/* method="post": if the form is submitted before the page is interactive, the browser must
-          never put the email and password into the address bar (a GET would). */}
+      {/* method="post": якщо форму надішлють до того, як сторінка стала інтерактивною, браузер
+          не має вставити email і пароль в адресний рядок (так зробив би GET). */}
       <form
         method="post"
         onSubmit={form.handleSubmit(onSubmit)}
@@ -110,7 +110,7 @@ export function LoginForm({ redirectTo, notice }: LoginFormProps) {
               </FormItem>
             )}
           />
-          {/* TODO: password reset flow (needs email sending). */}
+          {/* TODO: потік скидання пароля (потрібне надсилання листів). */}
           <Link href="#" className="text-primary text-body-xs hover:underline">
             {t.auth.forgotPassword}
           </Link>

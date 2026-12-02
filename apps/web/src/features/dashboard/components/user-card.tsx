@@ -22,7 +22,7 @@ import { useLogout } from '@/features/auth/hooks/use-auth-mutations';
 import { useCurrentUser } from '@/features/auth/hooks/use-current-user';
 import { t } from '@/locales';
 
-/** Profile card at the bottom of the sidebar: avatar, name, role and a gear (opens the profile and its settings) and logout (with a confirmation modal). */
+/** Картка профілю внизу сайдбара: аватар, ім'я, роль, шестерня (відкриває профіль і його налаштування) і вихід (з модалкою підтвердження). */
 export function UserCard() {
   const { data: user, isPending } = useCurrentUser();
   const logout = useLogout();
@@ -55,7 +55,7 @@ export function UserCard() {
             </>
           )}
         </div>
-        {/* The gear tells people the profile and its settings are behind this card. */}
+        {/* Шестерня підказує, що за цією карткою лежать профіль і його налаштування. */}
         <span className="bg-accent text-muted-foreground group-hover:text-primary flex size-8 shrink-0 items-center justify-center rounded-full transition-colors">
           <Settings
             className="size-4 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:rotate-90"

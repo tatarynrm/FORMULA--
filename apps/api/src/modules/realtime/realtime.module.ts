@@ -4,7 +4,7 @@ import { AccessModule } from '../access/access.module.js';
 import { RealtimeController } from './realtime.controller.js';
 import { RealtimeService } from './realtime.service.js';
 
-/** Global: any service may push live events without importing the module. */
+/** Глобальний: будь-який сервіс може надсилати live-події без імпорту модуля. */
 @Global()
 @Module({
   imports: [AccessModule],

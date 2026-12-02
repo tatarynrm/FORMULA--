@@ -6,7 +6,7 @@ import { SECTION_IDS } from '@/features/site/constants';
 import { LeaveTestimonialButton } from '@/features/testimonials/components/leave-testimonial-button';
 import { TestimonialsShowcase } from '@/features/testimonials/components/testimonials-showcase';
 
-/** Published testimonials and the way to leave one (guests and signed-in students alike). */
+/** Опубліковані відгуки і спосіб залишити свій (і гостям, і студентам, що увійшли). */
 export function ResultsReviews({
   content,
   testimonials,

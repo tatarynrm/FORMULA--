@@ -1,4 +1,4 @@
-# Shared by the Docker deploy scripts. Source it, do not run it:  . "$(dirname "$0")/lib.sh"
+# Спільне для скриптів Docker-деплою. Підключай через source, не запускай:  . "$(dirname "$0")/lib.sh"
 # shellcheck shell=bash
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
@@ -16,8 +16,8 @@ compose() {
   docker compose -f docker-compose.prod.yml --env-file "$ENV_FILE" "$@"
 }
 
-# Reads one value from the env file. The file is NOT sourced: it is not a shell script
-# (for example `MAIL_FROM=Formula <noreply@...>` would be a syntax error for bash).
+# Читає одне значення з env-файлу. Файл НЕ підключається через source: це не shell-скрипт
+# (наприклад, `MAIL_FROM=Formula <noreply@...>` для bash було б синтаксичною помилкою).
 env_value() {
   sed -n "s/^$1=//p" "$ENV_FILE" | tail -n 1 | tr -d '\r' |
     sed -e 's/[[:space:]]*$//' -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'$/\1/"
@@ -29,7 +29,7 @@ require_env_file() {
   [ -f "$ENV_FILE" ] || fail "$ENV_FILE is missing: cp .env.production.example $ENV_FILE and fill it in"
 }
 
-# Stops on the mistakes that would otherwise only show up on the live site.
+# Зупиняється на помилках, які інакше проявилися б лише на живому сайті.
 check_env() {
   require_env_file
 
@@ -95,13 +95,13 @@ check_env() {
   fi
 }
 
-# Every public host name once, one per line.
+# Кожне публічне ім'я хоста один раз, по одному в рядку.
 domain_list() {
   printf '%s\n' "$(env_value DOMAIN)" "$(env_value API_DOMAIN)" "$(env_value WWW_DOMAIN)" |
     awk 'NF && !seen[$0]++'
 }
 
-# Runs a shell snippet with the certificate volume mounted (its files belong to root on the host).
+# Виконує shell-фрагмент зі змонтованим томом сертифікатів (його файли на хості належать root).
 certbot_sh() {
   compose run --rm --no-deps -T --entrypoint sh certbot -c "$1"
 }

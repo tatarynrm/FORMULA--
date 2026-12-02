@@ -8,16 +8,16 @@ import type {
 
 import type { SendState, StatusNotice, ThreadData, ThreadMessage } from '../types';
 
-/** Pure updates of the cached thread. Every function returns a new object and never mutates. */
+/** Чисті оновлення закешованого треду. Кожна функція повертає новий об'єкт і нічого не мутує. */
 
 const time = (iso: string) => new Date(iso).getTime();
 
-/** Oldest first; equal times keep their order (optimistic rows stay after what they followed). */
+/** Спершу найстаріші; при однаковому часі порядок зберігається (оптимістичні рядки лишаються після того, що було перед ними). */
 function sortMessages(messages: ThreadMessage[]): ThreadMessage[] {
   return [...messages].sort((left, right) => time(left.createdAt) - time(right.createdAt));
 }
 
-/** A closed conversation starts with a "closed" row at its last change. */
+/** Закрита розмова починається з рядка "закрито" на момент останньої зміни. */
 function initialNotices(conversation: ChatConversation): StatusNotice[] {
   return conversation.status === 'closed'
     ? [{ id: `closed-${conversation.updatedAt}`, status: 'closed', at: conversation.updatedAt }]
@@ -25,9 +25,9 @@ function initialNotices(conversation: ChatConversation): StatusNotice[] {
 }
 
 /**
- * Turns an api answer into thread data. A refetch (after a reconnect, or on mount) keeps the
- * older pages and optimistic rows that were already on screen: the fresh messages are merged in
- * by id, the server copy winning (it carries the latest `readAt`).
+ * Перетворює відповідь api на дані треду. Повторний запит (після перепідключення або при монтуванні)
+ * зберігає старіші сторінки й оптимістичні рядки, що вже були на екрані: свіжі повідомлення
+ * зливаються за id, і виграє серверна копія (в ній найновіший `readAt`).
  */
 export function mergeThread(fresh: ChatThread, previous: ThreadData | undefined): ThreadData {
   if (!previous || previous.conversation.id !== fresh.conversation.id) {
@@ -40,7 +40,7 @@ export function mergeThread(fresh: ChatThread, previous: ThreadData | undefined)
 
   const freshOldest = fresh.messages[0];
   const previousOldest = previous.messages.find((message) => !message.localId);
-  // Older pages were loaded before and reach further back than the fresh page: their `hasMore` is the truth.
+  // Старіші сторінки завантажили раніше, вони сягають далі за свіжу сторінку, тому їхній `hasMore` правдивий.
   const hasMore =
     freshOldest && previousOldest && time(previousOldest.createdAt) < time(freshOldest.createdAt)
       ? previous.hasMore
@@ -52,14 +52,14 @@ export function mergeThread(fresh: ChatThread, previous: ThreadData | undefined)
   );
 }
 
-/** Older messages arrived: they go before everything on screen. */
+/** Прийшли старіші повідомлення: вони йдуть перед усім, що на екрані. */
 export function prependMessages(data: ThreadData, page: ChatMessagesPage): ThreadData {
   const known = new Set(data.messages.map((message) => message.id));
   const older = page.messages.filter((message) => !known.has(message.id));
   return { ...data, messages: [...older, ...data.messages], hasMore: page.hasMore };
 }
 
-/** The optimistic row that a server message of ours stands for, if any. */
+/** Оптимістичний рядок, який замінює серверне повідомлення від нас, якщо такий є. */
 function findPendingTwin(
   messages: ThreadMessage[],
   message: ChatMessage,
@@ -76,8 +76,8 @@ function findPendingTwin(
 }
 
 /**
- * A message was pushed over the live stream (or came back from `send`). Duplicates are dropped,
- * and an optimistic row of ours is replaced by its server copy.
+ * Повідомлення прийшло через live-стрім (або повернулось із `send`). Дублікати відкидаються,
+ * а оптимістичний рядок від нас замінюється його серверною копією.
  */
 export function appendMessage(
   data: ThreadData,
@@ -86,7 +86,7 @@ export function appendMessage(
   localId?: string,
 ): ThreadData {
   if (data.messages.some((candidate) => candidate.id === message.id)) {
-    // Already on screen (the stream outran `send`): only drop the optimistic twin.
+    // Уже на екрані (стрім випередив `send`): прибираємо лише оптимістичного двійника.
     return localId
       ? { ...data, messages: data.messages.filter((candidate) => candidate.localId !== localId) }
       : data;
@@ -119,14 +119,14 @@ export function removeLocalMessage(data: ThreadData, localId: string): ThreadDat
   return { ...data, messages: data.messages.filter((message) => message.localId !== localId) };
 }
 
-/** Messages of the given role that are not read yet. */
+/** Повідомлення вказаної ролі, які ще не прочитані. */
 export function unreadCount(data: ThreadData, role: ChatSenderRole): number {
   return data.messages.filter(
     (message) => message.senderRole === role && message.readAt === null && !message.localId,
   ).length;
 }
 
-/** Marks every unread message of `role` as read at `readAt`. */
+/** Позначає кожне непрочитане повідомлення ролі `role` прочитаним о `readAt`. */
 export function markRead(data: ThreadData, role: ChatSenderRole, readAt: string): ThreadData {
   if (unreadCount(data, role) === 0) return data;
   return {
@@ -140,8 +140,8 @@ export function markRead(data: ThreadData, role: ChatSenderRole, readAt: string)
 }
 
 /**
- * The conversation changed (a status toggle, or the copy that travels with a pushed message).
- * A status change adds a system row at the time of the change.
+ * Розмова змінилась (перемикання статусу або копія, що приходить із надісланим повідомленням).
+ * Зміна статусу додає системний рядок на час цієї зміни.
  */
 export function setConversation(data: ThreadData, conversation: ChatConversation): ThreadData {
   const changed = data.conversation.status !== conversation.status;

@@ -9,7 +9,7 @@ import { formatDuration, formatLastSeen, formatTime } from '../utils/presence-fo
 
 interface PresenceStatusProps {
   presence: UserPresence;
-  /** The current time, so every row of a list reads the same clock. */
+  /** Поточний час, щоб кожен рядок списку читав один годинник. */
   now: number;
   className?: string;
 }
@@ -41,7 +41,7 @@ interface SessionsListProps {
   activeDaysLast30: number;
 }
 
-/** Active days of the last month and the sessions (newest first), each with date, time and length. */
+/** Активні дні останнього місяця і сесії (найновіші першими), кожна з датою, часом і тривалістю. */
 export function SessionsList({ sessions, activeDaysLast30 }: SessionsListProps) {
   const copy = t.adminContent.students;
 

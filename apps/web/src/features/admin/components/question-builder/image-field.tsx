@@ -9,18 +9,18 @@ import { cn } from '@/lib/utils';
 import { t } from '@/locales';
 
 interface ImageFieldProps {
-  /** Id of the uploaded image, or `null` when there is none. */
+  /** Id завантаженого зображення або `null`, якщо його немає. */
   fileId: string | null;
   /** Visible name of the field, e.g. "Зображення до питання (необов’язково)". */
   label: string;
-  /** Alt text of the preview. */
+  /** Alt-текст прев'ю. */
   alt: string;
   onChange: (fileId: string | null) => void;
-  /** A smaller preview, used for answer options. */
+  /** Менше прев'ю, для варіантів відповіді. */
   compact?: boolean;
 }
 
-/** Optional picture of a question or an answer option: upload, preview, replace, remove. */
+/** Необов'язкова картинка питання чи варіанта відповіді: завантажити, подивитись, замінити, прибрати. */
 export function ImageField({ fileId, label, alt, onChange, compact = false }: ImageFieldProps) {
   const copy = t.adminContent.questions;
 

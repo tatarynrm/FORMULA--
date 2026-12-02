@@ -4,7 +4,7 @@ import { apiFetch } from '@/lib/api-client';
 
 const base = (provider: MessengerBot) => `/messengers/${encodeURIComponent(provider)}`;
 
-/** Connecting a messenger bot (Telegram first) to the signed-in account. */
+/** Підключення бота месенджера (спершу Telegram) до акаунта, що увійшов. */
 export const messengersApi = {
   status: (provider: MessengerBot) => apiFetch<MessengerBotStatus>(base(provider)),
 

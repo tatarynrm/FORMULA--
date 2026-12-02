@@ -7,9 +7,9 @@ import { type StartAttemptInput, attemptsApi } from '../api/attempts-api';
 import { learningKeys, retryOnServerError } from './query-keys';
 
 /**
- * The unfinished attempt with its questions and saved answers. It is read fresh on every visit and
- * dropped when the screen closes, because the runner builds its local state from this snapshot and a
- * cached older one would hide answers saved since.
+ * Незавершена спроба з питаннями й збереженими відповідями. Читається заново при кожному візиті
+ * і скидається, коли екран закривається: runner будує локальний стан із цього знімка, а старий
+ * закешований приховав би відповіді, збережені після нього.
  */
 export function useAttemptSession(attemptId: string) {
   return useQuery({
@@ -23,7 +23,7 @@ export function useAttemptSession(attemptId: string) {
   });
 }
 
-/** Result of a finished attempt. Re-read on every visit: a situational one changes once it is reviewed. */
+/** Результат завершеної спроби. Читається заново щоразу: ситуаційний змінюється після перевірки. */
 export function useAttemptResult(attemptId: string) {
   return useQuery({
     queryKey: learningKeys.result(attemptId),
@@ -33,7 +33,7 @@ export function useAttemptResult(attemptId: string) {
   });
 }
 
-/** Everything that shows a test's state (lists, history, home numbers) must be re-read after attempts change. */
+/** Усе, що показує стан тесту (списки, історія, цифри на головній), треба перечитати після зміни спроб. */
 function useRefreshTestState() {
   const queryClient = useQueryClient();
 
@@ -46,7 +46,7 @@ function useRefreshTestState() {
     ]);
 }
 
-/** Starts a test, or returns the unfinished attempt of that test (the chosen options are then ignored). */
+/** Запускає тест або повертає незавершену спробу цього тесту (тоді вибрані опції ігноруються). */
 export function useStartAttempt() {
   const refresh = useRefreshTestState();
 
@@ -69,9 +69,9 @@ export function useDiscardAttempt() {
 }
 
 /**
- * Closes the attempt and keeps its result in the cache, so the result page opens without a request.
- * The unfinished-attempt query is left alone: it is dropped when the runner closes, and re-reading it
- * now would only get "already finished" and navigate away before the runner is done.
+ * Закриває спробу й кладе її результат у кеш, щоб сторінка результату відкривалась без запиту.
+ * Запит незавершеної спроби не чіпаємо: він скидається, коли runner закривається, а перечитування
+ * зараз дало б лише "вже завершено" і перекинуло б на іншу сторінку раніше, ніж runner закінчить.
  */
 export function useFinishAttempt() {
   const queryClient = useQueryClient();

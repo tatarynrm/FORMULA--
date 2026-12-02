@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Builds and (re)starts the Docker production stack. Safe to run again and again.
+# Збирає і (пере)запускає Docker production stack. Можна запускати скільки завгодно разів.
 #
-#   bash deploy/deploy.sh                build, migrate, restart, check
-#   bash deploy/deploy.sh --pull         git pull first
-#   bash deploy/deploy.sh --no-backup    skip the backup that is made before the migrations
+#   bash deploy/deploy.sh                збірка, міграції, перезапуск, перевірка
+#   bash deploy/deploy.sh --pull         спершу git pull
+#   bash deploy/deploy.sh --no-backup    без бекапу, який робиться перед міграціями
 #
-# If the build or a migration fails, the running site is left as it was.
+# Якщо збірка або міграція впаде, сайт, що працює, лишається як був.
 set -euo pipefail
 # shellcheck source=deploy/lib.sh
 . "$(dirname "$0")/lib.sh"
@@ -57,7 +57,7 @@ for service in api web; do
   echo "$service is healthy"
 done
 
-# nginx reads its template only when the container starts.
+# nginx читає свій шаблон лише на старті контейнера.
 compose up -d --no-deps --force-recreate nginx
 sleep 3
 compose exec -T nginx nginx -t -q || {

@@ -26,7 +26,7 @@ const USER_B = 'user-b';
 const IVAN = { id: 111, username: 'ivan_test' };
 const OLHA = { id: 222, username: 'olha_test' };
 
-/** The part of `messenger_accounts` and `messenger_link_tokens` the service needs, kept in memory. */
+/** Частина `messenger_accounts` і `messenger_link_tokens`, потрібна сервісу, що тримається в пам'яті. */
 class FakeRepository {
   accounts: MessengerAccount[] = [];
   tokens = new Map<string, { userId: string; provider: string; expiresAt: number }>();
@@ -181,7 +181,7 @@ function createWorld(options: { configured?: boolean } = {}) {
       },
     } satisfies TelegramUpdate);
 
-  /** The site side: the person asks for a link; the token is the part after `start=`. */
+  /** Бік сайту: людина просить посилання; token це частина після `start=`. */
   const linkFor = async (userId: string) =>
     (await service.createLink(userId, 'telegram')).url.split('start=')[1] as string;
 
@@ -269,7 +269,7 @@ describe('the bot: the link and the mandatory phone number', () => {
       phone: null,
     });
 
-    // Anything else it hears keeps asking: the number is not optional.
+    // На все інше, що він почує, продовжує питати: номер не є необов'язковим.
     await world.say('привіт');
     expect(world.last()?.text).toContain('потрібен ваш номер');
     expect(world.last()?.markup).toMatchObject({ keyboard: [[{ request_contact: true }]] });
@@ -287,9 +287,9 @@ describe('the bot: the link and the mandatory phone number', () => {
     const world = createWorld();
     await world.say(`/start ${await world.linkFor(USER_A)}`);
 
-    await world.shareContact('380671112233', OLHA.id); // somebody else's contact
+    await world.shareContact('380671112233', OLHA.id); // чужий контакт
     expect(world.last()?.text).toContain('власний номер');
-    await world.shareContact('380671112233', undefined); // a contact that is not on Telegram
+    await world.shareContact('380671112233', undefined); // контакт, якого немає в Telegram
     expect(world.last()?.text).toContain('власний номер');
     expect((await world.service.getStatus(USER_A, 'telegram')).awaitingPhone).toBe(true);
 
@@ -344,7 +344,7 @@ describe('the bot: the link and the mandatory phone number', () => {
     await world.say(`/start ${await world.linkFor(USER_A)}`);
     await world.shareContact('380989385585', IVAN.id);
 
-    await world.say(`/start ${await world.linkFor(USER_B)}`); // the same Telegram, another account
+    await world.say(`/start ${await world.linkFor(USER_B)}`); // той самий Telegram, інший акаунт
     expect(world.last()?.text).toContain('уже підключено до іншого акаунту');
     expect(await world.service.getStatus(USER_B, 'telegram')).toMatchObject({ linked: false });
   });

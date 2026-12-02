@@ -2,7 +2,7 @@ import globals from 'globals';
 
 import { baseConfig } from './base.mjs';
 
-/** Flat config for the NestJS app. */
+/** Flat config для застосунку NestJS. */
 export const nestConfig = [
   ...baseConfig,
   {
@@ -10,7 +10,7 @@ export const nestConfig = [
       globals: { ...globals.node, ...globals.jest },
     },
     rules: {
-      // Nest relies on runtime imports for DI tokens, so value imports must stay value imports.
+      // Nest спирається на runtime-імпорти для DI-токенів, тому імпорти значень мають лишатися імпортами значень.
       '@typescript-eslint/consistent-type-imports': 'off',
     },
   },

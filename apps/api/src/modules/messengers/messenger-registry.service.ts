@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 
 import type { MessengerProvider } from './messenger.types.js';
 
-/** Where the messenger providers meet: each one registers itself, the rest looks them up by name. */
+/** Місце, де сходяться провайдери месенджерів: кожен реєструється сам, решта шукає їх за назвою. */
 @Injectable()
 export class MessengerRegistry {
   private readonly providers = new Map<MessengerBot, MessengerProvider>();

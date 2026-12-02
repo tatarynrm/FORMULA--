@@ -6,8 +6,8 @@ import { t } from '@/locales';
 import { LEARNING_ROUTES } from '../../utils/paths';
 
 /**
- * Shown instead of the materials and tests of a subtopic the student has no access to. Access is given
- * by an admin for now, so there is nothing to click except the way back (no payment button yet).
+ * Показується замість матеріалів і тестів підтеми, до якої в студента немає доступу. Поки що доступ
+ * дає адмін, тож клікнути нема на що, окрім дороги назад (кнопки оплати ще немає).
  */
 export function LockedPanel({ subjectId }: { subjectId: string }) {
   const copy = t.learning.subtopic.locked;

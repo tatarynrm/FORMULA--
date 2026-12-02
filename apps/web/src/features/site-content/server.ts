@@ -1,4 +1,4 @@
-// Server side only: used by server components and server actions.
+// Лише серверна сторона: використовується серверними компонентами й server actions.
 import { type SiteContent, type SiteContentOverrides, mergeSiteContent } from '@formula/shared';
 import { cache } from 'react';
 
@@ -6,19 +6,19 @@ import { env } from '@/lib/env';
 
 import { defaultSiteContent } from './defaults';
 
-/** The longest a saved change may take to appear when the instant refresh did not run. */
+/** Найдовше, що може минати до появи збереженої зміни, коли миттєве оновлення не спрацювало. */
 export const SITE_CONTENT_REVALIDATE_SECONDS = 30;
 export const SITE_CONTENT_TAG = 'site-content';
 
-/** In Docker the web container reaches the api directly (`API_INTERNAL_URL`), not through nginx. */
+/** У Docker веб-контейнер звертається до api напряму (`API_INTERNAL_URL`), а не через nginx. */
 export function serverApiUrl(): string {
   return process.env.API_INTERNAL_URL || env.NEXT_PUBLIC_API_URL;
 }
 
-/** The current texts. Throws when the api cannot be asked. */
+/** Поточні тексти. Кидає помилку, коли api не вдалося запитати. */
 export const getSiteContentOrThrow = cache(async (): Promise<SiteContent> => {
-  // There is no api while the Docker image is being built: the page is built with the default
-  // texts and picks up the saved ones on the first revalidation.
+  // Під час збірки Docker-образу api немає: сторінка збирається з типовими
+  // текстами і підхоплює збережені при першій ревалідації.
   if (process.env.NEXT_PHASE === 'phase-production-build') return defaultSiteContent;
 
   const response = await fetch(`${serverApiUrl()}/site-content`, {
@@ -31,7 +31,7 @@ export const getSiteContentOrThrow = cache(async (): Promise<SiteContent> => {
   return mergeSiteContent(defaultSiteContent, body.data);
 });
 
-/** For the header and footer, which must render even while the api is down. */
+/** Для header і footer, які мають рендеритись, навіть коли api лежить. */
 export async function getSiteContent(): Promise<SiteContent> {
   try {
     return await getSiteContentOrThrow();
@@ -41,9 +41,9 @@ export async function getSiteContent(): Promise<SiteContent> {
 }
 
 /**
- * For the landing page itself. In production a failure is passed on: Next.js then keeps serving
- * the last good page instead of caching one with the default texts. In development the page
- * opens with the defaults, so the web app works without the api.
+ * Для самої лендінг-сторінки. У production помилка передається далі: тоді Next.js і далі віддає
+ * останню справну сторінку, а не кешує сторінку з типовими текстами. У розробці сторінка
+ * відкривається з типовими, тож веб-застосунок працює без api.
  */
 export function getLandingContent(): Promise<SiteContent> {
   return process.env.NODE_ENV === 'production' ? getSiteContentOrThrow() : getSiteContent();

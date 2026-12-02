@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# One-time bootstrap of the first certificate for docker-compose.prod.yml.
-# nginx cannot start with TLS before a certificate exists, and certbot needs nginx to answer the
-# HTTP-01 challenge. So: temporary certificate -> start nginx -> request the real one -> reload.
-# One certificate covers DOMAIN, API_DOMAIN and WWW_DOMAIN; all of them must already point here.
+# Одноразове створення першого сертифіката для docker-compose.prod.yml.
+# nginx не може стартувати з TLS, поки сертифіката немає, а certbot потребує nginx, щоб відповісти на
+# виклик HTTP-01. Тож: тимчасовий сертифікат -> старт nginx -> запит справжнього -> reload.
+# Один сертифікат покриває DOMAIN, API_DOMAIN і WWW_DOMAIN; усі вони вже мають вказувати сюди.
 #
-#   bash deploy/init-letsencrypt.sh                 the real certificate
-#   STAGING=1 bash deploy/init-letsencrypt.sh       a rehearsal against the staging CA (no rate limits)
-#   SELF_SIGNED=1 bash deploy/init-letsencrypt.sh   only a self-signed one, to test before DNS points here
-#   FORCE=1 ...                                     replace a real certificate that already exists
+#   bash deploy/init-letsencrypt.sh                 справжній сертифікат
+#   STAGING=1 bash deploy/init-letsencrypt.sh       репетиція на staging CA (без rate limit)
+#   SELF_SIGNED=1 bash deploy/init-letsencrypt.sh   лише самопідписаний, щоб перевірити до того, як DNS вказує сюди
+#   FORCE=1 ...                                     замінити справжній сертифікат, що вже є
 set -euo pipefail
 # shellcheck source=deploy/lib.sh
 . "$(dirname "$0")/lib.sh"
@@ -64,7 +64,7 @@ log "Requesting the certificate for: $(domain_list | tr '\n' ' ')"
 if ! compose run --rm --no-deps -T --entrypoint certbot certbot certonly \
   --webroot -w /var/www/certbot --cert-name "$DOMAIN" "${args[@]}" \
   --email "$EMAIL" --agree-tos --no-eff-email --non-interactive; then
-  # Without any certificate nginx could not start again.
+  # Без жодного сертифіката nginx не зміг би знову стартувати.
   self_signed 1
   fail "Let's Encrypt refused. Check that every domain above points to this server and port 80 is open."
 fi

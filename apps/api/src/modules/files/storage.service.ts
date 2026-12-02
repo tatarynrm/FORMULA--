@@ -9,9 +9,9 @@ import type { Env } from '../../config/env.js';
 import { type DownloadOptions, S3ObjectStore } from './s3-object-store.js';
 
 /**
- * Where files physically live: a folder of this server (`STORAGE_DRIVER=local`) or an S3
- * compatible bucket (`s3`). Everything goes through this class, so controllers and services do not
- * care which. Uploads always arrive in a local temp folder first, where they are checked.
+ * Де файли фізично лежать: тека на цьому сервері (`STORAGE_DRIVER=local`) або S3-сумісний
+ * bucket (`s3`). Усе йде через цей клас, тож контролерам і сервісам байдуже, який саме. Завантаження
+ * завжди спершу потрапляють у локальну тимчасову теку, де їх перевіряють.
  */
 @Injectable()
 export class StorageService implements OnModuleInit {
@@ -26,7 +26,7 @@ export class StorageService implements OnModuleInit {
         ? new S3ObjectStore({
             endpoint: config.get('S3_ENDPOINT', { infer: true }),
             region: config.get('S3_REGION', { infer: true }),
-            // `validateEnv` refuses to start the api without these three.
+            // `validateEnv` не дасть api стартувати без цих трьох.
             bucket: config.get('S3_BUCKET', { infer: true }) as string,
             accessKeyId: config.get('S3_ACCESS_KEY_ID', { infer: true }) as string,
             secretAccessKey: config.get('S3_SECRET_ACCESS_KEY', { infer: true }) as string,
@@ -35,7 +35,7 @@ export class StorageService implements OnModuleInit {
         : null;
   }
 
-  /** Says at start-up whether the bucket answers. The api runs either way: only files depend on it. */
+  /** Під час старту повідомляє, чи відповідає bucket. Api працює в будь-якому разі: від нього залежать лише файли. */
   onModuleInit(): void {
     if (!this.bucket) {
       this.logger.log(`File storage: local folder ${this.root}`);
@@ -51,7 +51,7 @@ export class StorageService implements OnModuleInit {
     );
   }
 
-  /** Directory for files that are still being uploaded. */
+  /** Тека для файлів, які ще завантажуються. */
   get tempDir(): string {
     return resolve(this.root, '.tmp');
   }
@@ -61,7 +61,7 @@ export class StorageService implements OnModuleInit {
     return this.tempDir;
   }
 
-  /** Moves an uploaded temp file to its final place under `storageKey`. */
+  /** Переносить завантажений тимчасовий файл на його остаточне місце під `storageKey`. */
   async commit(tempPath: string, storageKey: string, contentType: string): Promise<void> {
     if (this.bucket) {
       await this.bucket.put(tempPath, storageKey, contentType);
@@ -74,24 +74,24 @@ export class StorageService implements OnModuleInit {
   }
 
   /**
-   * A temporary link straight to the file, or `null` when the api has to send the bytes itself
-   * (local storage). Call it only after the person's right to the file was checked.
+   * Тимчасове посилання прямо на файл або `null`, коли api має віддавати байти сам
+   * (локальне сховище). Викликати лише після перевірки права людини на файл.
    */
   signedUrl(storageKey: string, options: DownloadOptions): Promise<string | null> {
     return this.bucket ? this.bucket.signedUrl(storageKey, options) : Promise.resolve(null);
   }
 
-  /** Local storage only (with S3 the browser reads from the bucket, see `signedUrl`). */
+  /** Лише локальне сховище (з S3 браузер читає з bucket, див. `signedUrl`). */
   async size(storageKey: string): Promise<number> {
     return (await stat(this.resolveKey(storageKey))).size;
   }
 
-  /** Local storage only. */
+  /** Лише локальне сховище. */
   read(storageKey: string, range?: { start: number; end: number }): ReadStream {
     return createReadStream(this.resolveKey(storageKey), range);
   }
 
-  /** Reads the first bytes of a stored or temp file (used for magic-number checks). */
+  /** Читає перші байти збереженого чи тимчасового файлу (для перевірки magic number). */
   async readHead(path: string, length = 16): Promise<Buffer> {
     const handle = await open(path, 'r');
     try {
@@ -107,7 +107,7 @@ export class StorageService implements OnModuleInit {
     await unlink(tempPath).catch(() => undefined);
   }
 
-  /** Best effort: a leftover file is harmless and `files:cleanup` finds it later. */
+  /** Best effort: залишений файл нешкідливий, а `files:cleanup` знайде його пізніше. */
   async remove(storageKey: string): Promise<void> {
     if (this.bucket) {
       await this.bucket
@@ -120,7 +120,7 @@ export class StorageService implements OnModuleInit {
     await unlink(this.resolveKey(storageKey)).catch(() => undefined);
   }
 
-  /** Keys come from the database, but a path that escapes the root is refused anyway. */
+  /** Ключі приходять із бази, але шлях, що виходить за корінь, усе одно відхиляється. */
   private resolveKey(storageKey: string): string {
     const target = resolve(this.root, storageKey);
     if (target !== this.root && !target.startsWith(this.root + sep)) {

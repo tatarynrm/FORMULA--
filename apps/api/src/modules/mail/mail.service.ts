@@ -8,9 +8,9 @@ import { MailRepository } from './mail.repository.js';
 import { createUnsubscribeToken, isValidUnsubscribeToken } from './unsubscribe-token.js';
 
 const RESEND_URL = 'https://api.resend.com';
-/** Resend accepts up to 100 emails in one batch request. */
+/** Resend приймає до 100 листів в одному batch-запиті. */
 const BATCH_SIZE = 100;
-/** Resend allows 2 requests a second; one batch per second stays well under it. */
+/** Resend дозволяє 2 запити на секунду; один batch на секунду залишає добрий запас. */
 const BATCH_PAUSE_MS = 1000;
 const REQUEST_TIMEOUT_MS = 15_000;
 
@@ -25,9 +25,9 @@ interface PostResult {
 }
 
 /**
- * Sends the platform's emails through Resend. Without `RESEND_API_KEY` and `MAIL_FROM` it is
- * dormant: every call returns quietly. Sending never throws, a failed email must not break the
- * action that caused it (a registration, a news broadcast).
+ * Надсилає листи платформи через Resend. Без `RESEND_API_KEY` і `MAIL_FROM` він неактивний:
+ * кожен виклик тихо повертається. Надсилання ніколи не кидає помилку, невдалий лист не повинен
+ * ламати дію, яка його спричинила (реєстрацію, розсилку новин).
  */
 @Injectable()
 export class MailService {
@@ -63,7 +63,7 @@ export class MailService {
     return Boolean(this.apiKey && this.from);
   }
 
-  /** The welcome email after a sign-up. Fire and forget: the caller does not wait for it. */
+  /** Вітальний лист після реєстрації. Fire and forget: той, хто викликає, його не чекає. */
   sendWelcome(user: { email: string; name: string }): void {
     if (!this.enabled) return;
     const email = welcomeEmail({
@@ -79,7 +79,7 @@ export class MailService {
     });
   }
 
-  /** The admin's news to everyone who did not unsubscribe. Runs in the background, in batches. */
+  /** Новини від адміна всім, хто не відписався. Працює у фоні, batch-ами. */
   sendNews(news: { title: string; body: string; link: string | null }): void {
     if (!this.enabled) return;
     void this.deliverNews(news).catch((error: Error) => {
@@ -87,7 +87,7 @@ export class MailService {
     });
   }
 
-  /** The link in the unsubscribe footer of a news email. */
+  /** Посилання у футері відписки в листі з новинами. */
   unsubscribeUrl(userId: string): string {
     const token = createUnsubscribeToken(this.secret, userId);
     return `${this.apiUrl}/${API_PREFIX}/mail/unsubscribe?u=${userId}&t=${token}`;
@@ -116,7 +116,7 @@ export class MailService {
         return this.toPayload({
           to: recipient.email,
           ...newsEmail({ title: news.title, body: news.body, url, unsubscribeUrl }),
-          // One-click unsubscribe (RFC 8058): mail clients show their own "Unsubscribe" button.
+          // Відписка в один клік (RFC 8058): поштові клієнти показують власну кнопку "Unsubscribe".
           headers: {
             'List-Unsubscribe': `<${unsubscribeUrl}>`,
             'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
@@ -126,7 +126,7 @@ export class MailService {
 
       const result = await this.post('/emails/batch', batch);
       if (!result.ok) {
-        // Most often the daily quota of the plan: the next batches would fail the same way.
+        // Найчастіше це денна квота тарифу: наступні batch-і впадуть так само.
         this.logger.warn(
           `News emails stopped after ${sent} of ${recipients.length} (Resend answered ${result.status})`,
         );

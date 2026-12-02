@@ -12,18 +12,18 @@ import { UnsavedBadge } from './unsaved-badge';
 interface TestActionBarProps {
   editor: TestEditorController;
   /**
-   * `always`: the bar follows the scroll (the page editor, where it floats over the whole page).
-   * `when-pending`: it follows only while there is something to save or a message to read, and
-   * otherwise stays at the end of its section. A section on a long page must not float over the
-   * heading of the section below it just because that heading is not scrolled into view yet.
+   * `always`: панель іде за прокруткою (редактор сторінки, де вона плаває над усією сторінкою).
+   * `when-pending`: іде лише поки є що зберігати чи повідомлення для читання, а
+   * решту часу стоїть у кінці своєї секції. Секція на довгій сторінці не повинна плавати над
+   * заголовком наступної секції лише тому, що той заголовок ще не прокручено у видиму область.
    */
   follow?: 'always' | 'when-pending';
 }
 
 /**
- * Bar under an editor: the result of the last action, the "unsaved" indicator, publish /
- * unpublish and save. It sits next to the buttons, so a failure is seen wherever the admin is in
- * a long list of questions.
+ * Панель під редактором: результат останньої дії, індикатор «не збережено», publish /
+ * unpublish і збереження. Вона поруч із кнопками, тож збій видно, де б адмін не був у
+ * довгому списку питань.
  */
 export function TestActionBar({ editor, follow = 'always' }: TestActionBarProps) {
   const copy = t.adminContent.testEditor.actions;

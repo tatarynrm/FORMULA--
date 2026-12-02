@@ -14,13 +14,13 @@ export class AccessService {
     return context?.role === 'admin' && context.adminLevel === 'superadmin';
   }
 
-  /** Superadmins can use every section, subadmins only the ones granted to them. */
+  /** Superadmin можуть користуватися кожним розділом, subadmin лише тими, що їм видано. */
   canUseSection(context: AdminContext | null, sectionKey: string): boolean {
     if (!context || context.role !== 'admin') return false;
     return context.adminLevel === 'superadmin' || context.permissions.includes(sectionKey);
   }
 
-  /** Ids of every admin who may use the section (to notify the whole "reviews" or "support" team). */
+  /** Id кожного адміна, що може користуватися розділом (щоб сповістити всю команду "reviews" чи "support"). */
   listUserIdsWithSection(sectionKey: string): Promise<string[]> {
     return this.repository.listUserIdsWithSection(sectionKey);
   }

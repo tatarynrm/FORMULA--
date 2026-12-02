@@ -1,6 +1,6 @@
 /**
- * Texts of the notifications bell, the feed pages (`/cabinet/notifications`, `/admin/inbox`) and
- * the admin news page (`/admin/news`). Registered as `t.notifications`.
+ * Тексти дзвіночка сповіщень, сторінок стрічки (`/cabinet/notifications`, `/admin/inbox`) і
+ * адмінської сторінки новин (`/admin/news`). Реєструється як `t.notifications`.
  */
 export const notifications = {
   bell: {
@@ -8,7 +8,7 @@ export const notifications = {
     /** The bell with unread items: "Сповіщення: 3 непрочитаних". */
     unreadLabel: 'Сповіщення: {count} {noun}',
     unreadForms: ['непрочитане', 'непрочитаних', 'непрочитаних'],
-    /** Shown on the badge when the count does not fit. */
+    /** Показується на бейджі, коли число не влазить. */
     overflow: '99+',
   },
 
@@ -16,7 +16,7 @@ export const notifications = {
     title: 'Сповіщення',
     markAllRead: 'Позначити всі прочитаними',
     viewAll: 'Усі сповіщення',
-    // Admin queues (shown only to admins who have the section).
+    // Адмінські черги (бачать лише адміни, у яких є цей розділ).
     pendingReviews: 'На перевірці: {count}',
     unreadChats: 'Непрочитані діалоги: {count}',
   },
@@ -39,7 +39,7 @@ export const notifications = {
     filters: { all: 'Усі', unread: 'Непрочитані' },
   },
 
-  /** What kind of notification the icon stands for (for screen readers). */
+  /** Що означає іконка сповіщення (для скрінрідерів). */
   types: {
     review_pending: 'Робота на перевірку',
     review_done: 'Результат перевірки',
@@ -51,7 +51,7 @@ export const notifications = {
     system: 'Системне сповіщення',
   },
 
-  /** The celebration that opens when an admin gives the student access to a subject or subtopics. */
+  /** Привітання, яке відкривається, коли адмін дає студенту доступ до предмета чи підтем. */
   unlock: {
     eyebrow: 'Новий доступ',
     subject: 'Вам відкрито предмет',
@@ -64,7 +64,7 @@ export const notifications = {
     more: 'та ще {count}',
   },
 
-  // `formatRelativeTime` (lib/format.ts): minutes and hours come from Intl, these two do not.
+  // `formatRelativeTime` (lib/format.ts): хвилини й години беруться з Intl, ці два ні.
   relativeTime: {
     justNow: 'щойно',
     yesterdayAt: 'вчора о {time}',
@@ -86,7 +86,7 @@ export const notifications = {
       counter: '{count}/{max}',
       submit: 'Надіслати всім студентам',
       sending: 'Надсилання...',
-      // Messages of the zod schema (features/notifications/schemas.ts).
+      // Повідомлення zod-схеми (features/notifications/schemas.ts).
       titleRequired: 'Введіть заголовок',
       titleMax: 'Заголовок має містити не більше {max} символів',
       bodyRequired: 'Введіть текст',

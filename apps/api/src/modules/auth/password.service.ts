@@ -27,9 +27,9 @@ function deriveKey(
 }
 
 /**
- * Password hashing with scrypt from node:crypto (no native dependency).
- * Stored format: `scrypt$N$r$p$salt(base64)$hash(base64)`, so parameters can be raised later
- * without breaking existing hashes.
+ * Хешування паролів через scrypt з node:crypto (без нативних залежностей).
+ * Формат зберігання: `scrypt$N$r$p$salt(base64)$hash(base64)`, щоб параметри можна було пізніше
+ * підвищити, не зламавши наявні хеші.
  */
 @Injectable()
 export class PasswordService {
@@ -67,8 +67,8 @@ export class PasswordService {
   }
 
   /**
-   * A valid hash of a random password. Verifying against it when the account does not exist keeps
-   * the response time of "unknown email" and "wrong password" the same.
+   * Валідний хеш випадкового пароля. Перевірка проти нього, коли акаунта не існує, робить час
+   * відповіді для "невідомий email" і "неправильний пароль" однаковим.
    */
   getDummyHash(): Promise<string> {
     this.dummyHash ??= this.hash(randomBytes(16).toString('hex'));

@@ -6,7 +6,7 @@ import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-q
 import { notificationsApi } from '../api/notifications-api';
 import { notificationKeys, retryOnServerError } from './query-keys';
 
-/** News the admins sent so far, newest first, page by page. */
+/** Новини, які досі надсилали адміни, нові першими, сторінка за сторінкою. */
 export function useNewsHistory() {
   const query = useInfiniteQuery({
     queryKey: notificationKeys.news,
@@ -30,7 +30,7 @@ export function useNewsHistory() {
   };
 }
 
-/** Sends a news item to every student; the history is reloaded afterwards. */
+/** Надсилає новину всім студентам; потім історія перевантажується. */
 export function useSendNews() {
   const queryClient = useQueryClient();
 

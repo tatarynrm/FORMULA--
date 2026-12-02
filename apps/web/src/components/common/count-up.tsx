@@ -8,11 +8,11 @@ import { useReducedMotion } from '@/hooks/use-reduced-motion';
 interface CountUpProps {
   to: number;
   suffix?: string;
-  /** Duration of the count in ms. */
+  /** Тривалість відліку в мс. */
   duration?: number;
-  /** Delay before counting starts, in ms. */
+  /** Затримка перед стартом відліку, в мс. */
   delay?: number;
-  /** `view` waits until the number scrolls into view, `mount` starts right away. */
+  /** `view` чекає, поки число з'явиться у видимій області, `mount` стартує одразу. */
   trigger?: 'view' | 'mount';
   className?: string;
 }
@@ -20,8 +20,8 @@ interface CountUpProps {
 const easeOutCubic = (progress: number) => 1 - (1 - progress) ** 3;
 
 /**
- * Number that counts up from 0. Until the animation starts the real number is shown, so the
- * server's HTML (what search engines read) never says "0+". Screen readers get it at once.
+ * Число, що рахує від 0. Поки анімація не стартувала, показується справжнє число, тож
+ * HTML із сервера (те, що читають пошукові системи) ніколи не каже «0+». Скрінрідери отримують його одразу.
  */
 export function CountUp({
   to,

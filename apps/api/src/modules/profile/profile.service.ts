@@ -22,7 +22,7 @@ export class ProfileService {
     return { statuses, goals };
   }
 
-  /** Account data from `users` plus the stored profile. Works the same for students and admins. */
+  /** Дані акаунта з `users` плюс збережений профіль. Для студентів і адмінів працює однаково. */
   async get(userId: string): Promise<Profile> {
     const [user, stored] = await Promise.all([
       this.users.findById(userId),
@@ -54,10 +54,10 @@ export class ProfileService {
       await this.users.updateNames(userId, dto.name ?? user.name, dto.surname ?? user.surname);
     }
 
-    // Empty text means "not set", not an empty institution name.
+    // Порожній текст означає "не вказано", а не порожню назву закладу.
     const institutionName = dto.institutionName === '' ? null : dto.institutionName;
 
-    // The messengers go in as one list: no repeats, and a nickname only for Telegram.
+    // Месенджери приходять одним списком: без повторів, а нікнейм тільки для Telegram.
     const messengers = dto.messengers ? this.normalizeMessengers(dto.messengers) : null;
 
     await this.repository.upsert(userId, {
@@ -73,7 +73,7 @@ export class ProfileService {
     });
     if (messengers) await this.repository.replaceMessengers(userId, messengers);
 
-    // The old picture is not needed once the avatar was replaced or removed.
+    // Стара картинка не потрібна, коли аватар замінили або прибрали.
     if (dto.avatarFileId !== undefined && previousAvatar && previousAvatar !== dto.avatarFileId) {
       await this.files.deleteOwnAvatar(userId, previousAvatar);
     }
@@ -81,7 +81,7 @@ export class ProfileService {
     return this.get(userId);
   }
 
-  /** Fills the phone of a profile that has none (used when a number is verified in a messenger bot). */
+  /** Заповнює телефон профілю, де його немає (використовується, коли номер підтверджено в боті месенджера). */
   fillPhoneIfEmpty(userId: string, phone: string): Promise<boolean> {
     return this.repository.fillPhoneIfEmpty(userId, phone);
   }

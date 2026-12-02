@@ -1,6 +1,6 @@
 -- 0003_create_refresh_tokens.sql
--- One row per issued refresh token (id = JWT "jti"). Tokens are rotated on every refresh;
--- presenting a revoked token means it was stolen or replayed, so the whole family is revoked.
+-- Один рядок на кожен виданий refresh token (id = JWT "jti"). Token ротується при кожному оновленні;
+-- якщо прийшов уже відкликаний token, його вкрали або повторили, тому відкликаємо весь ланцюжок.
 
 CREATE TABLE refresh_tokens (
   id         uuid        PRIMARY KEY,

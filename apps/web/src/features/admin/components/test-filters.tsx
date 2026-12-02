@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/select';
 import { t } from '@/locales';
 
-/** Select value that means "no filter". Radix selects cannot have an empty string as a value. */
+/** Значення select, що означає «без фільтра». Radix select не може мати порожній рядок як значення. */
 export const ALL_FILTER = '__all__';
 
 interface FilterFieldProps {

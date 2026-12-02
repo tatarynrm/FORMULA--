@@ -18,7 +18,7 @@ import { CurrentUser } from '../auth/current-user.decorator.js';
 import { CreateStaffDto, UpdatePermissionsDto } from './dto/staff.dto.js';
 import { StaffService } from './staff.service.js';
 
-/** Team management: who is an admin and which sections each subadmin may use. */
+/** Керування командою: хто адмін і якими секціями може користуватися кожен субадмін. */
 @ApiTags('admin')
 @SuperadminOnly()
 @Controller('admin/staff')

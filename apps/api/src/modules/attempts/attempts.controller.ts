@@ -37,7 +37,7 @@ import {
 
 const UUID = new ParseUUIDPipe();
 
-/** Taking a test: start (or continue), answer question by question, finish, look at the result. */
+/** Проходження тесту: старт (або продовження), відповіді питання за питанням, завершення, перегляд результату. */
 @ApiTags('attempts')
 @ApiCookieAuth(AUTH_COOKIES.ACCESS)
 @UseGuards(JwtAuthGuard)
@@ -124,7 +124,7 @@ export class AttemptsController {
   }
 }
 
-/** Grading of the written answers of situational tests. Needs the `reviews` section. */
+/** Оцінювання письмових відповідей ситуаційних тестів. Потрібен розділ `reviews`. */
 @ApiTags('admin')
 @AdminSection('reviews')
 @Controller('admin/reviews')

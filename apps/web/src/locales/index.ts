@@ -5,10 +5,11 @@ import { notifications } from './notifications';
 import { siteContent } from './site-content';
 import { testimonials } from './testimonials';
 import { uk } from './uk';
+import { video } from './video';
 
 /**
- * Single active dictionary. Swap this for a locale lookup when i18n is introduced.
- * Feature dictionaries that live in their own file register here, one line each.
+ * Єдиний активний словник. Коли з'явиться i18n, замінити на вибір за локаллю.
+ * Словники фіч, що лежать в окремих файлах, реєструються тут, по рядку на кожен.
  */
 export const t = {
   ...uk,
@@ -18,6 +19,7 @@ export const t = {
   testimonials,
   consent,
   siteContent,
+  video,
 } as const;
 
 export type Dictionary = typeof t;

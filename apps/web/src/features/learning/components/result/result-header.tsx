@@ -16,7 +16,7 @@ interface ResultHeaderProps {
   back: BackTarget;
 }
 
-/** Title of a result with its two actions: back to where the test was started, and take it again. */
+/** Заголовок результату з двома діями: назад туди, звідки почали тест, і пройти його знову. */
 export function ResultHeader({ test, back }: ResultHeaderProps) {
   const copy = t.learning.result;
   const startTest = useStartTest();
@@ -36,7 +36,7 @@ export function ResultHeader({ test, back }: ResultHeaderProps) {
           <Button
             type="button"
             variant="secondary"
-            // A new attempt leads back to the same place, not to this result.
+            // Нова спроба веде назад на те саме місце, а не на цей результат.
             onClick={() => startTest({ testId: test.id, from: back.href })}
           >
             {copy.actions.again}

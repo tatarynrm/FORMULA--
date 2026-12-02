@@ -12,7 +12,7 @@ import { LoadErrorState, PageLoading } from '../state-views';
 import { TestCard } from '../tests/test-card';
 import { LockedPanel } from './locked-panel';
 
-/** A subtopic has two categories of tests, always shown in this order. */
+/** У підтеми дві категорії тестів, що завжди показуються в цьому порядку. */
 const CATEGORY_ORDER: readonly TestKind[] = ['choice', 'situational'];
 
 interface SubtopicTestsProps {

@@ -24,7 +24,7 @@ const BADGE_LABELS: Readonly<Record<string, string>> = {
   testimonials: t.testimonials.nav.pending,
 };
 
-/** The round counter at the end of a menu row. */
+/** Круглий лічильник в кінці рядка меню. */
 function NavBadge({ menuKey, count }: { menuKey: string; count: number }) {
   return (
     <span
@@ -37,7 +37,7 @@ function NavBadge({ menuKey, count }: { menuKey: string; count: number }) {
   );
 }
 
-/** Sidebar links. The items come from the api, so each user sees only the sections they may use. */
+/** Посилання сайдбара. Пункти приходять з api, тож кожен користувач бачить лише ті розділи, які йому доступні. */
 export function DashboardNav({ onNavigate }: DashboardNavProps) {
   const pathname = usePathname();
   const { data: items, isPending } = useMenu();

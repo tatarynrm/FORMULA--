@@ -1,15 +1,15 @@
 import { cn } from '@/lib/utils';
 
 interface RichTextContentProps {
-  /** HTML that the api already sanitized when it was saved. */
+  /** HTML, який api уже санітизувало при збереженні. */
   html: string;
   className?: string;
 }
 
 /**
- * Shows rich text from the editor. The html comes from the api, which strips everything except
- * formatting before it stores it, so rendering it as html is safe. Never pass user input that has
- * not gone through the api here.
+ * Показує rich text з редактора. HTML приходить з api, яке перед збереженням вирізає все, крім
+ * форматування, тож рендерити його як html безпечно. Ніколи не передавай сюди ввід користувача,
+ * що не пройшов через api.
  */
 export function RichTextContent({ html, className }: RichTextContentProps) {
   return <div className={cn('rich-text', className)} dangerouslySetInnerHTML={{ __html: html }} />;

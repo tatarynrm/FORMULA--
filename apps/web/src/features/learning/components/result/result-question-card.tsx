@@ -43,7 +43,7 @@ function optionScreenReaderText(option: ResultOption): string | undefined {
 interface QuestionHeadingProps {
   question: ResultQuestion;
   headingId: string;
-  /** Status pill on the right of the question text. */
+  /** Статус-пігулка праворуч від тексту питання. */
   status: ReactNode;
 }
 
@@ -81,7 +81,7 @@ interface ChoiceQuestionCardProps {
   state: AnswerState;
 }
 
-/** A question of a graded choice test: the student's answer, the right one and every explanation. */
+/** Питання оціненого тесту з вибором: відповідь студента, правильна і всі пояснення. */
 export function ChoiceQuestionCard({ question, state }: ChoiceQuestionCardProps) {
   const copy = t.learning.result.question;
   const headingId = `question-${question.position}-title`;
@@ -140,11 +140,11 @@ export function ChoiceQuestionCard({ question, state }: ChoiceQuestionCardProps)
 interface WrittenQuestionCardProps {
   question: ResultQuestion;
   state: AnswerState;
-  /** The review is done: points, the reviewer's comment and the model answer are shown. */
+  /** Перевірку завершено: показуються бали, коментар рецензента і зразкова відповідь. */
   reviewed: boolean;
 }
 
-/** A question of a situational test: the written answer, and after the review the points, comment and model answer. */
+/** Питання ситуаційного тесту: письмова відповідь, а після перевірки бали, коментар і зразкова відповідь. */
 export function WrittenQuestionCard({ question, state, reviewed }: WrittenQuestionCardProps) {
   const copy = t.learning.result;
   const headingId = `question-${question.position}-title`;

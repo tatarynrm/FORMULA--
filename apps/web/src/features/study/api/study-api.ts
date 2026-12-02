@@ -28,7 +28,7 @@ export const studyApi = {
   deleteFolder: (id: string) => apiFetch(`/saved/folders/${id}`, { method: 'DELETE' }),
 };
 
-/** Lists the team manages (admin section `catalogs`). */
+/** Списки, якими керує команда (розділ адмінки `catalogs`). */
 export const catalogsApi = {
   dictionary: () => apiFetch<DictionaryEntry[]>('/test-dictionary'),
   addEntry: (kind: DictionaryKind, value: string) =>

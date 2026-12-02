@@ -39,8 +39,8 @@ export function RegisterForm({ redirectTo }: { redirectTo?: string }) {
 
   return (
     <Form {...form}>
-      {/* method="post": if the form is submitted before the page is interactive, the browser must
-          never put the email and password into the address bar (a GET would). */}
+      {/* method="post": якщо форму надішлють до того, як сторінка стала інтерактивною, браузер
+          не має вставити email і пароль в адресний рядок (так зробив би GET). */}
       <form
         method="post"
         onSubmit={form.handleSubmit(onSubmit)}

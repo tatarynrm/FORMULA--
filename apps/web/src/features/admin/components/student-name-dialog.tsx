@@ -31,7 +31,7 @@ import { ErrorNotice } from './error-notice';
 interface StudentNameDialogProps {
   name: string;
   surname: string;
-  /** Sends the new name; the dialog closes when it resolves. */
+  /** Надсилає нове ім'я; діалог закривається, коли запит завершується. */
   onSubmit: (values: StudentNameFormValues) => Promise<unknown>;
   onClose: () => void;
 }

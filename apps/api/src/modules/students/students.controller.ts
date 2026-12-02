@@ -28,7 +28,7 @@ import { StudentsService } from './students.service.js';
 
 const UUID = new ParseUUIDPipe();
 
-/** Needs the `students` section: superadmins, or subadmins who were granted it. */
+/** Потрібна секція `students`: суперадміни або субадміни, яким її надали. */
 @ApiTags('admin')
 @AdminSection('students')
 @Controller('admin/students')

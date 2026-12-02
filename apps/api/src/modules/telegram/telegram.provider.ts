@@ -12,7 +12,7 @@ import type {
 import { TelegramApi, TelegramApiError } from './telegram.api.js';
 import { TELEGRAM_TEXTS } from './telegram.texts.js';
 
-/** A notification as a Telegram message: the title, the text, and the link at the end. */
+/** Сповіщення як повідомлення в Telegram: заголовок, текст і посилання в кінці. */
 export function formatNotification(message: OutgoingNotification): string {
   const lines = [message.title];
   if (message.body) lines.push(message.body);
@@ -20,12 +20,12 @@ export function formatNotification(message: OutgoingNotification): string {
   return lines.join('\n');
 }
 
-/** Telegram refuses with these when the person blocked the bot or deleted the chat. */
+/** Telegram відмовляє з цими кодами, коли людина заблокувала бота або видалила чат. */
 function isBlocked(error: TelegramApiError): boolean {
   return error.code === 403 || (error.code === 400 && /chat not found/i.test(error.description));
 }
 
-/** The Telegram side of `MessengerProvider`: the link to the bot and sending to a chat. */
+/** Telegram-сторона `MessengerProvider`: посилання на бота й надсилання в чат. */
 @Injectable()
 export class TelegramProvider implements MessengerProvider, OnModuleInit {
   readonly name = 'telegram' as const;
@@ -48,7 +48,7 @@ export class TelegramProvider implements MessengerProvider, OnModuleInit {
     return this.api.configured;
   }
 
-  /** Learned from `getMe` when `TELEGRAM_BOT_USERNAME` is not set. */
+  /** Береться з `getMe`, коли `TELEGRAM_BOT_USERNAME` не задано. */
   setBotUsername(username: string): void {
     this.username = username;
   }
@@ -79,7 +79,7 @@ export class TelegramProvider implements MessengerProvider, OnModuleInit {
         remove_keyboard: true,
       });
     } catch {
-      // The person may have blocked the bot already; nothing to do.
+      // Людина могла вже заблокувати бота; робити нічого.
     }
   }
 }

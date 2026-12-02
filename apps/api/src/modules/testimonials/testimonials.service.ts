@@ -34,10 +34,10 @@ import type {
 } from './dto/testimonials.dto.js';
 import { TestimonialsRepository } from './testimonials.repository.js';
 
-/** Admins with this section moderate the testimonials. */
+/** Адміни з цією секцією модерують відгуки. */
 const SECTION = 'testimonials';
 
-/** Many spaces and line breaks in a row would only make a testimonial ugly. */
+/** Багато пробілів і переносів поспіль лише псували б вигляд відгуку. */
 function tidy(text: string): string {
   return text
     .replace(/\r\n?/g, '\n')
@@ -47,8 +47,8 @@ function tidy(text: string): string {
 }
 
 /**
- * Testimonials for the landing page. Anyone may write one (a guest types a name, a signed-in
- * author gets the name of the account); it stays hidden until an admin publishes it.
+ * Відгуки для лендингу. Написати може будь-хто (гість вводить ім'я, авторизований автор
+ * отримує ім'я свого акаунта); відгук лишається прихованим, поки адмін його не опублікує.
  */
 @Injectable()
 export class TestimonialsService {
@@ -61,7 +61,7 @@ export class TestimonialsService {
     private readonly config: ConfigService<Env, true>,
   ) {}
 
-  // ---- Public ----
+  // ---- Публічне ----
 
   listPublic(limit: number): Promise<PublicTestimonial[]> {
     return this.repository.listPublic(limit);
@@ -76,7 +76,7 @@ export class TestimonialsService {
     dto: SubmitTestimonialDto,
     ip: string | undefined,
   ): Promise<SubmitTestimonialResult> {
-    // A bot filled the hidden field: pretend it worked, store nothing.
+    // Бот заповнив приховане поле: вдаємо, що вийшло, і нічого не зберігаємо.
     if (dto.website && dto.website.trim() !== '') {
       return { id: randomUUID(), status: 'pending' };
     }
@@ -89,7 +89,7 @@ export class TestimonialsService {
     if (userId) {
       const user = await this.users.findById(userId);
       if (!user) throw new NotFoundException('User not found');
-      // The name always comes from the account; anything the client sent is ignored.
+      // Ім'я завжди береться з акаунта; усе, що надіслав клієнт, ігнорується.
       name = user.name;
       surname = user.surname;
       email = user.email;
@@ -139,13 +139,13 @@ export class TestimonialsService {
       link: '/admin/testimonials',
       data: { testimonialId: id },
     });
-    // The pending counter in the admin menu follows at once.
+    // Лічильник очікуваних в адмін-меню одразу оновлюється.
     this.realtime.publishToChannel('admins', { type: 'notifications.refresh' });
 
     return { id, status: 'pending' };
   }
 
-  /** The picture of the author of a published testimonial, or 404 for anything else. */
+  /** Картинка автора опублікованого відгуку, а для всього іншого 404. */
   async getPublicAvatar(testimonialId: string): Promise<FileRecord> {
     const fileId = await this.repository.findPublicAvatarFileId(testimonialId);
     const file = fileId ? await this.files.findAvatarRecord(fileId) : null;
@@ -153,7 +153,7 @@ export class TestimonialsService {
     return file;
   }
 
-  // ---- Moderation ----
+  // ---- Модерація ----
 
   async listForAdmin(query: TestimonialsAdminQueryDto): Promise<PaginatedResult<AdminTestimonial>> {
     const { items, total } = await this.repository.listAdmin({
@@ -168,7 +168,7 @@ export class TestimonialsService {
     return this.repository.counts();
   }
 
-  /** Edits the wording and/or moves the testimonial between pending, approved and rejected. */
+  /** Редагує текст і/або переводить відгук між очікуванням, схваленням і відхиленням. */
   async update(adminId: string, id: string, dto: UpdateTestimonialDto): Promise<AdminTestimonial> {
     const current = await this.requireAdmin(id);
 
@@ -204,9 +204,9 @@ export class TestimonialsService {
     this.realtime.publishToChannel('admins', { type: 'notifications.refresh' });
   }
 
-  // ---- helpers ----
+  // ---- допоміжні ----
 
-  /** A registered author hears about the decision in their bell. */
+  /** Зареєстрований автор дізнається про рішення в своєму дзвіночку. */
   private async tellAuthor(
     testimonial: AdminTestimonial,
     status: TestimonialStatus,
@@ -235,7 +235,7 @@ export class TestimonialsService {
     return testimonial;
   }
 
-  /** Salted, so the stored value cannot be turned back into an address. */
+  /** З сіллю, щоб за збереженим значенням не можна було відновити адресу. */
   private hashIp(ip: string | undefined): string {
     const salt = this.config.get('JWT_ACCESS_SECRET', { infer: true });
     return createHash('sha256')

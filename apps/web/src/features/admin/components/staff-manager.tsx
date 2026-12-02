@@ -25,14 +25,14 @@ import { useStaff, useStaffMutations } from '../hooks/use-staff';
 import { AdminPageHeader } from './admin-page-header';
 import { StaffDialog } from './staff-dialog';
 
-/** Team page: every admin, their level and (for subadmins) the sections they may use. */
+/** Сторінка команди: кожен адмін, його рівень і (для subadmin) секції, якими він може користуватись. */
 export function StaffManager() {
   const copy = t.admin.staff;
   const { data: staff, isPending, isError } = useStaff();
   const sections = useMenuEditor('admin');
   const { remove } = useStaffMutations();
 
-  // `dialogMember` is `undefined` while closed, `null` when adding.
+  // `dialogMember` це `undefined`, поки закрито, і `null` при додаванні.
   const [dialogMember, setDialogMember] = useState<StaffMember | null | undefined>(undefined);
   const [toRemove, setToRemove] = useState<StaffMember | null>(null);
 
@@ -108,7 +108,7 @@ export function StaffManager() {
 
       {dialogMember !== undefined ? (
         <StaffDialog
-          // A new key per target resets the form state.
+          // Новий key для кожної цілі скидає стан форми.
           key={dialogMember?.id ?? 'new'}
           member={dialogMember}
           open

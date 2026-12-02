@@ -19,15 +19,15 @@ import { TestList } from '../tests/test-list';
 import { TestFilters } from './test-filters';
 
 /**
- * A list of tests of one collection (bases, booklets or AMPS): search, filters from the published tests,
- * and cards that start, continue or retake a test.
+ * Список тестів однієї колекції (бази, буклети або AMPS): пошук, фільтри з опублікованих тестів
+ * і картки, що починають, продовжують або перездають тест.
  */
 export function TestCollectionScreen({
   collection,
   initialFilters = {},
 }: {
   collection: ListedCollection;
-  /** From the address, e.g. a saved topic opens the bases already filtered. */
+  /** З адреси, наприклад збережена тема відкриває бази вже відфільтрованими. */
   initialFilters?: TestFilterValues;
 }) {
   const copy = t.learning.collections;

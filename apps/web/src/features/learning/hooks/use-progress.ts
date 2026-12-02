@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { progressApi } from '../api/progress-api';
 import { learningKeys, retryOnServerError } from './query-keys';
 
-/** Numbers for the home screen. They change after every finished test, so they are always re-read. */
+/** Цифри для головного екрана. Змінюються після кожного завершеного тесту, тому їх завжди перечитуємо. */
 export function useProgressSummary() {
   return useQuery({
     queryKey: learningKeys.summary,

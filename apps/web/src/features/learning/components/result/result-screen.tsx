@@ -22,7 +22,7 @@ export function ResultScreen({ attemptId, from }: { attemptId: string; from: str
   const copy = t.learning.result;
   const router = useRouter();
   const result = useAttemptResult(attemptId);
-  // The api answers CONFLICT while the attempt is still in progress.
+  // Api відповідає CONFLICT, поки спроба ще триває.
   const unfinished = hasErrorCode(result.error, ERROR_CODES.CONFLICT);
 
   useEffect(() => {

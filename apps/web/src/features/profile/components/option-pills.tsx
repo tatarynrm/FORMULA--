@@ -9,7 +9,7 @@ interface OptionPillsProps {
   onChange: (code: string | null) => void;
 }
 
-/** Single-choice pills. Clicking the selected pill clears the choice, so every field stays optional. */
+/** Пілюлі з одиночним вибором. Клік по вибраній знімає вибір, тож кожне поле лишається необов'язковим. */
 export function OptionPills({ label, options, value, onChange }: OptionPillsProps) {
   return (
     <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2">

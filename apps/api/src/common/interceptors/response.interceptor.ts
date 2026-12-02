@@ -9,7 +9,7 @@ import { type Observable, map } from 'rxjs';
 
 import { PaginatedResult } from '../paginated-result.js';
 
-/** Wraps every successful response into the shared `ApiSuccessResponse` envelope. */
+/** Обгортає кожну успішну відповідь у спільний envelope `ApiSuccessResponse`. */
 @Injectable()
 export class ResponseInterceptor<T> implements NestInterceptor<T, ApiSuccessResponse<unknown>> {
   intercept(

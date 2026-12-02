@@ -23,7 +23,7 @@ import {
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 
-/** Either `id` (an own folder) or `group` + `name`. */
+/** Або `id` (власна папка), або `group` + `name`. */
 export class FolderDto {
   @ApiPropertyOptional()
   @IsOptional()

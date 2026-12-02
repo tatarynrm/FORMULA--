@@ -14,7 +14,7 @@ import { t } from '@/locales';
 import { studyApi } from '../api/study-api';
 import { useSavedMutation } from '../hooks/use-study';
 
-/** `'all'`, `'none'` (without a folder) or a folder id. */
+/** `'all'`, `'none'` (без папки) або id папки. */
 export type FolderFilter = string;
 
 export function inFolder(filter: FolderFilter, folderId: string | null): boolean {

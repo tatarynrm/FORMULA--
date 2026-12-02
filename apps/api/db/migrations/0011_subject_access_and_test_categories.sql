@@ -3,7 +3,7 @@
 -- 2) A subtopic has at most one test per category: choice ("З варіантами відповідей") and
 --    situational ("Ситуаційні задачі"), exactly as in the product spec.
 
--- Access to a whole subject: every subtopic of it, including the ones added later.
+-- Доступ до цілого предмета: усіх його підтем, зокрема доданих пізніше.
 CREATE TABLE subject_access (
   user_id    uuid NOT NULL REFERENCES users (id) ON DELETE CASCADE,
   subject_id uuid NOT NULL REFERENCES subjects (id) ON DELETE CASCADE,
@@ -17,9 +17,9 @@ CREATE TABLE subject_access (
 );
 CREATE INDEX subject_access_subject_id_idx ON subject_access (subject_id);
 
--- The one place that answers "may this student open this subtopic?". Free subtopics, a grant on the
--- subtopic itself and a grant on its whole subject all count (a grant that has expired does not).
--- Repositories call it, so the rule cannot drift between the catalog, files, tests and progress.
+-- Єдине місце, що відповідає на питання "чи може цей студент відкрити цю підтему?". Враховуються безкоштовні підтеми,
+-- доступ до самої підтеми й доступ до всього її предмета (доступ, що закінчився, не рахується).
+-- Її викликають репозиторії, тому правило не розходиться між каталогом, файлами, тестами та прогресом.
 CREATE FUNCTION has_subtopic_access(p_user_id uuid, p_subtopic_id uuid) RETURNS boolean
 LANGUAGE sql STABLE AS $$
   SELECT
@@ -41,6 +41,6 @@ LANGUAGE sql STABLE AS $$
     )
 $$;
 
--- One test per category in a subtopic. The admin adds questions to the category directly, so the
--- test is created behind the scenes and a second one of the same kind must never appear.
+-- Один тест на категорію в підтемі. Адмін додає питання прямо в категорію, тож тест
+-- створюється непомітно, і другого такого самого виду з'явитися не повинно.
 CREATE UNIQUE INDEX tests_subtopic_kind_key ON tests (subtopic_id, kind) WHERE collection = 'subtopic';

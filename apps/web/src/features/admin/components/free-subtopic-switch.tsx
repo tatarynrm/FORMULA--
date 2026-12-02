@@ -10,7 +10,7 @@ interface FreeSubtopicSwitchProps {
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
   disabled?: boolean;
-  /** Hint text; defaults to the one used in the "add subtopic" dialog. */
+  /** Текст підказки; за замовчуванням той, що в діалозі «додати підтему». */
   hint?: string;
 }
 

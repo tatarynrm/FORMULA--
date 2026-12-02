@@ -8,13 +8,13 @@ interface StatusSceneProps {
   description: string;
   illustration: ReactNode;
   actions: ReactNode;
-  /** Small print under the buttons (for example the error code). */
+  /** Дрібний текст під кнопками (наприклад, код помилки). */
   note?: ReactNode;
-  /** The root error page renders outside the app shell, where the logo link is not available. */
+  /** Коренева сторінка помилки рендериться поза оболонкою застосунку, де посилання на логотип недоступне. */
   showLogo?: boolean;
 }
 
-/** Soft dots drifting in the background: position, size, colour and start delay. */
+/** М'які точки, що пливуть на фоні: позиція, розмір, колір і затримка старту. */
 const PARTICLES = [
   { left: '8%', top: '16%', size: 'size-3', tone: 'bg-primary/25', delay: '0ms' },
   { left: '88%', top: '22%', size: 'size-4', tone: 'bg-accent-blue/20', delay: '600ms' },
@@ -25,7 +25,7 @@ const PARTICLES = [
   { left: '30%', top: '30%', size: 'size-2', tone: 'bg-accent-blue/20', delay: '1800ms' },
 ] as const;
 
-/** Full-page layout shared by the 404 page and the error pages. */
+/** Повносторінкове компонування, спільне для сторінки 404 і сторінок помилок. */
 export function StatusScene({
   eyebrow,
   title,

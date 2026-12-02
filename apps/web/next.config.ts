@@ -4,9 +4,9 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  // Self-contained server bundle for the production Docker image.
+  // Самодостатній серверний бандл для production Docker-образу.
   output: 'standalone',
-  // In a monorepo, tracing must start from the repository root so workspace packages are copied.
+  // У монорепо tracing має стартувати з кореня репозиторію, щоб скопіювались workspace-пакети.
   outputFileTracingRoot: path.resolve(import.meta.dirname, '../..'),
   poweredByHeader: false,
 };

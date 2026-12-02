@@ -2,7 +2,7 @@ import { ApiClientError } from '@/lib/api-client';
 import { format } from '@/lib/format';
 import { t } from '@/locales';
 
-/** At most this many field messages of a 400 answer are appended to the text. */
+/** До тексту дописується не більше стількох повідомлень полів із відповіді 400. */
 const MAX_DETAILS = 3;
 
 /**
@@ -36,7 +36,7 @@ export function describeApiError(error: unknown, fallback: string): string {
   }
 }
 
-/** True for an api answer with this HTTP status, e.g. `isApiStatus(error, 404)`. */
+/** True для відповіді api з цим HTTP-статусом, наприклад `isApiStatus(error, 404)`. */
 export function isApiStatus(error: unknown, status: number): boolean {
   return error instanceof ApiClientError && error.statusCode === status;
 }

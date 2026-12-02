@@ -35,7 +35,7 @@ export function SubtopicScreen({
 
   function changeTab(next: SubtopicTab) {
     setTab(next);
-    // Keeps the tab in the address, so coming back from a test result opens the same tab.
+    // Тримає вкладку в адресі, тож повернення з результату тесту відкриває ту саму вкладку.
     window.history.replaceState(
       null,
       '',

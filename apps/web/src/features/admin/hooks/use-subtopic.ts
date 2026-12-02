@@ -8,12 +8,23 @@ import { sortByIds } from '@/lib/sort-by-ids';
 import { catalogApi, type MaterialInput, type SubtopicPatch } from '../api/catalog-api';
 import { adminKeys, editorQueryOptions, invalidateContent } from './query-keys';
 
-/** A subtopic with its description and materials. The editor copies it into its own form state. */
+const VIDEO_POLL_MS = 4000;
+
+/** Підтема з описом і матеріалами. Редактор копіює її у власний стан форми. */
 export function useSubtopic(id: string) {
   return useQuery({
     queryKey: adminKeys.subtopic(id),
     queryFn: () => catalogApi.getSubtopic(id),
     ...editorQueryOptions,
+    // Відео, яке ще вантажиться чи обробляється, змінюється саме, тому скоро питаємо знову.
+    refetchInterval: (query) =>
+      query.state.data?.materials.some(
+        (material) =>
+          material.source === 'stream' &&
+          (material.video.status === 'uploading' || material.video.status === 'processing'),
+      )
+        ? VIDEO_POLL_MS
+        : false,
   });
 }
 
@@ -31,7 +42,7 @@ export function useSubtopicMutations(subtopicId: string) {
     }),
     remove: useMutation({
       mutationFn: () => catalogApi.deleteSubtopic(subtopicId),
-      // The page of the deleted subtopic is still mounted while the browser navigates away.
+      // Сторінка видаленої підтеми ще змонтована, поки браузер переходить на іншу.
       onSuccess: () => invalidateContent(queryClient, adminKeys.subtopic(subtopicId)),
     }),
     addMaterial: useMutation({
@@ -47,7 +58,7 @@ export function useSubtopicMutations(subtopicId: string) {
       mutationFn: (id: string) => catalogApi.deleteMaterial(id),
       onSuccess: refresh,
     }),
-    // The new order shows at once; a failure puts the old one back, and the subtopic is read again.
+    // Новий порядок показується одразу; при помилці повертаємо старий, а підтему читаємо заново.
     reorderMaterials: useMutation({
       mutationFn: (ids: string[]) => catalogApi.reorderMaterials(subtopicId, ids),
       onMutate: async (ids) => {

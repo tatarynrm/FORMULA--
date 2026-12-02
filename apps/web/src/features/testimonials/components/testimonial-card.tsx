@@ -3,7 +3,7 @@ import type { PublicTestimonial } from '@formula/shared';
 import { RatingStars } from './rating-stars';
 import { TestimonialAvatar } from './testimonial-avatar';
 
-/** One published testimonial on the landing page: round photo (or letter), name, stars, text. */
+/** Один опублікований відгук на лендінгу: кругле фото (або літера), ім'я, зірки, текст. */
 export function TestimonialCard({ testimonial }: { testimonial: PublicTestimonial }) {
   return (
     <article className="bg-card lift flex flex-col gap-4 rounded-2xl p-6">

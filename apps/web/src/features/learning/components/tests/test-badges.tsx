@@ -42,7 +42,7 @@ const STATUS_STYLES: Record<AttemptStatus, string> = {
   pending_review: 'bg-accent-blue/10 text-accent-blue',
 };
 
-/** State of one attempt: unfinished, finished, waiting for a review, reviewed. */
+/** Стан однієї спроби: незавершена, завершена, чекає на перевірку, перевірена. */
 export function AttemptStatusPill({
   status,
   className,
@@ -65,11 +65,11 @@ export function AttemptStatusPill({
 
 interface MistakesBadgeProps {
   count: number;
-  /** When set, the badge opens the result with the mistakes. */
+  /** Якщо задано, бейдж відкриває результат із помилками. */
   href?: string;
 }
 
-/** Pink pill with the number of questions answered wrong or skipped (Figma "mistakes"). */
+/** Рожева пігулка з кількістю питань, на які відповіли неправильно або які пропустили (Figma "mistakes"). */
 export function MistakesBadge({ count, href }: MistakesBadgeProps) {
   const word = pluralizeUk(count, t.learning.common.questions);
 
@@ -104,7 +104,7 @@ export function MistakesBadge({ count, href }: MistakesBadgeProps) {
   );
 }
 
-/** Replaces the ring while a written test waits for the review. */
+/** Замінює кільце, поки письмовий тест чекає на перевірку. */
 export function PendingReviewBadge() {
   return (
     <span className="bg-accent-blue/10 text-accent-blue text-body-sm inline-flex items-center rounded-full px-4 py-2 font-medium whitespace-nowrap">

@@ -7,7 +7,7 @@ import { UserCard } from './user-card';
 interface DashboardSidebarProps {
   homeHref: string;
   onNavigate?: () => void;
-  /** The mobile bar has its own bell, so the copy inside the slide-out menu goes without one. */
+  /** У мобільної панелі є свій дзвіночок, тому копія всередині висувного меню обходиться без нього. */
   withBell?: boolean;
 }
 

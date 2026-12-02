@@ -5,7 +5,7 @@ import { SkipThrottle } from '@nestjs/throttler';
 
 import { HealthService } from './health.service.js';
 
-/** Version-neutral on purpose: served at `/api/health` for load balancers and monitoring. */
+/** Навмисно без версії: віддається на `/api/health` для балансувальників і моніторингу. */
 @ApiTags('health')
 @Controller('health')
 export class HealthController {

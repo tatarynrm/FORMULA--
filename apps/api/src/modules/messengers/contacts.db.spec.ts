@@ -7,10 +7,10 @@ import { ProfileRepository } from '../profile/profile.repository.js';
 import { MessengersRepository } from './messengers.repository.js';
 
 /**
- * The SQL of the messenger links and of the profile contacts, against a REAL PostgreSQL (the dev
- * database of `docker compose`). It runs when `DATABASE_URL` is set, e.g.
+ * SQL посилань на месенджери й контактів профілю проти СПРАВЖНЬОГО PostgreSQL (dev-база з
+ * `docker compose`). Запускається, коли задано `DATABASE_URL`, наприклад
  * `node --env-file=.env ../../node_modules/vitest/vitest.mjs run src/modules/messengers`,
- * and cleans up the two users it creates.
+ * і прибирає двох користувачів, яких створює.
  */
 const url = process.env['DATABASE_URL'];
 
@@ -131,7 +131,7 @@ describe.skipIf(!url)('messenger links and profile contacts (real database)', ()
       expect((await profiles.findByUserId(userB)).messengers).toEqual([
         { kind: 'whatsapp', username: null },
       ]);
-      // A save that does not mention the phone leaves it alone; null removes it.
+      // Збереження, у якому телефон не згадано, його не чіпає; null його прибирає.
       expect((await profiles.upsert(userB, { statusCode: null })).phone).toBe('+380 50 123 45 67');
       expect((await profiles.upsert(userB, { phone: null })).phone).toBeNull();
     });

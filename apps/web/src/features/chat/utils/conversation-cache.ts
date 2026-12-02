@@ -6,7 +6,7 @@ import type { ConversationListFilter, ConversationPage } from '../types';
 
 type ListData = InfiniteData<ConversationPage, number>;
 
-/** The same match the api does for `q`: name, surname or email, case-insensitive. */
+/** Той самий збіг, що робить api для `q`: ім'я, прізвище або email, без урахування регістру. */
 function matchesSearch(conversation: ChatConversation, q: string): boolean {
   const needle = q.trim().toLowerCase();
   if (!needle) return true;
@@ -18,7 +18,7 @@ function isFilter(value: unknown): value is ConversationListFilter {
   return typeof value === 'object' && value !== null && 'status' in value && 'q' in value;
 }
 
-/** Runs `update` on every cached page of every inbox list, with the filter of that list. */
+/** Викликає `update` для кожної закешованої сторінки кожного списку вхідних, з фільтром цього списку. */
 function updateLists(
   queryClient: QueryClient,
   update: (
@@ -45,9 +45,9 @@ function updateLists(
 }
 
 /**
- * Puts a conversation where it belongs in every cached list: at the top of the lists it matches
- * (its status, the search), gone from the ones it no longer matches. `moveToTop` is for a new
- * message (last activity changed); a status toggle keeps the position when the row is already there.
+ * Ставить розмову туди, де їй місце в кожному закешованому списку: нагору тих списків, яким вона
+ * підходить (за статусом, пошуком), і прибирає з тих, яким уже ні. `moveToTop` для нового
+ * повідомлення (змінилась остання активність); перемикання статусу лишає позицію, якщо рядок уже є.
  */
 export function upsertConversation(
   queryClient: QueryClient,
@@ -67,7 +67,7 @@ export function upsertConversation(
   });
 }
 
-/** Changes one row in place (for instance the unread badge after the thread was read). */
+/** Змінює один рядок на місці (наприклад, бейдж непрочитаних після прочитання треду). */
 export function patchConversation(
   queryClient: QueryClient,
   conversationId: string,
@@ -78,7 +78,7 @@ export function patchConversation(
   );
 }
 
-/** The row of a conversation as the lists know it (any filter), if cached. */
+/** Рядок розмови в тому вигляді, як його знають списки (з будь-яким фільтром), якщо він у кеші. */
 export function findConversation(
   queryClient: QueryClient,
   conversationId: string,

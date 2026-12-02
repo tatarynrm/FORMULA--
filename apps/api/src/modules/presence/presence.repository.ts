@@ -9,14 +9,14 @@ interface SessionRow {
   last_seen_at: Date;
 }
 
-/** The durable half of online tracking: `users.last_seen_at` and the session history. */
+/** Довготривала половина обліку онлайну: `users.last_seen_at` та історія сесій. */
 @Injectable()
 export class PresenceRepository {
   constructor(private readonly database: DatabaseService) {}
 
   /**
-   * Records that the user is active now. The latest session is extended when the pause since
-   * its last request is shorter than the session gap; otherwise a new session starts.
+   * Записує, що користувач зараз активний. Остання сесія продовжується, якщо пауза від її
+   * останнього запиту коротша за session gap, інакше починається нова.
    */
   async markSeen(userId: string): Promise<void> {
     await this.database.transaction(async (tx) => {
@@ -38,7 +38,7 @@ export class PresenceRepository {
     });
   }
 
-  /** Last request of each user (`null` when the user never signed in or is unknown). */
+  /** Останній запит кожного користувача (`null`, якщо той ніколи не входив або невідомий). */
   async findLastSeen(userIds: string[]): Promise<Map<string, Date | null>> {
     if (userIds.length === 0) return new Map();
     const rows = await this.database.query<{ id: string; last_seen_at: Date | null }>(

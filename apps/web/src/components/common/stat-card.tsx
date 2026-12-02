@@ -3,9 +3,9 @@ import { cn } from '@/lib/utils';
 interface StatCardProps {
   value: string;
   label: string;
-  /** Optional muted suffix next to the value, e.g. "/36". */
+  /** Необов'язковий приглушений суфікс біля значення, напр. «/36». */
   suffix?: string;
-  /** The first card on the dashboard is filled with the page color instead of being outlined. */
+  /** Перша картка на дашборді залита кольором сторінки замість контуру. */
   highlighted?: boolean;
   className?: string;
 }

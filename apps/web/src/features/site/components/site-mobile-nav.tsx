@@ -18,7 +18,7 @@ import { t } from '@/locales';
 import type { SiteNavItem } from '../constants';
 import { SiteAuthActions } from './site-auth-actions';
 
-/** Slide-out menu used below the `lg` breakpoint, where the inline nav is hidden. */
+/** Висувне меню нижче breakpoint `lg`, де вбудована навігація прихована. */
 export function SiteMobileNav({ items }: { items: SiteNavItem[] }) {
   const [open, setOpen] = useState(false);
 

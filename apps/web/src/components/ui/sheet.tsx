@@ -58,7 +58,7 @@ function SheetContent({
       <SheetOverlay />
       <SheetPrimitive.Content
         data-slot="sheet-content"
-        // See DialogContent: the landing's smooth scroll must not freeze scrolling inside the panel.
+        // Див. DialogContent: плавна прокрутка лендінгу не повинна блокувати прокрутку всередині панелі.
         data-lenis-prevent
         className={cn(
           "fixed z-50 flex flex-col gap-4 bg-background shadow-lg transition ease-in-out data-[state=closed]:animate-out data-[state=closed]:duration-300 data-[state=open]:animate-in data-[state=open]:duration-500",

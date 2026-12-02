@@ -1,7 +1,7 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
 
-// States follow the Figma "Inputs" variables: default, focus, error, disabled.
+// Стани за змінними Figma «Inputs»: default, focus, error, disabled.
 function Input({ className, type, ...props }: React.ComponentProps<"input">) {
   return (
     <input

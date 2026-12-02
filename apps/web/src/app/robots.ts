@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        // Private or useless for search: student cabinet, admin panel, auth pages, the api.
+        // Приватне або марне для пошуку: кабінет студента, адмінка, сторінки авторизації, api.
         disallow: ['/cabinet', '/admin', '/login', '/register', '/onboarding', '/api/'],
       },
     ],

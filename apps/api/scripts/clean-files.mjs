@@ -1,11 +1,11 @@
-// Removes uploaded files that nothing uses any more:
-//   * records in `files` that no material, question, option, avatar or rich text refers to;
-//   * bytes in the storage folder (or the S3 bucket, with STORAGE_DRIVER=s3) that have no record
-//     (a failed or interrupted upload).
-// Files younger than the grace period are never touched, because an upload may still be waiting to be
-// attached to something. It only lists what it would delete unless you pass --apply.
+// Видаляє завантажені файли, які більше ніхто не використовує:
+//   * записи в `files`, на які не посилається жоден матеріал, питання, варіант, аватар чи форматований текст;
+//   * байти в теці сховища (або в S3 bucket, при STORAGE_DRIVER=s3), для яких немає запису
+//     (невдале чи перерване завантаження).
+// Файли молодші за період відстрочки не чіпає, бо завантаження ще може чекати, поки його до чогось
+// прикріплять. Без --apply лише показує, що було б видалено.
 //
-// Usage: npm run files:cleanup -w @formula/api [-- --apply] [--grace-hours=24]
+// Використання: npm run files:cleanup -w @formula/api [-- --apply] [--grace-hours=24]
 import { readdir, rm, stat } from 'node:fs/promises';
 import { join, relative, resolve, sep } from 'node:path';
 import pg from 'pg';
@@ -28,11 +28,11 @@ if (!process.env.DATABASE_URL) {
 const storageDir = resolve(process.env.STORAGE_DIR ?? './storage');
 const graceMs = graceHours * 60 * 60 * 1000;
 const bucket = process.env.STORAGE_DRIVER === 's3' ? openBucket() : null;
-/** The keys the api writes. Anything else in the bucket is not ours to delete. */
+/** Ключі, які пише api. Усе інше в bucket не наше, його не видаляємо. */
 const OWN_KEY = /^\d{4}-\d{2}\/[0-9a-f-]{36}(\.\w{1,9})?$/;
 const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
 
-/** Every file under `directory`, as paths relative to the storage root with forward slashes. */
+/** Усі файли в `directory`: шляхи відносно кореня сховища зі слешами вперед. */
 async function listFiles(directory) {
   const found = [];
   let entries;
@@ -52,7 +52,7 @@ async function listFiles(directory) {
 const removeBytes = (key) =>
   bucket ? bucket.remove(key) : rm(join(storageDir, key), { force: true });
 
-/** Stored files with the time of their last change. */
+/** Збережені файли з часом останньої зміни. */
 async function listStored() {
   if (bucket) {
     return [...(await bucket.list())]
@@ -72,7 +72,7 @@ try {
   const place = bucket ? `S3 bucket ${bucket.name}` : storageDir;
   console.log(`Storage: ${place}\nGrace period: ${graceHours} h\nMode: ${mode}\n`);
 
-  // 1. Records nobody refers to.
+  // 1. Записи, на які ніхто не посилається.
   const unused = await client.query(
     `SELECT f.id, f.storage_key, f.purpose, f.original_name
      FROM files f
@@ -97,7 +97,7 @@ try {
     }
   }
 
-  // 2. Bytes without a record.
+  // 2. Байти без запису.
   const known = new Set(
     (await client.query('SELECT storage_key FROM files')).rows.map((row) => row.storage_key),
   );

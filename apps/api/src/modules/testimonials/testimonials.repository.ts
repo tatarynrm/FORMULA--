@@ -38,7 +38,7 @@ interface PublicRow {
   has_avatar: boolean;
 }
 
-/** A testimonial as an admin sees it: the author's account and picture, and who moderated it. */
+/** Відгук очима адміна: акаунт і картинка автора та хто його модерував. */
 const ADMIN_SELECT = `
   SELECT t.id, t.user_id, t.author_name, t.author_surname, t.author_email, t.author_phone,
          t.body, t.rating, t.status,
@@ -84,12 +84,12 @@ export interface TestimonialPatch {
   name?: string;
   surname?: string;
   email?: string;
-  /** `undefined` leaves the phone alone, `null` removes it. */
+  /** `undefined` не чіпає телефон, `null` прибирає його. */
   phone?: string | null;
   text?: string;
   rating?: number;
   status?: TestimonialStatus;
-  /** The wording, the name or the rating changed, so the row is marked as edited. */
+  /** Змінили текст, ім'я або оцінку, тож рядок позначається як відредагований. */
   edited: boolean;
   moderatorId: string;
 }
@@ -147,7 +147,7 @@ export class TestimonialsRepository {
     return result;
   }
 
-  /** Published testimonials, newest first. The author's picture is only flagged, not exposed. */
+  /** Опубліковані відгуки, найновіші першими. Картинка автора лише позначена прапорцем, не віддається. */
   async listPublic(limit: number): Promise<PublicTestimonial[]> {
     const rows = await this.database.query<PublicRow>(
       `SELECT t.id, t.author_name, t.author_surname, t.body, t.rating, t.created_at,
@@ -199,7 +199,7 @@ export class TestimonialsRepository {
     return Number(row?.total ?? 0);
   }
 
-  /** How many a guest behind this address hash sent in the last hour. */
+  /** Скільки гість із цим хешем адреси надіслав за останню годину. */
   async countRecentFromIp(ipHash: string): Promise<number> {
     const row = await this.database.queryOne<{ total: string }>(
       `SELECT count(*)::text AS total FROM testimonials
@@ -251,7 +251,7 @@ export class TestimonialsRepository {
     return rows.length > 0;
   }
 
-  /** The profile picture of the author of a PUBLISHED testimonial (nothing for any other state). */
+  /** Картинка профілю автора ОПУБЛІКОВАНОГО відгуку (для будь-якого іншого стану нічого). */
   async findPublicAvatarFileId(id: string): Promise<string | null> {
     const row = await this.database.queryOne<{ avatar_file_id: string | null }>(
       `SELECT p.avatar_file_id

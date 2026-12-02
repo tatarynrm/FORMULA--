@@ -8,9 +8,9 @@ import { RealtimeContext } from '../realtime-provider';
 type EventOf<T extends RealtimeEventType> = Extract<RealtimeEvent, { type: T }>;
 
 /**
- * Runs `handler` for every pushed event of the given type while the component is mounted.
- * The latest handler is always used, so it may close over state freely. Outside a
- * `RealtimeProvider` (public pages) it does nothing.
+ * Викликає `handler` для кожної надісланої події заданого типу, поки компонент змонтований.
+ * Завжди береться найновіший handler, тож він може вільно замикатися на стан. Поза
+ * `RealtimeProvider` (публічні сторінки) нічого не робить.
  */
 export function useRealtimeEvent<T extends RealtimeEventType>(
   type: T,
@@ -31,7 +31,7 @@ export function useRealtimeEvent<T extends RealtimeEventType>(
   }, [context, type]);
 }
 
-/** Whether the live stream is open (for a small "offline" hint in the chat). */
+/** Чи відкритий живий потік (для невеликої підказки "офлайн" у чаті). */
 export function useRealtimeConnected(): boolean {
   return useContext(RealtimeContext)?.connected ?? false;
 }

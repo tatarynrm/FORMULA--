@@ -9,7 +9,7 @@ import {
 } from '../constants/index.js';
 import { UA_PHONE_PATTERN } from '../utils/phone.js';
 
-/** One messenger the person uses; `username` is only meaningful for Telegram (the nickname). */
+/** Один месенджер, яким користується людина; `username` має сенс лише для Telegram (нікнейм). */
 export const profileMessengerSchema = z.object({
   kind: z.enum(MESSENGERS),
   username: z.string().nullable(),
@@ -22,16 +22,16 @@ export const profileOptionsSchema = z.object({
   goals: z.array(profileOptionSchema),
 });
 
-/** The profile page: account data (students and admins) plus the student fields. */
+/** Сторінка профілю: дані акаунта (студенти й адміни) плюс поля студента. */
 export const profileSchema = z.object({
   name: z.string(),
   surname: z.string(),
   email: z.string(),
-  /** Uploaded avatar, opened at `/api/files/:id`. */
+  /** Завантажений аватар, відкривається за `/api/files/:id`. */
   avatarFileId: z.uuid().nullable(),
-  /** `+380 98 938 55 85`, optional. */
+  /** `+380 98 938 55 85`, необов'язково. */
   phone: z.string().nullable(),
-  /** The messengers the person says they use. */
+  /** Месенджери, якими, за словами людини, вона користується. */
   messengers: z.array(profileMessengerSchema),
   statusCode: z.string().nullable(),
   goalCode: z.string().nullable(),
@@ -40,21 +40,21 @@ export const profileSchema = z.object({
   onboardingCompleted: z.boolean(),
 });
 
-/** Every field is optional: onboarding can be saved partially or skipped. */
+/** Кожне поле необов'язкове: онбординг можна зберегти частково або пропустити. */
 export const updateProfileSchema = z.object({
   name: z.string().trim().min(AUTH.NAME_MIN_LENGTH).max(AUTH.NAME_MAX_LENGTH).optional(),
   surname: z.string().trim().min(AUTH.SURNAME_MIN_LENGTH).max(AUTH.SURNAME_MAX_LENGTH).optional(),
-  /** Id of a file uploaded with `purpose=avatar` by the same user. `null` removes the avatar. */
+  /** Id файлу, завантаженого з `purpose=avatar` тим самим користувачем. `null` прибирає аватар. */
   avatarFileId: z.uuid().nullable().optional(),
   statusCode: z.string().min(1).max(32).nullable().optional(),
   goalCode: z.string().min(1).max(32).nullable().optional(),
   institutionKind: z.enum(INSTITUTION_KINDS).nullable().optional(),
   institutionName: z.string().trim().max(PROFILE.INSTITUTION_MAX_LENGTH).nullable().optional(),
-  /** Marks the onboarding step as finished (or skipped). */
+  /** Позначає крок онбордингу завершеним (або пропущеним). */
   completeOnboarding: z.boolean().optional(),
-  /** Written as `+380 98 938 55 85`; `null` removes it. */
+  /** Записується як `+380 98 938 55 85`; `null` прибирає його. */
   phone: z.string().regex(UA_PHONE_PATTERN).nullable().optional(),
-  /** The whole list at once: what is missing from it is removed. */
+  /** Увесь список одразу: чого в ньому немає, те видаляється. */
   messengers: z
     .array(
       z.object({

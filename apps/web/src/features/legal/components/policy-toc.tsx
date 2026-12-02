@@ -10,8 +10,8 @@ interface PolicyTocProps {
 }
 
 /**
- * Table of contents. Mobile: a native collapsible `<details>` (no JavaScript needed).
- * Desktop (lg+): a sticky card next to the content with scroll-spy highlighting.
+ * Зміст. Мобільний: рідний згортний `<details>` (без JavaScript).
+ * Десктоп (lg+): липка картка поруч із текстом з підсвіткою за скролом.
  */
 export function PolicyToc({ title, navLabel, items }: PolicyTocProps) {
   return (

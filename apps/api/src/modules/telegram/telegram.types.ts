@@ -1,4 +1,4 @@
-/** The small part of the Telegram Bot API that the bot uses (https://core.telegram.org/bots/api). */
+/** Невелика частина Telegram Bot API, яку використовує бот (https://core.telegram.org/bots/api). */
 
 export interface TelegramUser {
   id: number;
@@ -12,7 +12,7 @@ export interface TelegramChat {
   type: 'private' | 'group' | 'supergroup' | 'channel';
 }
 
-/** A contact the person sent; with the "share my number" button it is their own (`user_id` matches). */
+/** Контакт, який надіслала людина; з кнопкою "поділитися номером" він власний (`user_id` збігається). */
 export interface TelegramContact {
   phone_number: string;
   first_name: string;
@@ -32,7 +32,7 @@ export interface TelegramUpdate {
   message?: TelegramMessage;
 }
 
-/** A keyboard with one button that asks Telegram to send the person's own phone number. */
+/** Клавіатура з однією кнопкою, що просить Telegram надіслати власний номер телефону людини. */
 export interface TelegramRequestContactKeyboard {
   keyboard: { text: string; request_contact: true }[][];
   resize_keyboard: true;

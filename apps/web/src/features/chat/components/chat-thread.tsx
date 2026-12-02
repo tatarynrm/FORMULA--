@@ -22,7 +22,7 @@ import type { ThreadScope } from '../types';
 import { Composer } from './composer';
 import { MessageList } from './message-list';
 
-/** A row of placeholder bubbles while the thread loads. */
+/** Ряд бульбашок-заглушок, поки вантажиться тред. */
 function ThreadSkeleton() {
   const rows = [
     { own: false, width: 'w-48' },
@@ -80,19 +80,19 @@ function ConnectionBanner() {
 
 interface ChatThreadProps {
   scope: ThreadScope;
-  /** Shown inside the list while the conversation has no messages. */
+  /** Показується в списку, поки в розмові немає повідомлень. */
   empty: { title: string; description: string };
-  /** Rendered above the messages (the admin's student header). */
+  /** Рендериться над повідомленнями (шапка студента в адміна). */
   header?: ReactNode;
-  /** Shown instead of the generic error when the api answers 404 (the conversation is gone). */
+  /** Показується замість загальної помилки, коли api відповідає 404 (розмови вже немає). */
   notFound?: { title: string; description: string };
   className?: string;
 }
 
 /**
- * One conversation, for either side: the messages, who is typing, the message box, and a
- * banner while the live stream is down. Live events, optimistic sending and read receipts are
- * wired here, so the student page and the admin inbox only choose the scope.
+ * Одна розмова для будь-якої зі сторін: повідомлення, хто друкує, поле введення і банер, поки
+ * живий стрім не працює. Живі події, оптимістичне надсилання й підтвердження прочитання підключені
+ * тут, тож сторінка студента й вхідні адміна лише вибирають scope.
  */
 export function ChatThread({ scope, empty, header, notFound, className }: ChatThreadProps) {
   const copy = t.chat.thread;
@@ -105,7 +105,7 @@ export function ChatThread({ scope, empty, header, notFound, className }: ChatTh
   useMarkRead(scope, thread.data);
   const reconnecting = useReconnecting();
 
-  // 404: the conversation is gone; 400: its id in the url is malformed. Either way asking again will not help.
+  // 404: розмови вже немає; 400: її id в url неправильний. В обох випадках повторний запит не допоможе.
   const gone =
     thread.isError &&
     thread.error instanceof ApiClientError &&

@@ -31,7 +31,7 @@ import { ErrorNotice } from './error-notice';
 
 interface TextFieldDialogProps {
   title: string;
-  /** One line under the title, e.g. which topic a subtopic is added to. */
+  /** Один рядок під заголовком, наприклад до якої теми додається підтема. */
   description?: string;
   label: string;
   placeholder?: string;
@@ -39,16 +39,16 @@ interface TextFieldDialogProps {
   submitLabel: string;
   /** Said when the request fails, e.g. "Не вдалося додати тему". */
   errorFallback: string;
-  /** More form fields under the name (for example the "free subtopic" switch). */
+  /** Додаткові поля форми під назвою (наприклад перемикач "вільна підтема"). */
   children?: ReactNode;
-  /** Sends the name. The dialog closes when this resolves and shows the error when it rejects. */
+  /** Надсилає назву. Діалог закривається, коли запит виконано, і показує помилку, якщо його відхилено. */
   onSubmit: (value: string) => Promise<unknown>;
   onClose: () => void;
 }
 
 /**
- * Small modal with one required name field: add a topic or subtopic, rename a topic, subtopic or
- * material. Mount it only while it is open, so every opening starts with a clean form.
+ * Невелика модалка з одним обов'язковим полем назви: додати тему чи підтему, перейменувати тему,
+ * підтему чи матеріал. Монтувати лише поки вона відкрита, тоді кожне відкриття стартує з чистої форми.
  */
 export function TextFieldDialog({
   title,
@@ -86,7 +86,7 @@ export function TextFieldDialog({
         if (!open && !isSubmitting) onClose();
       }}
     >
-      {/* Without a description Radix would warn about a missing `aria-describedby`. */}
+      {/* Без опису Radix попереджав би про відсутній `aria-describedby`. */}
       <DialogContent {...(description ? {} : { 'aria-describedby': undefined })}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>

@@ -12,7 +12,7 @@ export interface StudentNamePatch {
   surname?: string;
 }
 
-/** The api needs the `students` section: it answers 403 for everyone else. */
+/** Api потребує секції `students`: решті воно відповідає 403. */
 export const studentsApi = {
   list: ({ page, limit, q, online, sort }: StudentListQuery) => {
     const params = new URLSearchParams();
@@ -24,11 +24,11 @@ export const studentsApi = {
     return apiFetchPage<StudentListItem>(`/admin/students?${params.toString()}`);
   },
   get: (id: string) => apiFetch<StudentDetail>(`/admin/students/${id}`),
-  /** Newest first. */
+  /** Найновіші першими. */
   attempts: (id: string, limit = 50) =>
     apiFetch<StudentAttemptItem[]>(`/admin/students/${id}/attempts?limit=${limit}`),
   rename: (id: string, patch: StudentNamePatch) =>
     apiFetch<StudentDetail>(`/admin/students/${id}`, { method: 'PATCH', body: patch }),
-  /** Removes the account with everything it owns (attempts, grants, files). */
+  /** Видаляє акаунт разом з усім, чим він володіє (спроби, доступи, файли). */
   remove: (id: string) => apiFetch<unknown>(`/admin/students/${id}`, { method: 'DELETE' }),
 };

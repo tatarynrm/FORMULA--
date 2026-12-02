@@ -1,6 +1,6 @@
 import type { MenuIcon } from '@formula/shared';
 
-/** Public SVG for every icon name the api may send. Unknown names fall back to the file icon. */
+/** Публічний SVG для кожної назви іконки, яку може надіслати api. Невідомі назви показують іконку файлу. */
 export const MENU_ICON_SRC: Record<MenuIcon, string> = {
   home: '/cabinet/icon-home.svg',
   'book-open': '/cabinet/icon-book-open.svg',

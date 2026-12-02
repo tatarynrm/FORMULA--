@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { t } from '@/locales';
 
-/** Password field with a show/hide toggle (Figma: eye icon inside the field). */
+/** Поле пароля з перемикачем показати/сховати (Figma: іконка ока всередині поля). */
 export function PasswordInput({ className, ...props }: Omit<ComponentProps<typeof Input>, 'type'>) {
   const [visible, setVisible] = useState(false);
 

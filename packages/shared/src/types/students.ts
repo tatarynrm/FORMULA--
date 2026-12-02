@@ -6,20 +6,20 @@ import type { SubjectGrant, SubtopicGrant } from './content.js';
 import type { ProgressSummary } from './progress.js';
 import type { PresenceSession, UserPresence } from './presence.js';
 
-/** A messenger bot connected by the student (the admin sees whether it works and who it is). */
+/** Бот-месенджер, підключений студентом (адмін бачить, чи він працює і хто це). */
 export interface StudentBotInfo {
   provider: MessengerBot;
-  /** The phone number was not shared in the bot yet, so nothing is sent. */
+  /** Номер телефону в боті ще не надіслано, тому нічого не надсилається. */
   awaitingPhone: boolean;
   username: string | null;
-  /** The number shared in the bot, `null` until then. */
+  /** Номер, яким поділилися в боті, до того `null`. */
   phone: string | null;
   notificationsEnabled: boolean;
 }
 
-/** What the student told us about themselves (labels, ready to show). */
+/** Що студент розповів про себе (підписи, готові до показу). */
 export interface StudentProfileInfo {
-  /** `+380 98 938 55 85`, or `null`. */
+  /** `+380 98 938 55 85` або `null`. */
   phone: string | null;
   messengers: ProfileMessenger[];
   bots: StudentBotInfo[];
@@ -32,37 +32,37 @@ export interface StudentProfileInfo {
   onboardingCompleted: boolean;
 }
 
-/** Numbers shown next to a student in the admin list. */
+/** Числа, що показуються біля студента в списку адмінки. */
 export interface StudentListStats {
-  /** Tests finished at least once. */
+  /** Тести, завершені принаймні раз. */
   testsPassed: number;
-  /** Average of the best result of every graded test, 0-100. */
+  /** Середнє з найкращих результатів по кожному тесту з оцінкою, 0-100. */
   averagePercent: number | null;
   subjectGrants: number;
   subtopicGrants: number;
 }
 
-/** A row of the admin "Students" list. */
+/** Рядок списку "Студенти" в адмінці. */
 export interface StudentListItem extends AuthUser {
   presence: UserPresence;
   profile: StudentProfileInfo;
   stats: StudentListStats;
   lastLoginAt: string | null;
-  /** Signed up or linked through Google. */
+  /** Зареєструвався або прив'язав акаунт через Google. */
   googleLinked: boolean;
 }
 
-/** The student page in the admin panel. */
+/** Сторінка студента в адмінці. */
 export interface StudentDetail extends StudentListItem {
   progress: ProgressSummary;
   subjectGrants: SubjectGrant[];
   subtopicGrants: SubtopicGrant[];
-  /** Newest sessions first (see `StudentPresenceHistory`). */
+  /** Найновіші сесії першими (див. `StudentPresenceHistory`). */
   sessions: PresenceSession[];
   activeDaysLast30: number;
 }
 
-/** One attempt of a student, as the admin sees it. */
+/** Одна спроба студента в тому вигляді, як її бачить адмін. */
 export interface StudentAttemptItem {
   id: string;
   status: AttemptStatus;
@@ -82,13 +82,13 @@ export interface StudentAttemptItem {
   };
 }
 
-/** Query of the admin "Students" list. */
+/** Параметри запиту списку "Студенти" в адмінці. */
 export interface StudentListQuery {
   page?: number;
   limit?: number;
-  /** Matches name, surname or email. */
+  /** Шукає за ім'ям, прізвищем або email. */
   q?: string;
-  /** Only students online right now. */
+  /** Лише студенти, які зараз онлайн. */
   online?: boolean;
   sort?: 'newest' | 'name' | 'lastSeen';
 }

@@ -19,15 +19,15 @@ export interface S3Settings {
 }
 
 export interface DownloadOptions {
-  /** `Content-Type` the storage answers with. */
+  /** `Content-Type`, яким відповідає сховище. */
   contentType: string;
-  /** `Content-Disposition` the storage answers with (inline or the download name). */
+  /** `Content-Disposition`, яким відповідає сховище (inline або ім'я для завантаження). */
   disposition: string;
-  /** How long the link works. */
+  /** Як довго працює посилання. */
   expiresInSeconds: number;
 }
 
-/** The files in an S3 compatible bucket. The bucket stays private: reading needs a signed link. */
+/** Файли в S3-сумісному bucket. Bucket лишається приватним: для читання потрібне підписане посилання. */
 export class S3ObjectStore {
   private readonly client: S3Client;
   private readonly bucket: string;
@@ -42,18 +42,18 @@ export class S3ObjectStore {
         accessKeyId: settings.accessKeyId,
         secretAccessKey: settings.secretAccessKey,
       },
-      // The newer default checksums of the AWS SDK are not understood by every compatible provider.
+      // Новіші контрольні суми AWS SDK за замовчуванням розуміють не всі сумісні провайдери.
       requestChecksumCalculation: 'WHEN_REQUIRED',
       responseChecksumValidation: 'WHEN_REQUIRED',
     });
   }
 
-  /** Throws when the bucket cannot be reached with these keys. */
+  /** Кидає помилку, якщо bucket недосяжний із цими ключами. */
   async check(): Promise<void> {
     await this.client.send(new HeadBucketCommand({ Bucket: this.bucket }));
   }
 
-  /** Sends a local file in parts, so a 1 GB video is never held in memory. */
+  /** Надсилає локальний файл частинами, щоб відео на 1 ГБ ніколи не лежало в пам'яті. */
   async put(path: string, key: string, contentType: string): Promise<void> {
     await new Upload({
       client: this.client,
@@ -72,7 +72,7 @@ export class S3ObjectStore {
     await this.client.send(new DeleteObjectCommand({ Bucket: this.bucket, Key: key }));
   }
 
-  /** A temporary address the browser reads the file from, without going through our server. */
+  /** Тимчасова адреса, з якої браузер читає файл, не заходячи через наш сервер. */
   signedUrl(key: string, options: DownloadOptions): Promise<string> {
     return getSignedUrl(
       this.client,
@@ -81,7 +81,7 @@ export class S3ObjectStore {
         Key: key,
         ResponseContentType: options.contentType,
         ResponseContentDisposition: options.disposition,
-        // Lets the browser keep a picture it has already loaded; never a shared cache.
+        // Дозволяє браузеру зберегти вже завантажену картинку; ніколи не спільний кеш.
         ResponseCacheControl: 'private, max-age=3600',
       }),
       { expiresIn: options.expiresInSeconds },

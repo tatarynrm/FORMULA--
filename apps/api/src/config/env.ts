@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-/** An optional setting that may also be present but empty in `.env` (`KEY=`), which means "not set". */
+/** Необов'язкове налаштування, яке в `.env` може бути й порожнім (`KEY=`), що означає "не задано". */
 function optionalText(minLength = 1) {
   return z.preprocess(
     (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
@@ -33,44 +33,57 @@ const envSchema = z.object({
     .string()
     .regex(/^\d+(ms|s|m|h|d)$/)
     .default('7d'),
-  // Where uploaded files live. Relative paths are resolved from the api working directory.
-  // With STORAGE_DRIVER=s3 this folder only holds files that are being uploaded right now.
+  // Де лежать завантажені файли. Відносні шляхи рахуються від робочої теки api.
+  // Із STORAGE_DRIVER=s3 ця тека містить лише файли, що завантажуються просто зараз.
   STORAGE_DIR: z.string().min(1).default('./storage'),
-  // local: files on this server. s3: an S3 compatible bucket (Cloudflare R2, AWS S3, ...).
+  // local: файли на цьому сервері. s3: S3-сумісний bucket (Cloudflare R2, AWS S3, ...).
   STORAGE_DRIVER: z.preprocess(
     (value) => (value === '' ? undefined : value),
     z.enum(['local', 's3']).default('local'),
   ),
-  // The S3 API address of the provider; leave empty for AWS S3 itself.
+  // Адреса S3 API провайдера; для самого AWS S3 лишіть порожнім.
   S3_ENDPOINT: optionalText(),
-  // Cloudflare R2 uses `auto`; AWS and others need their region name.
+  // Cloudflare R2 використовує `auto`; AWS та інші потребують назву свого регіону.
   S3_REGION: optionalText().transform((value) => value ?? 'auto'),
   S3_BUCKET: optionalText(),
   S3_ACCESS_KEY_ID: optionalText(),
   S3_SECRET_ACCESS_KEY: optionalText(),
-  // Bucket in the path instead of the host name (needed by self-hosted servers such as MinIO).
+  // Bucket у шляху замість імені хоста (потрібно для власних серверів, як-от MinIO).
   S3_FORCE_PATH_STYLE: z.preprocess((value) => value === 'true' || value === '1', z.boolean()),
-  // Where browsers reach this api (no trailing slash); Google sends the sign-in callback here.
+  // Відеолекції в Bunny Stream. Потрібні всі три ключі разом, без них відео вантажаться
+  // звичайними файлами (зручно для розробки). У веб їх не передавати: ключ api секретний.
+  BUNNY_STREAM_LIBRARY_ID: optionalText(),
+  BUNNY_STREAM_API_KEY: optionalText(),
+  // Ключ "Embed View Token Authentication" бібліотеки (Stream -> бібліотека -> Security).
+  BUNNY_STREAM_TOKEN_KEY: optionalText(),
+  // Лише для тестів з підміною сервера.
+  BUNNY_STREAM_API_URL: optionalText().transform((value) =>
+    (value ?? 'https://video.bunnycdn.com').replace(/\/+$/, ''),
+  ),
+  BUNNY_STREAM_EMBED_URL: optionalText().transform((value) =>
+    (value ?? 'https://iframe.mediadelivery.net').replace(/\/+$/, ''),
+  ),
+  // Куди браузери звертаються до цього api (без слеша в кінці); Google надсилає сюди callback входу.
   API_PUBLIC_URL: z.string().url().default('http://localhost:4000'),
-  // Where to send the browser after a Google sign-in; the first CORS origin when not set.
+  // Куди відправити браузер після входу через Google; якщо не задано, перший origin з CORS.
   WEB_URL: z.string().url().optional(),
-  // Both or none: Google sign-in is off until both are set.
+  // Обидва або жодного: вхід через Google вимкнено, доки не задано обидва.
   GOOGLE_CLIENT_ID: optionalText(),
   GOOGLE_CLIENT_SECRET: optionalText(),
-  // Telegram bot "Formula". Everything about it is off until a token is set.
+  // Telegram-бот "Formula". Усе, що з ним пов'язано, вимкнено, доки не задано token.
   TELEGRAM_BOT_TOKEN: optionalText(),
-  // The bot name without @ (for the "open the bot" link); looked up with getMe when not set.
+  // Ім'я бота без @ (для посилання "відкрити бота"); якщо не задано, шукається через getMe.
   TELEGRAM_BOT_USERNAME: optionalText().transform((value) => value?.replace(/^@/, '')),
-  // polling: the api asks Telegram for updates (no public address, ONE api instance only).
-  // webhook: Telegram calls POST /api/messengers/telegram/webhook (needs API_PUBLIC_URL over https).
+  // polling: api сам питає Telegram про оновлення (публічна адреса не потрібна, лише ОДИН екземпляр api).
+  // webhook: Telegram викликає POST /api/messengers/telegram/webhook (потрібен API_PUBLIC_URL по https).
   TELEGRAM_MODE: z.enum(['polling', 'webhook']).default('polling'),
-  // Secret Telegram sends with every webhook call; the webhook is closed without it.
+  // Секрет, який Telegram надсилає з кожним викликом webhook; без нього webhook закритий.
   TELEGRAM_WEBHOOK_SECRET: optionalText(16),
-  // Email through Resend. Everything about it is off until both the key and the sender are set.
+  // Пошта через Resend. Усе, що з нею пов'язано, вимкнено, доки не задано і ключ, і відправника.
   RESEND_API_KEY: optionalText(),
-  // The sender shown to people, e.g. `Formula <noreply@formulachem.com.ua>` (the domain must be verified in Resend).
+  // Відправник, якого бачать люди, наприклад `Formula <noreply@formulachem.com.ua>` (домен має бути підтверджений у Resend).
   MAIL_FROM: optionalText(),
-  // Where replies go, e.g. support@formulachem.com.ua.
+  // Куди йдуть відповіді, наприклад support@formulachem.com.ua.
   MAIL_REPLY_TO: optionalText(),
   THROTTLE_TTL_MS: z.coerce.number().int().positive().default(60_000),
   THROTTLE_LIMIT: z.coerce.number().int().positive().default(100),
@@ -78,9 +91,27 @@ const envSchema = z.object({
 
 export type Env = z.infer<typeof envSchema>;
 
-/** Used by `ConfigModule.forRoot({ validate })`. Throws on the first invalid start. */
+/** Використовується в `ConfigModule.forRoot({ validate })`. Кидає виняток при першому ж некоректному старті. */
 export function validateEnv(config: Record<string, unknown>): Env {
   const result = envSchema
+    .superRefine((env, context) => {
+      const bunny = [
+        'BUNNY_STREAM_LIBRARY_ID',
+        'BUNNY_STREAM_API_KEY',
+        'BUNNY_STREAM_TOKEN_KEY',
+      ] as const;
+      if (bunny.some((key) => env[key])) {
+        for (const key of bunny) {
+          if (!env[key]) {
+            context.addIssue({
+              code: 'custom',
+              path: [key],
+              message: 'is required when any other BUNNY_STREAM_* key is set',
+            });
+          }
+        }
+      }
+    })
     .superRefine((env, context) => {
       if (env.STORAGE_DRIVER !== 's3') return;
       for (const key of ['S3_BUCKET', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY'] as const) {

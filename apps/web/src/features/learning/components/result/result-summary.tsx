@@ -14,7 +14,7 @@ interface ResultSummaryProps {
   headline: string;
   percent: number;
   counters: readonly ResultCounter[];
-  /** Optional extra block, for example a note. */
+  /** Необов'язковий додатковий блок, наприклад примітка. */
   children?: ReactNode;
 }
 
@@ -43,7 +43,7 @@ export function ResultSummary({
 
       <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
         {counters.map((counter) => (
-          // The label comes first in the markup (definition lists need it) and is shown under the number.
+          // Підпис іде першим у розмітці (цього вимагають списки визначень), а показується під числом.
           <div key={counter.label} className="flex flex-col-reverse items-center gap-1 text-center">
             <dt className="text-body-sm text-muted-foreground">{counter.label}</dt>
             <dd className="text-title text-foreground">{counter.value}</dd>

@@ -12,15 +12,15 @@ import { cn } from '@/lib/utils';
 import { t } from '@/locales';
 
 interface SiteAuthActionsProps {
-  /** `row` in the header (hidden below `md`), `column` in the mobile sheet. */
+  /** `row` у header (ховається нижче `md`), `column` у мобільному sheet. */
   layout: 'row' | 'column';
   onNavigate?: () => void;
   className?: string;
 }
 
 /**
- * Auth buttons of the public header. A guest sees "sign in / register"; a signed-in user sees the
- * way into their cabinet (or admin panel) and a sign-out button that keeps them on the page.
+ * Кнопки авторизації публічного header. Гість бачить "увійти / зареєструватися"; користувач, що увійшов,
+ * бачить вхід у свій кабінет (або адмінку) і кнопку виходу, яка лишає його на сторінці.
  */
 export function SiteAuthActions({ layout, onNavigate, className }: SiteAuthActionsProps) {
   const { data: user, isPending } = useCurrentUser();

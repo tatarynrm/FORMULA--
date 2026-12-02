@@ -4,14 +4,14 @@ import { apiFetch } from '@/lib/api-client';
 
 export type ReviewQueueStatus = 'pending_review' | 'reviewed';
 
-/** Grading of situational answers. The api needs the `reviews` section. */
+/** Оцінювання ситуативних відповідей. Api потребує секції `reviews`. */
 export const reviewsApi = {
   list: (status: ReviewQueueStatus) =>
     apiFetch<ReviewListItem[]>(
       status === 'reviewed' ? '/admin/reviews?status=reviewed' : '/admin/reviews',
     ),
   get: (attemptId: string) => apiFetch<ReviewDetail>(`/admin/reviews/${attemptId}`),
-  /** Every question of the attempt needs a grade; the api answers 400 for missing or too high scores. */
+  /** Кожне питання спроби потребує оцінки; на пропущені або завеликі бали api відповідає 400. */
   submit: (attemptId: string, grades: ReviewGradeInput[]) =>
     apiFetch<ReviewDetail>(`/admin/reviews/${attemptId}`, { method: 'PUT', body: { grades } }),
 };

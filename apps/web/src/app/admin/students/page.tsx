@@ -6,7 +6,7 @@ import { t } from '@/locales';
 
 export const metadata: Metadata = { title: t.admin.students.title };
 
-// No Figma frame exists for this screen yet; it follows the styling of the other admin lists.
+// Для цього екрана ще немає кадру у Figma; він наслідує стилі інших списків в адмінці.
 export default function AdminStudentsPage() {
   return (
     <div className="flex flex-col gap-6">

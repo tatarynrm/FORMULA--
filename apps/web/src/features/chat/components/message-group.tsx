@@ -13,7 +13,7 @@ import { formatMessageTime } from '../utils/time';
 import type { MessageGroup as MessageGroupData } from '../utils/timeline';
 import { MessageBubble } from './message-bubble';
 
-/** The support team has no single face: a headset on the brand tint. */
+/** У команди підтримки немає одного обличчя: гарнітура на фірмовому тлі. */
 function SupportAvatar() {
   return (
     <span
@@ -25,7 +25,7 @@ function SupportAvatar() {
   );
 }
 
-/** What stands under the last message this side sent: read, sent, or still on its way. */
+/** Що стоїть під останнім повідомленням цієї сторони: прочитано, надіслано чи ще в дорозі. */
 export function ReadReceipt({ message }: { message: ThreadMessage }) {
   const copy = t.chat.thread;
   if (message.state === 'failed') return null;
@@ -48,18 +48,18 @@ export function ReadReceipt({ message }: { message: ThreadMessage }) {
 
 interface MessageGroupProps {
   group: MessageGroupData;
-  /** Which side this client is on: decides the avatar of the other side. */
+  /** На якому боці цей клієнт: від цього залежить аватар іншої сторони. */
   side: ChatSenderRole;
   student: ChatParticipant;
-  /** The signed-in user: a colleague's reply shows their name even though it is "ours". */
+  /** Поточний користувач: відповідь колеги показує його ім'я, хоча вона "наша". */
   meId: string | undefined;
-  /** Rendered under the time when this group holds the last message of this side. */
+  /** Рендериться під часом, коли в цій групі останнє повідомлення цієї сторони. */
   receipt?: ThreadMessage;
 }
 
 /**
- * Consecutive messages of one sender: avatar and name once, bubbles, then the time of the last
- * one (and the read receipt under the newest message of this side).
+ * Підряд повідомлення одного відправника: аватар і ім'я один раз, бульбашки, потім час останнього
+ * (і підтвердження прочитання під найновішим повідомленням цієї сторони).
  */
 export function MessageGroup({ group, side, student, meId, receipt }: MessageGroupProps) {
   const { own } = group;

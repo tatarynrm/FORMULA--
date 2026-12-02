@@ -1,12 +1,12 @@
 /**
- * Titles and bodies of the notifications the api writes. They are stored with the notification
- * (Telegram and email will send the same text), so they live here in Ukrainian on purpose, the
- * same way the built-in menu labels live in the migrations.
+ * Заголовки й тексти сповіщень, які пише api. Вони зберігаються разом зі сповіщенням (Telegram
+ * і email надсилатимуть той самий текст), тому навмисно лежать тут українською, так само як
+ * вбудовані назви пунктів меню лежать у міграціях.
  */
 
 const PREVIEW_LENGTH = 140;
 
-/** First line of a message, shortened, for list previews. */
+/** Перший рядок повідомлення, скорочений, для прев'ю у списках. */
 export function previewOf(body: string, hasImage: boolean): string {
   const line = body.trim().split('\n')[0] ?? '';
   if (!line) return hasImage ? '📷 Фото' : '';

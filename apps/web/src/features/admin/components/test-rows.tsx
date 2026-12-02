@@ -44,7 +44,7 @@ function TestMeta({ test }: { test: TestSummary }) {
   );
 }
 
-/** Rows of the tests of a base, booklet or AMPS list (title link to the editor, kind, questions, time limit, status) with delete. */
+/** Рядки тестів зі списку бази, буклета чи AMPS (назва-посилання на редактор, вид, питання, ліміт часу, статус) з видаленням. */
 export function TestRows({ tests }: { tests: TestSummary[] }) {
   const copy = t.adminContent.tests;
   const { remove } = useTestMutations();

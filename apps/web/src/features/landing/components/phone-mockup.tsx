@@ -11,7 +11,7 @@ import { format } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { t } from '@/locales';
 
-/** The screen replays this story every CYCLE_MS while the phone is visible. */
+/** Екран програє цю історію кожні CYCLE_MS, поки телефон видно. */
 const CYCLE_MS = 10_000;
 const PROGRESS = 57;
 
@@ -31,10 +31,10 @@ function StatusBar() {
 }
 
 /**
- * Miniature of the student cabinet drawn with the real design tokens. Everything on it animates in
- * sequence (typing, counters, progress bar, a "test passed" toast) like a short product demo.
+ * Мініатюра кабінету студента, намальована реальними дизайн-токенами. Усе на ній анімується
+ * по черзі (набір тексту, лічильники, прогрес-бар, тост "тест пройдено") як коротке демо продукту.
  */
-/** The texts of the demo screen that an admin may change. */
+/** Тексти демо-екрана, які адмін може змінювати. */
 interface Preview {
   name: string;
   course: string;
@@ -110,7 +110,7 @@ function PreviewScreen({ preview }: { preview: Preview }) {
         </span>
       </div>
 
-      {/* "Test passed" notification sliding in under the dynamic island */}
+      {/* Сповіщення "Тест пройдено", що виїжджає під dynamic island */}
       <div
         className="phone-toast bg-surface-raised border-input absolute inset-x-3 top-11 z-20 flex items-center gap-2.5 rounded-2xl border p-2.5 shadow-lg"
         style={delay(4300)}
@@ -128,9 +128,9 @@ function PreviewScreen({ preview }: { preview: Preview }) {
 }
 
 /**
- * iPhone drawn in CSS: metal frame, black bezel, dynamic island, side buttons and a screen that
- * plays a short demo of the cabinet when it scrolls into view. The parent clips it, so only the
- * top of the phone is visible.
+ * iPhone, намальований у CSS: металева рамка, чорний безель, dynamic island, бокові кнопки й екран,
+ * що програє коротке демо кабінету, коли потрапляє у видиму область. Батьківський елемент його обрізає,
+ * тож видно лише верх телефона.
  */
 export function PhoneMockup({ alt, preview }: { alt: string; preview: Preview }) {
   const reducedMotion = useReducedMotion();
@@ -141,7 +141,7 @@ export function PhoneMockup({ alt, preview }: { alt: string; preview: Preview })
   });
   const [cycle, setCycle] = useState(0);
 
-  // Replay the demo while the phone stays on screen.
+  // Програємо демо знову, поки телефон лишається на екрані.
   useEffect(() => {
     if (!inView || reducedMotion) return;
     const timer = setInterval(() => setCycle((current) => current + 1), CYCLE_MS);
@@ -157,17 +157,17 @@ export function PhoneMockup({ alt, preview }: { alt: string; preview: Preview })
       aria-label={alt}
       className={cn('relative w-67 shrink-0', 'phone-float')}
     >
-      {/* Side buttons: silent switch + volume (left), power (right) */}
+      {/* Бокові кнопки: перемикач тиші + гучність (ліворуч), живлення (праворуч) */}
       <span aria-hidden className="bg-border absolute top-24 -left-0.5 h-6 w-1 rounded-l-sm" />
       <span aria-hidden className="bg-border absolute top-36 -left-0.5 h-11 w-1 rounded-l-sm" />
       <span aria-hidden className="bg-border absolute top-52 -left-0.5 h-11 w-1 rounded-l-sm" />
       <span aria-hidden className="bg-border absolute top-40 -right-0.5 h-16 w-1 rounded-r-sm" />
 
-      {/* Titanium frame */}
+      {/* Титанова рамка */}
       <div className="from-surface-raised to-border h-136.5 rounded-[3.25rem] bg-linear-to-b p-0.75 shadow-2xl">
-        {/* Black bezel */}
+        {/* Чорний безель */}
         <div className="h-full rounded-[3rem] bg-black p-2">
-          {/* Screen */}
+          {/* Екран */}
           <div className="relative h-full overflow-hidden rounded-[2.5rem]">
             <span
               aria-hidden

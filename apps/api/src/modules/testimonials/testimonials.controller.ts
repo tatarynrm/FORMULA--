@@ -43,7 +43,7 @@ import { TestimonialsService } from './testimonials.service.js';
 
 const UUID = new ParseUUIDPipe();
 
-/** Public side: the published testimonials, and leaving one (as a guest or signed in). */
+/** Публічна частина: опубліковані відгуки та залишення нового (гостем або авторизованим). */
 @ApiTags('testimonials')
 @Controller('testimonials')
 export class TestimonialsController {
@@ -53,7 +53,7 @@ export class TestimonialsController {
   ) {}
 
   @Get()
-  // The landing page asks often and a new testimonial may wait a moment, so it is cached briefly.
+  // Лендинг питає часто, а новий відгук може трохи зачекати, тому кеш короткий.
   @Header('Cache-Control', 'public, max-age=30')
   @ApiOperation({ summary: 'Published testimonials, newest first (no sign-in needed)' })
   list(@Query() query: PublicTestimonialsQueryDto): Promise<PublicTestimonial[]> {
@@ -86,7 +86,7 @@ export class TestimonialsController {
   @ApiOperation({ summary: 'Profile picture of the author of a PUBLISHED testimonial' })
   async avatar(@Param('id', UUID) id: string, @Res() response: Response): Promise<void> {
     const file = await this.testimonials.getPublicAvatar(id);
-    // The web app may be on another port (same site) in development.
+    // У розробці вебзастосунок може бути на іншому порту (той самий сайт).
     response.setHeader('Cross-Origin-Resource-Policy', 'same-site');
 
     const signedUrl = await this.storage.signedUrl(file.storageKey, {
@@ -113,7 +113,7 @@ export class TestimonialsController {
   }
 }
 
-/** Moderation. Needs the `testimonials` section: superadmins, or subadmins who were granted it. */
+/** Модерація. Потрібна секція `testimonials`: суперадміни або субадміни, яким її надали. */
 @ApiTags('admin')
 @AdminSection('testimonials')
 @Controller('admin/testimonials')

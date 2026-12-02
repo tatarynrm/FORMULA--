@@ -1,9 +1,9 @@
 /**
- * The editable texts of the public site. This description is the single source of truth: the api
- * validates a saved section against it, and the admin panel builds its forms from it.
+ * Редаговані тексти публічного сайту. Цей опис це єдине джерело правди: api перевіряє за ним
+ * збережену секцію, а адмін-панель будує з нього свої форми.
  *
- * The default texts live in the web dictionary; the database stores only the sections an admin
- * has changed. A new text: add it to `SiteContent`, to `SITE_SECTIONS` and to the web defaults.
+ * Тексти за замовчуванням лежать у web-словнику; база зберігає лише ті секції, які адмін
+ * змінив. Новий текст: додай його в `SiteContent`, у `SITE_SECTIONS` і в web-дефолти.
  */
 
 export interface SiteContent {
@@ -84,9 +84,9 @@ interface BaseField {
 export interface SiteTextField extends BaseField {
   kind: 'text' | 'multiline';
   max: number;
-  /** May be left empty. */
+  /** Можна лишити порожнім. */
   optional?: boolean;
-  /** The value must match this (checked after trimming). */
+  /** Значення має відповідати цьому (перевіряється після обрізання пробілів). */
   pattern?: RegExp;
   patternMessage?: string;
 }
@@ -96,7 +96,7 @@ export interface SiteLinkField extends BaseField {
   optional?: boolean;
 }
 
-/** A list of plain strings (badges, paragraphs, features). */
+/** Список простих рядків (бейджі, абзаци, переваги). */
 export interface SiteStringsField extends BaseField {
   kind: 'strings';
   itemLabel: string;
@@ -106,7 +106,7 @@ export interface SiteStringsField extends BaseField {
   multiline?: boolean;
 }
 
-/** A list of cards. With `min === max` the number of cards is fixed by the design. */
+/** Список карток. Коли `min === max`, кількість карток задана дизайном. */
 export interface SiteListField extends BaseField {
   kind: 'list';
   itemLabel: string;
@@ -420,7 +420,7 @@ export function findSiteSection(key: string): SiteSection | undefined {
 }
 
 export interface SiteContentError {
-  /** Dot path inside the section, for example `items.2.answer`. */
+  /** Шлях через крапки всередині секції, напр. `items.2.answer`. */
   path: string;
   message: string;
 }
@@ -428,7 +428,7 @@ export interface SiteContentError {
 export type SiteContentResult =
   { ok: true; value: Record<string, unknown> } | { ok: false; errors: SiteContentError[] };
 
-/** Only addresses that cannot run code: no `javascript:`, no `data:`, no protocol-relative links. */
+/** Лише адреси, що не можуть виконати код: без `javascript:`, без `data:`, без protocol-relative посилань. */
 export function isSafeSiteLink(value: string): boolean {
   if (value.length > SITE_LINK_MAX_LENGTH || /[\s\\<>"]/.test(value)) return false;
   if (value === '#') return true;
@@ -439,7 +439,7 @@ export function isSafeSiteLink(value: string): boolean {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/** Line breaks are unified, so the same text typed on Windows and on a phone is stored alike. */
+/** Розриви рядків уніфікуються, тож той самий текст, набраний у Windows і на телефоні, зберігається однаково. */
 const clean = (value: string, keepLines: boolean) =>
   (keepLines ? value.replace(/\r\n?/g, '\n') : value.replace(/[\r\n]+/g, ' ')).trim();
 
@@ -478,7 +478,7 @@ function checkCount(
         ? `Має бути рівно ${field.min}`
         : `Кількість має бути від ${field.min} до ${field.max}`;
     errors.push({ path, message });
-    // An oversized list is not walked through: the request is refused anyway.
+    // Завеликий список не обходимо: запит усе одно буде відхилено.
     return value.length > field.max ? [] : value;
   }
   return value;
@@ -490,7 +490,7 @@ function checkFields(
   prefix: string,
   errors: SiteContentError[],
 ): Record<string, unknown> {
-  // Only described fields are copied, so nothing unexpected reaches the database.
+  // Копіюються лише описані поля, тож у базу не потрапить нічого несподіваного.
   const result: Record<string, unknown> = {};
 
   for (const field of fields) {
@@ -538,7 +538,7 @@ function checkFields(
   return result;
 }
 
-/** Checks one section and returns a clean copy of it (trimmed, unknown fields removed). */
+/** Перевіряє одну секцію і повертає її чисту копію (обрізану, без невідомих полів). */
 export function validateSiteSection(section: SiteSection, data: unknown): SiteContentResult {
   if (!isRecord(data)) {
     return { ok: false, errors: [{ path: '', message: 'Неправильні дані розділу' }] };
@@ -549,8 +549,8 @@ export function validateSiteSection(section: SiteSection, data: unknown): SiteCo
 }
 
 /**
- * The defaults with the saved sections on top. A saved section that no longer fits the
- * description (after an update of the site) falls back to the default instead of breaking the page.
+ * Дефолти, поверх яких накладені збережені секції. Збережена секція, що більше не відповідає
+ * опису (після оновлення сайту), відкочується до дефолту, а не ламає сторінку.
  */
 export function mergeSiteContent(defaults: SiteContent, saved: SiteContentOverrides): SiteContent {
   const result: Record<string, unknown> = { ...defaults };
@@ -558,7 +558,7 @@ export function mergeSiteContent(defaults: SiteContent, saved: SiteContentOverri
   for (const section of SITE_SECTIONS) {
     const override = saved[section.key];
     if (!isRecord(override)) continue;
-    // Spread over the default: a field added after the section was saved keeps its default text.
+    // Розгортання поверх дефолту: поле, додане після збереження секції, зберігає свій дефолтний текст.
     const checked = validateSiteSection(section, { ...defaults[section.key], ...override });
     if (checked.ok) result[section.key] = checked.value;
   }
@@ -566,15 +566,15 @@ export function mergeSiteContent(defaults: SiteContent, saved: SiteContentOverri
   return result as unknown as SiteContent;
 }
 
-/** What `GET /site-content` returns: only the sections an admin has changed. */
+/** Що повертає `GET /site-content`: лише секції, які змінив адмін. */
 export type SiteContentOverrides = Partial<Record<SiteSectionKey, unknown>>;
 
 export interface AdminSiteSection {
   data: unknown;
   updatedAt: string;
-  /** Name of the admin who saved it; `null` when that account was deleted. */
+  /** Ім'я адміна, який зберіг; `null`, коли цей акаунт видалено. */
   updatedByName: string | null;
 }
 
-/** What the admin panel gets: the changed sections with who changed them and when. */
+/** Що отримує адмін-панель: змінені секції з тим, хто й коли їх змінив. */
 export type AdminSiteContent = Partial<Record<SiteSectionKey, AdminSiteSection>>;

@@ -33,13 +33,13 @@ interface SubtopicGrantsSectionProps {
 interface SubtopicRowProps {
   subtopic: CatalogSubtopic;
   checked: boolean;
-  /** The grant came from a payment: worth a tag, since taking it away is a different matter. */
+  /** Доступ дала оплата: варто позначити, бо забрати його це інша справа. */
   paid: boolean;
   disabled: boolean;
   onToggle: () => void;
 }
 
-/** One subtopic of the tree: a checkbox, or a "free" tag when it is open to everyone anyway. */
+/** Одна підтема дерева: чекбокс або тег «безкоштовно», коли вона й так відкрита всім. */
 function SubtopicRow({ subtopic, checked, paid, disabled, onToggle }: SubtopicRowProps) {
   const copy = t.adminContent.access.subtopic;
   const id = useId();
@@ -73,7 +73,7 @@ interface TopicRowProps {
   onToggleTopic: (ids: string[], checked: boolean) => void;
 }
 
-/** A topic with a tri-state checkbox over its (paid) subtopics, then the subtopics themselves. */
+/** Тема з чекбоксом із трьома станами над її (платними) підтемами, далі самі підтеми. */
 function TopicRow({
   topic,
   selected,
@@ -134,7 +134,7 @@ export function SubtopicGrantsSection({ userId }: SubtopicGrantsSectionProps) {
   const { setGrants } = useAccessMutations(userId);
   const { notice, run } = useActionNotice();
   const [query, setQuery] = useState('');
-  // The edited set, or `null` while nothing was touched since the last load or save.
+  // Змінений набір, або `null`, поки з останнього завантаження чи збереження нічого не чіпали.
   const [draft, setDraft] = useState<Set<string> | null>(null);
   const [justSaved, setJustSaved] = useState(false);
 

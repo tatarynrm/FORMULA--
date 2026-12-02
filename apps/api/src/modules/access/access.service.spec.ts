@@ -30,7 +30,7 @@ describe('AccessService', () => {
   });
 
   it('does not trust stale permission rows of a student', () => {
-    // A leftover row must not matter: only an admin level opens sections.
+    // Залишковий рядок не має значення: розділи відкриває лише рівень адміна.
     expect(
       service.canUseSection({ role: 'student', adminLevel: null, permissions: ['bases'] }, 'bases'),
     ).toBe(false);

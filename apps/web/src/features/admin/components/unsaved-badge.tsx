@@ -1,6 +1,6 @@
 import { t } from '@/locales';
 
-/** Visible "there are unsaved changes" indicator that sits next to a save button. */
+/** Помітний індикатор "є незбережені зміни" поруч із кнопкою збереження. */
 export function UnsavedBadge() {
   return (
     <span className="text-body-sm text-text-secondary flex items-center gap-2" role="status">

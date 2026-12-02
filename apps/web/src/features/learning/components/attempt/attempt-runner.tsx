@@ -30,7 +30,7 @@ import { AttemptTimer } from './attempt-timer';
 import { type ChipState, QuestionNavigator } from './question-navigator';
 import { QuestionView } from './question-view';
 
-// ---- Local state is built once from the snapshot the api sent ----
+// ---- Локальний стан будується один раз зі знімка, який надіслав api ----
 
 function selectionsOf(session: AttemptSession): Record<string, string[]> {
   const result: Record<string, string[]> = {};
@@ -56,7 +56,7 @@ function feedbacksOf(session: AttemptSession): Record<string, AnswerFeedback> {
   return result;
 }
 
-/** A resumed attempt opens on the first question without an answer (the last one if all are answered). */
+/** Відновлена спроба відкривається на першому питанні без відповіді (на останньому, якщо відповіли на всі). */
 function startIndexOf(session: AttemptSession): number {
   const answered = new Set(
     session.answers
@@ -76,20 +76,20 @@ function lettersOf(question: StudentQuestion, feedback: AnswerFeedback): string 
 
 interface AttemptRunnerProps {
   session: AttemptSession;
-  /** When the session reached the browser (device clock, ms): `session.serverNow` is compared with it. */
+  /** Коли сесія дійшла до браузера (годинник пристрою, мс): з цим порівнюється `session.serverNow`. */
   receivedAt: number;
-  /** Page the test was started from; leaving or finishing leads back there. */
+  /** Сторінка, з якої почали тест; вихід чи завершення веде назад на неї. */
   from: string | null;
-  /** Reload the attempt from the api (the answers on screen no longer match the saved ones). */
+  /** Перезавантажити спробу з api (відповіді на екрані вже не збігаються зі збереженими). */
   onResync: () => void;
 }
 
 /**
- * Taking a test, question by question. Without explanations every change is saved silently and may be
- * changed until the end; with explanations the student confirms an answer, which then is final and
- * shows its feedback. An exam (booklets, AMPS) can only be finished or thrown away.
- * A timed attempt counts down by the server clock and finishes by itself at zero. Finishing with
- * unanswered questions asks first.
+ * Проходження тесту питання за питанням. Без пояснень кожна зміна тихо зберігається і її можна
+ * міняти до кінця; з поясненнями студент підтверджує відповідь, після чого вона остаточна й
+ * показує свій фідбек. Екзамен (буклети, AMPS) можна лише завершити або викинути.
+ * Спроба з часом відлічує його за серверним годинником і сама завершується на нулі. Завершення
+ * з питаннями без відповіді спершу перепитує.
  */
 export function AttemptRunner({ session, receivedAt, from, onResync }: AttemptRunnerProps) {
   const copy = t.learning.attempt;
@@ -98,14 +98,14 @@ export function AttemptRunner({ session, receivedAt, from, onResync }: AttemptRu
   const situational = test.kind === 'situational';
   const explanationMode = attempt.explanationsEnabled && !situational;
   const exam = attempt.mode === 'exam';
-  // The countdown must not depend on the device clock, which may be minutes off.
+  // Відлік не має залежати від годинника пристрою, який може йти хвилинами не так.
   const serverClockOffset = clockOffsetMs(session.serverNow, receivedAt);
 
   const [index, setIndex] = useState(() => startIndexOf(session));
   const [selections, setSelections] = useState(() => selectionsOf(session));
   const [texts, setTexts] = useState(() => textsOf(session));
   const [feedbacks, setFeedbacks] = useState(() => feedbacksOf(session));
-  /** Questions the student moved away from; the unanswered ones among them are "skipped". */
+  /** Питання, від яких студент пішов далі; ті з них, що без відповіді, вважаються "пропущеними". */
   const [left, setLeft] = useState<ReadonlySet<string>>(() => new Set());
   const [announcement, setAnnouncement] = useState('');
   const [submitFailedFor, setSubmitFailedFor] = useState<string | null>(null);
@@ -140,7 +140,7 @@ export function AttemptRunner({ session, receivedAt, from, onResync }: AttemptRu
 
   useBeforeUnload(!finishing && !discarding);
 
-  // After moving to another question the screen reader should start at its text.
+  // Після переходу на інше питання скрінрідер має почати з його тексту.
   useEffect(() => {
     if (firstRenderRef.current) {
       firstRenderRef.current = false;
@@ -166,7 +166,7 @@ export function AttemptRunner({ session, receivedAt, from, onResync }: AttemptRu
     return left.has(target.id) ? 'skipped' : 'unanswered';
   }
 
-  // ---- Moving around ----
+  // ---- Навігація ----
 
   function goTo(next: number) {
     if (next < 0 || next >= questions.length || next === index) return;
@@ -174,21 +174,21 @@ export function AttemptRunner({ session, receivedAt, from, onResync }: AttemptRu
     if (leaving) setLeft((current) => new Set(current).add(leaving.id));
     setAnnouncement('');
     setSubmitFailedFor(null);
-    // Written answers are sent before the next question opens.
+    // Письмові відповіді надсилаються до відкриття наступного питання.
     void saver.flush();
     setIndex(next);
   }
 
-  // ---- Answering ----
+  // ---- Відповіді ----
 
   function handleSaveFailure(error: unknown, questionId: string) {
-    // Answered elsewhere in the meantime: what is on screen is outdated, so load the saved state again.
-    // Access withdrawn by an admin: the reload answers with the lock instead of the test.
+    // Тим часом відповіли деінде: те, що на екрані, застаріло, тож завантажуємо збережений стан знову.
+    // Адмін забрав доступ: перезавантаження відповість замком замість тесту.
     if (hasErrorCode(error, ERROR_CODES.ANSWER_FINAL, ERROR_CODES.FORBIDDEN)) {
       onResync();
       return;
     }
-    // The attempt is closed (time ran out, or it was finished on another device): close it here too.
+    // Спробу закрито (вийшов час або її завершили на іншому пристрої): закриваємо й тут.
     if (hasErrorCode(error, ERROR_CODES.TIME_OVER, ERROR_CODES.ATTEMPT_FINISHED)) {
       void finish({ force: true });
       return;
@@ -237,7 +237,7 @@ export function AttemptRunner({ session, receivedAt, from, onResync }: AttemptRu
     saver.enqueue(target.id, { optionIds: [] });
   }
 
-  // ---- Flags ----
+  // ---- Позначки ----
 
   function toggleFlag(questionId: string) {
     const on = !flagged.has(questionId);
@@ -261,7 +261,7 @@ export function AttemptRunner({ session, receivedAt, from, onResync }: AttemptRu
     saver.enqueue(target.id, { textAnswer: value }, TEXT_SAVE_DEBOUNCE_MS);
   }
 
-  // ---- Finishing ----
+  // ---- Завершення ----
 
   function requestFinish() {
     const missing = questions.flatMap((item, position) =>
@@ -276,8 +276,8 @@ export function AttemptRunner({ session, receivedAt, from, onResync }: AttemptRu
   }
 
   /**
-   * Sends what is still waiting, then closes the attempt. `force` finishes even if some answer could not
-   * be saved (time is over). `auto` waits on the "time is over" dialog instead of opening the result.
+   * Надсилає те, що ще чекає, потім закриває спробу. `force` завершує, навіть якщо якусь відповідь
+   * не вдалось зберегти (час вийшов). `auto` чекає на діалозі "час вийшов", а не відкриває результат.
    */
   async function finish(options: { force?: boolean; auto?: boolean } = {}) {
     if (finishingRef.current) return;
@@ -307,7 +307,7 @@ export function AttemptRunner({ session, receivedAt, from, onResync }: AttemptRu
     }
   }
 
-  /** The api refused an answer because the attempt is closed (time is over, or it was finished elsewhere). */
+  /** Api відхилило відповідь, бо спробу закрито (вийшов час або її завершили деінде). */
   function handleClosed() {
     void finish({ force: true });
   }
@@ -320,7 +320,7 @@ export function AttemptRunner({ session, receivedAt, from, onResync }: AttemptRu
 
   /** "Назад" of an exam: nothing is kept. */
   async function discard() {
-    // Stops the timer and late saves from finishing the attempt that is being deleted.
+    // Зупиняє таймер і пізні збереження, щоб вони не завершили спробу, яку видаляють.
     finishingRef.current = true;
     setDiscarding(true);
     setDiscardFailed(false);
@@ -342,7 +342,7 @@ export function AttemptRunner({ session, receivedAt, from, onResync }: AttemptRu
   const states = questions.map(chipStateOf);
   const isLast = index === questions.length - 1;
   const selection = selections[question.id] ?? [];
-  /** With explanations a chosen answer counts only after it is confirmed. */
+  /** З поясненнями обрана відповідь рахується лише після підтвердження. */
   const awaitsConfirmation =
     explanationMode && feedbacks[question.id] === undefined && selection.length > 0;
   const confirmsOnNext = !exam && !explanationMode && !situational && selection.length > 0;

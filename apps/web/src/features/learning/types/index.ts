@@ -1,23 +1,23 @@
 import type { StudentTestSummary, TestCollection } from '@formula/shared';
 
-/** What a screen hands to the start dialog when the student wants to take a test. */
+/** Те, що екран передає діалогу старту, коли студент хоче пройти тест. */
 export interface StartTestRequest {
   testId: string;
-  /** The test as the list knows it: the dialog opens at once, and an unfinished attempt is continued without asking. */
+  /** Тест у тому вигляді, як його знає список: діалог відкривається одразу, а незавершена спроба продовжується без питань. */
   summary?: StudentTestSummary;
-  /** Page the result leads back to. Defaults to the page the student is on. */
+  /** Сторінка, на яку веде результат. За замовчуванням та, на якій зараз студент. */
   from?: string;
 }
 
-/** Collections shown as flat lists (bases, booklets, AMPS). Subtopic tests live inside their subtopic. */
+/** Колекції, що показуються пласкими списками (бази, буклети, AMPS). Тести підтем живуть усередині своєї підтеми. */
 export type ListedCollection = Exclude<TestCollection, 'subtopic'>;
 
 export type SubtopicTab = 'materials' | 'tests';
 
-/** The filters a collection list can offer. */
+/** Фільтри, які може пропонувати список колекції. */
 export type TestFilterField = 'category' | 'topic' | 'year' | 'specialty' | 'day';
 
-/** Selected filter values of a list. `undefined` means "all". */
+/** Вибрані значення фільтрів списку. `undefined` означає "усі". */
 export interface TestFilterValues {
   category?: string;
   year?: number;
@@ -26,10 +26,10 @@ export interface TestFilterValues {
   day?: number;
 }
 
-/** Visual state of one question in the answer map. */
+/** Візуальний стан одного питання на мапі відповідей. */
 export type AnswerState = 'correct' | 'wrong' | 'partial' | 'skipped' | 'pending';
 
-/** Where the student started from, and where the result page should lead back. */
+/** Звідки студент почав і куди має повертати сторінка результату. */
 export interface BackTarget {
   href: string;
   label: string;

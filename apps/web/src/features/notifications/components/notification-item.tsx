@@ -14,11 +14,11 @@ interface NotificationRowProps {
   item: NotificationItem;
   /** Current time, from a ticking clock, for "5 хв тому". */
   now: number;
-  /** Called on click, before the browser follows `item.link` (if there is one). */
+  /** Викликається по кліку, перед тим як браузер перейде за `item.link` (якщо він є). */
   onOpen: (item: NotificationItem) => void;
 }
 
-/** One row of the feed: type icon, title, two lines of body, relative time, unread dot. */
+/** Один рядок стрічки: іконка типу, заголовок, два рядки тексту, відносний час, крапка непрочитаного. */
 export function NotificationRow({ item, now, onOpen }: NotificationRowProps) {
   const { icon: Icon, accent } = getNotificationMeta(item.type);
   const unread = item.readAt === null;
@@ -75,7 +75,7 @@ export function NotificationRow({ item, now, onOpen }: NotificationRowProps) {
     );
   }
 
-  // Nowhere to go: a click only marks it read, so an already read row is plain text.
+  // Йти нікуди: клік лише позначає прочитаним, тож уже прочитаний рядок це звичайний текст.
   if (!unread) return <div className={className}>{content}</div>;
 
   return (

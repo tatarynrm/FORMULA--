@@ -7,9 +7,9 @@ import type {
 
 import { apiFetch, apiFetchPage } from '@/lib/api-client';
 
-/** Notifications of the signed-in user, plus the admin news broadcasts (section `news`). */
+/** Сповіщення користувача, що увійшов, плюс розсилки новин від адмінів (розділ `news`). */
 export const notificationsApi = {
-  /** Newest first; `unreadOnly` asks the api for the unread ones only. */
+  /** Нові першими; `unreadOnly` просить в api лише непрочитані. */
   list: ({ page, limit, unreadOnly }: { page: number; limit: number; unreadOnly: boolean }) =>
     apiFetchPage<NotificationItem>(
       `/notifications?page=${page}&limit=${limit}${unreadOnly ? '&unread=true' : ''}`,

@@ -9,17 +9,17 @@ import { formatDate } from '../../utils/format-date';
 
 interface GrantRowProps {
   title: string;
-  /** Second line: where the subtopic sits, or what the subject grant covers. */
+  /** Другий рядок: де стоїть підтема або що охоплює доступ до предмета. */
   subtitle: string;
   source: 'manual' | 'payment';
-  /** ISO date the access was given. */
+  /** ISO-дата, коли доступ надали. */
   createdAt: string;
-  /** Accessible name of the revoke button, which names the thing it takes away. */
+  /** Доступна назва кнопки відкликання, у якій названо те, що вона забирає. */
   revokeLabel: string;
   onRevoke: () => void;
 }
 
-/** One access a student has (a whole subject or one subtopic) with the button that takes it away. */
+/** Один доступ студента (цілий предмет чи одна підтема) з кнопкою, що його забирає. */
 export function GrantRow({
   title,
   subtitle,

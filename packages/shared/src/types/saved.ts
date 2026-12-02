@@ -2,7 +2,7 @@ import type { FolderGroup } from '../constants/study.js';
 import type { TestCollection } from '../constants/content.js';
 import type { StudentOption } from './tests.js';
 
-// ---- Folders and saved items ----
+// ---- Папки та збережені елементи ----
 
 export interface UserFolder {
   id: string;
@@ -17,8 +17,8 @@ export interface FolderPreset {
 }
 
 /**
- * Where to put a saved item: an existing folder (`id`), or a folder by group and name which is
- * created when the student does not have it yet. `null` means "no folder" (the student skipped).
+ * Куди покласти збережений елемент: в існуючу папку (`id`) або в папку за групою й назвою,
+ * яку створимо, якщо в студента її ще немає. `null` означає "без папки" (студент пропустив).
  */
 export type FolderChoice = { id: string } | { group: FolderGroup; name: string } | null;
 
@@ -26,7 +26,7 @@ export interface SavedQuestionItem {
   questionId: string;
   folderId: string | null;
   body: string;
-  /** 1-based number of the question in its test. */
+  /** Номер питання у своєму тесті, починаючи з 1. */
   position: number;
   testId: string;
   testTitle: string;
@@ -38,14 +38,14 @@ export interface SavedTopicItem {
   folderId: string | null;
   subject: string;
   topic: string;
-  /** Published base tests of this topic right now. */
+  /** Опубліковані базові тести цієї теми на цей момент. */
   testCount: number;
 }
 
 export interface SavedOverview {
   folders: UserFolder[];
   presets: FolderPreset[];
-  /** Saved whole tests: test id -> folder id (`null` without a folder). */
+  /** Збережені тести цілком: id тесту -> id папки (`null`, якщо без папки). */
   testFolders: Record<string, string | null>;
   questions: SavedQuestionItem[];
   topics: SavedTopicItem[];
@@ -60,8 +60,8 @@ export interface SavedQuestionDetail {
   testTitle: string;
   options: StudentOption[];
   /**
-   * The right answer with explanations. Only after the student has finished this test at least
-   * once, and never while an exam of it is running.
+   * Правильна відповідь з поясненнями. Лише після того, як студент хоча б раз завершив цей
+   * тест, і ніколи, поки триває його іспит.
    */
   answer: {
     correctOptionIds: string[];
@@ -70,7 +70,7 @@ export interface SavedQuestionDetail {
   } | null;
 }
 
-// ---- Lists the team manages ----
+// ---- Списки, якими керує команда ----
 
 export const DICTIONARY_KINDS = ['category', 'year', 'specialty', 'base_subject'] as const;
 export type DictionaryKind = (typeof DICTIONARY_KINDS)[number];

@@ -12,17 +12,17 @@ interface TestListProps {
   tests: StudentTestSummary[] | undefined;
   isPending: boolean;
   isError: boolean;
-  /** The list shows the previous result while a new filter is loading. */
+  /** Поки вантажиться новий фільтр, список показує попередній результат. */
   isRefreshing?: boolean;
   onRetry: () => void;
-  /** The page the list is on: the runner and the results lead back to it. */
+  /** Сторінка, на якій стоїть список: runner і результати ведуть назад на неї. */
   origin: string;
-  /** Shown when the list loaded but is empty. */
+  /** Показується, коли список завантажився, але порожній. */
   empty: ReactNode;
   variant?: 'list' | 'detailed';
 }
 
-/** Loading, error, empty and filled states of a list of tests. */
+/** Стани списку тестів: завантаження, помилка, порожній і заповнений. */
 export function TestList({
   tests,
   isPending,

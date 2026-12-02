@@ -5,8 +5,8 @@ import { useCallback, useState } from 'react';
 import { describeApiError } from '../utils/api-error';
 
 /**
- * Runs a request from a button (publish, delete, rename...) and keeps the failure as a Ukrainian
- * message to show above the page. Starting a new action clears the previous message.
+ * Виконує запит із кнопки (опублікувати, видалити, перейменувати...) і зберігає помилку як українське
+ * повідомлення, яке показується над сторінкою. Новий запуск дії очищає попереднє повідомлення.
  */
 export function useActionNotice() {
   const [notice, setNotice] = useState<string | null>(null);

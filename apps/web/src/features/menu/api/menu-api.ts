@@ -10,13 +10,13 @@ import type {
 import { apiFetch } from '@/lib/api-client';
 
 export const menuApi = {
-  /** Navigation of the signed-in user. The api decides what each person may see. */
+  /** Навігація користувача, що увійшов. Що кому бачити, вирішує api. */
   mine: () => apiFetch<MenuItem[]>('/menu'),
 
-  /** A page-kind item (text written by the superadmin). 404 when the person may not open it. */
+  /** Пункт типу сторінка (текст пише суперадмін). 404, коли людині не можна його відкривати. */
   page: (itemId: string) => apiFetch<MenuPage>(`/menu/pages/${itemId}`),
 
-  // Superadmin only.
+  // Лише для суперадміна.
   pageBody: (itemId: string) => apiFetch<{ bodyHtml: string }>(`/admin/menu/${itemId}/page`),
   savePageBody: (itemId: string, bodyHtml: string) =>
     apiFetch<{ bodyHtml: string }>(`/admin/menu/${itemId}/page`, {

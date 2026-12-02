@@ -12,7 +12,7 @@ import { apiFetch } from '@/lib/api-client';
 export interface CreateTestInput {
   kind: TestKind;
   collection: TestCollection;
-  /** Required for the `subtopic` collection, forbidden for the others. */
+  /** Обов'язкове для колекції `subtopic`, заборонене для решти. */
   subtopicId?: string;
   title: string;
   description?: string | null;
@@ -21,12 +21,12 @@ export interface CreateTestInput {
   specialty?: string | null;
   topic?: string | null;
   examDay?: number | null;
-  /** Total time for the whole test, in seconds (10 to 86400). */
+  /** Загальний час на весь тест, у секундах (від 10 до 86400). */
   timeLimitSeconds?: number | null;
 }
 
 export interface UpdateTestInput {
-  /** Only while the test has no questions (the api answers 409 otherwise). */
+  /** Лише поки в тесті немає питань (інакше api відповідає 409). */
   kind?: TestKind;
   title?: string;
   description?: string | null;
@@ -40,8 +40,8 @@ export interface UpdateTestInput {
 }
 
 /**
- * Tests of every collection (subtopic tests, bases, booklets, AMPS). The api checks the section of
- * the collection on every call.
+ * Тести всіх колекцій (тести підтем, бази, буклети, AMPS). Api перевіряє секцію
+ * колекції при кожному виклику.
  */
 export const testsAdminApi = {
   list: (collection: TestCollection, subtopicId?: string) => {
@@ -55,7 +55,7 @@ export const testsAdminApi = {
   update: (id: string, patch: UpdateTestInput) =>
     apiFetch<AdminTest>(`/admin/tests/${id}`, { method: 'PATCH', body: patch }),
   remove: (id: string) => apiFetch<{ deleted: true }>(`/admin/tests/${id}`, { method: 'DELETE' }),
-  /** Replaces all questions. Ids of existing questions and options are kept so attempt history survives. */
+  /** Замінює всі питання. Id наявних питань і варіантів зберігаються, щоб історія спроб не зникла. */
   saveQuestions: (id: string, questions: QuestionInput[]) =>
     apiFetch<AdminTest>(`/admin/tests/${id}/questions`, { method: 'PUT', body: { questions } }),
 };

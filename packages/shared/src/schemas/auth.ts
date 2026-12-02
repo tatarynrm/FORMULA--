@@ -18,25 +18,25 @@ export const registerSchema = z.object({
   password: passwordSchema,
 });
 
-/** User as exposed to clients. Never contains the password hash. */
+/** Користувач у вигляді, який бачать клієнти. Ніколи не містить хеш пароля. */
 export const authUserSchema = z.object({
   id: z.uuid(),
   email: z.string(),
   name: z.string(),
   surname: z.string(),
   role: z.enum(USER_ROLES),
-  /** Set only for admins. */
+  /** Заповнюється лише для адмінів. */
   adminLevel: z.enum(ADMIN_LEVELS).nullable(),
-  /** False until the student finishes (or skips) the "tell us about yourself" step. */
+  /** False, доки студент не завершить (або не пропустить) крок «розкажи про себе». */
   onboardingCompleted: z.boolean(),
-  /** Uploaded avatar, opened at `/api/files/:id`. */
+  /** Завантажений аватар, відкривається за `/api/files/:id`. */
   avatarFileId: z.uuid().nullable(),
-  /** False for an account created with Google that has not set a password yet. */
+  /** False для акаунта, створеного через Google, який ще не задав пароль. */
   hasPassword: z.boolean(),
   createdAt: z.string(),
 });
 
-/** Body of login, register, refresh and me responses. Tokens travel in httpOnly cookies only. */
+/** Тіло відповідей login, register, refresh і me. Token ходять лише в httpOnly cookies. */
 export const authSessionSchema = z.object({
   user: authUserSchema,
 });
@@ -49,6 +49,6 @@ export type AuthSession = z.infer<typeof authSessionSchema>;
 export interface JwtPayload {
   sub: string;
   type: 'access' | 'refresh';
-  /** Refresh token id (matches `refresh_tokens.id`); absent on access tokens. */
+  /** Id refresh token (збігається з `refresh_tokens.id`); в access token його немає. */
   jti?: string;
 }

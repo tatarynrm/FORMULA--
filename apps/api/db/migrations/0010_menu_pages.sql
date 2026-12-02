@@ -1,6 +1,6 @@
 -- 0010_menu_pages.sql
--- A superadmin can add a section to a menu in two ways: a plain link, or a page with its own content
--- written in the rich text editor. The content of a page lives here, next to its menu item.
+-- Superadmin може додати розділ у меню двома способами: просте посилання або сторінка зі своїм вмістом,
+-- написаним у редакторі форматованого тексту. Вміст сторінки лежить тут, поруч із її пунктом меню.
 
 ALTER TABLE menu_items
   ADD COLUMN kind text NOT NULL DEFAULT 'link',
@@ -8,7 +8,7 @@ ALTER TABLE menu_items
 
 CREATE TABLE menu_pages (
   menu_item_id uuid PRIMARY KEY REFERENCES menu_items (id) ON DELETE CASCADE,
-  -- Rich text, sanitized by the api before it is stored.
+  -- Форматований текст, api очищає його перед збереженням.
   body_html    text NOT NULL DEFAULT '',
   updated_by   uuid REFERENCES users (id) ON DELETE SET NULL,
   updated_at   timestamptz NOT NULL DEFAULT now()

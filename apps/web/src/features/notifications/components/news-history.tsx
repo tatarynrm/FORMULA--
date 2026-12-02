@@ -44,7 +44,7 @@ function NewsCard({ item }: { item: NotificationBroadcast }) {
   );
 }
 
-/** News sent so far, newest first, with a "show more" button for older pages. */
+/** Надіслані досі новини, нові першими, з кнопкою "показати ще" для старіших сторінок. */
 export function NewsHistory() {
   const copy = t.notifications.news.history;
   const history = useNewsHistory();

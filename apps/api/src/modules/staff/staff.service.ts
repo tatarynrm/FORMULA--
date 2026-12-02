@@ -26,13 +26,13 @@ export class StaffService {
     return this.repository.findAll();
   }
 
-  /** Promotes an existing account, or creates a new one when the email is unknown. */
+  /** Підвищує наявний акаунт або створює новий, якщо email невідомий. */
   async create(dto: CreateStaffDto, grantedBy: string): Promise<StaffMember> {
     const permissions = await this.validatePermissions(dto.permissions);
     const existing = await this.users.findByEmail(dto.email);
 
     if (existing) {
-      // Being an admin means having a row in `admins`.
+      // Бути адміном означає мати рядок у `admins`.
       if (await this.repository.findById(existing.id)) {
         throw new ConflictException({
           code: ERROR_CODES.CONFLICT,
@@ -97,7 +97,7 @@ export class StaffService {
     await this.repository.demote(id);
   }
 
-  /** Only real, grantable sections are accepted, so a typo cannot silently grant nothing. */
+  /** Приймаються лише справжні секції, які можна надати, щоб помилка в назві не надала нічого мовчки. */
   private async validatePermissions(requested: string[]): Promise<string[]> {
     const grantable = new Set(await this.menu.listGrantableKeys());
     const unique = [...new Set(requested)];

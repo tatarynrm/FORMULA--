@@ -2,13 +2,13 @@
 
 import { useEffect } from 'react';
 
-/** The prefix this hook adds: "(3) " or "(99+) ". */
+/** Префікс, який додає цей хук: "(3) " або "(99+) ". */
 const PREFIX = /^\(\d+\+?\) /;
 
 /**
- * Prefixes the document title with the unread count, like mail clients do, and keeps it there
- * across navigations (Next replaces the title with the metadata of every page). Idempotent, so
- * two bells (desktop and mobile) may both use it.
+ * Додає до заголовка документа кількість непрочитаних, як поштові клієнти, і тримає її
+ * між переходами (Next підміняє заголовок метаданими кожної сторінки). Ідемпотентний, тож
+ * два дзвіночки (десктопний і мобільний) можуть обидва його використовувати.
  */
 export function useUnreadTitle(unread: number, badge: string): void {
   useEffect(() => {
@@ -20,7 +20,7 @@ export function useUnreadTitle(unread: number, badge: string): void {
     };
 
     apply();
-    // Next swaps the <title> element itself on navigation, so the whole head is watched.
+    // Next при навігації підміняє сам елемент <title>, тому стежимо за всім head.
     const observer = new MutationObserver(apply);
     observer.observe(document.head, { childList: true, characterData: true, subtree: true });
 

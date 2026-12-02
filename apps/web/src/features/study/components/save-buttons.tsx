@@ -11,7 +11,7 @@ import { studyApi } from '../api/study-api';
 import { useSavedMutation, useSavedOverview } from '../hooks/use-study';
 import { SaveDialog } from './save-dialog';
 
-/** The bookmark of one question (during a test and in its result). */
+/** Закладка одного питання (під час тесту і в його результаті). */
 export function SaveQuestionButton({ questionId }: { questionId: string }) {
   const copy = t.learning.study;
   const overview = useSavedOverview();

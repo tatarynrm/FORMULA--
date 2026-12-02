@@ -25,12 +25,12 @@ import { type PasswordFormValues, createPasswordFormSchema } from '../schemas';
 
 const EMPTY: PasswordFormValues = { currentPassword: '', newPassword: '', confirmPassword: '' };
 
-/** Change the password. The api ends the other sessions, so a stolen session stops working. */
+/** Зміна пароля. api завершує інші сесії, тож викрадена сесія перестає працювати. */
 export function PasswordForm() {
   const copy = t.profile.security;
   const changePassword = useChangePassword();
   const [done, setDone] = useState(false);
-  // A Google account without a password sets its first one: no current password to ask for.
+  // Акаунт Google без пароля встановлює перший: поточний пароль питати нема чого.
   const { data: user } = useCurrentUser();
   const hasPassword = user?.hasPassword ?? true;
 

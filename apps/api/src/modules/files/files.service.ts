@@ -17,7 +17,7 @@ const startsWith = (buffer: Buffer, bytes: number[], offset = 0) =>
   bytes.every((byte, index) => buffer[offset + index] === byte);
 const ascii = (text: string) => [...text].map((char) => char.charCodeAt(0));
 
-/** The first bytes of a file must match its declared type, so a renamed .exe cannot pass as a PDF. */
+/** Перші байти файлу мають відповідати заявленому типу, щоб перейменований .exe не пройшов як PDF. */
 const SIGNATURES: Record<string, (head: Buffer) => boolean> = {
   'image/png': (head) => startsWith(head, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
   'image/jpeg': (head) => startsWith(head, [0xff, 0xd8, 0xff]),
@@ -49,8 +49,8 @@ export class FilesService {
   ) {}
 
   /**
-   * Stores an uploaded temp file. Avatars and chat pictures may be uploaded by anyone signed in;
-   * everything else (images in questions, videos, documents) only by admins.
+   * Зберігає завантажений тимчасовий файл. Аватари й картинки чату може завантажувати будь-хто,
+   * хто увійшов; усе інше (картинки в питаннях, відео, документи) лише адміни.
    */
   async saveUpload(
     userId: string,
@@ -78,7 +78,7 @@ export class FilesService {
       const storageKey = buildStorageKey(id, file.originalname);
       await this.storage.commit(file.path, storageKey, file.mimetype);
 
-      // Browsers send file names as latin1 bytes of UTF-8 in multipart; restore Cyrillic names.
+      // Браузери надсилають назви файлів у multipart як latin1-байти UTF-8; відновлюємо кириличні назви.
       const originalName = Buffer.from(file.originalname, 'latin1').toString('utf8').slice(0, 200);
 
       const record = await this.repository
@@ -92,7 +92,7 @@ export class FilesService {
           storageKey,
         })
         .catch(async (error: unknown) => {
-          // Without a record the stored bytes would only take up space.
+          // Без запису збережені байти лише займали б місце.
           await this.storage.remove(storageKey);
           throw error;
         });
@@ -115,44 +115,44 @@ export class FilesService {
     }
   }
 
-  /** Removes a file (record and bytes) once nothing refers to it. Best effort: a leftover is harmless. */
+  /** Видаляє файл (запис і байти), коли на нього більше ніщо не посилається. Best effort: залишок нешкідливий. */
   async deleteIfUnused(fileId: string): Promise<void> {
     const storageKey = await this.repository.deleteIfUnused(fileId);
     if (storageKey) await this.storage.remove(storageKey);
   }
 
-  /** An avatar must be an avatar-purpose file that this very user uploaded. */
+  /** Аватар має бути файлом із призначенням avatar, який завантажив саме цей користувач. */
   isOwnAvatar(userId: string, fileId: string): Promise<boolean> {
     return this.repository.isAvatarOwnedBy(fileId, userId);
   }
 
-  /** Removes a replaced avatar (record and bytes). Best effort: a leftover file is harmless. */
+  /** Видаляє замінений аватар (запис і байти). Best effort: залишений файл нешкідливий. */
   async deleteOwnAvatar(userId: string, fileId: string): Promise<void> {
     const storageKey = await this.repository.deleteOwnedAvatar(fileId, userId);
     if (storageKey) await this.storage.remove(storageKey);
   }
 
-  /** The record of an avatar file (for pictures shown publicly next to a published testimonial). */
+  /** Запис файлу аватара (для картинок, що публічно показуються поруч з опублікованим відгуком). */
   async findAvatarRecord(fileId: string): Promise<FileRecord | null> {
     const file = await this.repository.findById(fileId);
     return file?.purpose === 'avatar' ? file : null;
   }
 
-  /** A chat picture this user uploaded and has not sent yet (so a file id cannot be reused or borrowed). */
+  /** Картинка чату, яку цей користувач завантажив і ще не надіслав (щоб id файлу не можна було використати повторно чи позичити). */
   isUnusedChatImageOf(userId: string, fileId: string): Promise<boolean> {
     return this.repository.isUnusedChatImageOf(fileId, userId);
   }
 
-  /** Finds a file the user may open, or throws 404 (never 403, so ids cannot be probed). */
+  /** Знаходить файл, який користувач може відкрити, або кидає 404 (ніколи 403, щоб id не можна було перебирати). */
   async getReadable(userId: string, fileId: string): Promise<FileRecord> {
     const file = await this.repository.findById(fileId);
     if (!file) throw new NotFoundException();
 
-    // Pictures are not secret: question images and avatars are shown to every signed-in user.
+    // Картинки не секрет: картинки питань і аватари показуються кожному користувачу, що увійшов.
     if (file.purpose === 'avatar' || file.purpose === 'image') return file;
 
-    // A chat picture is private to the two sides: the uploader, the support team, and the
-    // student whose conversation it was sent in.
+    // Картинка чату приватна для двох сторін: того, хто завантажив, команди підтримки і
+    // студента, у розмові якого її надіслано.
     if (file.purpose === 'chat') {
       if (file.ownerId === userId) return file;
       const context = await this.access.getContext(userId);

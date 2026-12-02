@@ -24,7 +24,7 @@ import { FieldsEditor } from './field-editors';
 
 type Values = Record<string, unknown>;
 
-/** What the site shows for this section right now. */
+/** Що сайт показує для цього розділу зараз. */
 function currentValues(section: SiteSection, saved: AdminSiteSection | undefined): Values {
   const content = mergeSiteContent(defaultSiteContent, { [section.key]: saved?.data });
   return content[section.key] as unknown as Values;
@@ -39,7 +39,7 @@ function describeState(saved: AdminSiteSection | undefined): string {
     : format(copy.changedState, { date });
 }
 
-/** The form of one section with its own draft: nothing changes on the site until "save". */
+/** Форма одного розділу з власною чернеткою: на сайті нічого не змінюється, доки не натиснуто "зберегти". */
 export function SectionEditor({
   section,
   saved,
@@ -53,7 +53,7 @@ export function SectionEditor({
   const { save, reset } = useSiteContentMutations();
   const [baseline, setBaseline] = useState(() => currentValues(section, saved));
   const [draft, setDraft] = useState(baseline);
-  // Errors appear after the first try to save and then follow the typing.
+  // Помилки з'являються після першої спроби зберегти, а далі йдуть за набором.
   const [checked, setChecked] = useState(false);
   const [message, setMessage] = useState<{ kind: 'done' | 'error'; text: string } | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -85,7 +85,7 @@ export function SectionEditor({
     if (!result.ok) {
       setChecked(true);
       setMessage({ kind: 'error', text: copy.fixErrors });
-      // After React has marked the fields.
+      // Після того як React позначив поля.
       requestAnimationFrame(() => {
         const first = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
         first?.focus();
@@ -141,7 +141,7 @@ export function SectionEditor({
           }}
         />
 
-        {/* Stays at the bottom of the window, so a long list does not hide the save button. */}
+        {/* Тримається внизу вікна, щоб довгий список не ховав кнопку збереження. */}
         <div className="bg-surface-raised border-border sticky bottom-0 z-10 -mx-4 flex flex-col gap-3 border-t px-4 py-3 md:-mx-6 md:px-6">
           {message?.kind === 'error' ? <ErrorNotice message={message.text} /> : null}
           {message?.kind === 'done' ? (

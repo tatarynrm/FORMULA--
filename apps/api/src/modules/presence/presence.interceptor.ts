@@ -10,9 +10,9 @@ import type { Observable } from 'rxjs';
 import { PresenceService } from './presence.service.js';
 
 /**
- * Marks the signed-in user as active on every request that passed a token guard (guards run
- * before interceptors, so `request.user` is set by then). Sign-out is left alone: it records
- * the leave itself, and a touch racing with it would make the user look online after leaving.
+ * Позначає користувача активним на кожному запиті, що пройшов guard з token (guard-и працюють
+ * раніше за interceptor-и, тож `request.user` уже заповнений). Вихід не чіпаємо: він сам
+ * записує, що користувач пішов, а touch, який змагається з ним, зробив би його онлайн після виходу.
  */
 @Injectable()
 export class PresenceInterceptor implements NestInterceptor {
@@ -23,7 +23,7 @@ export class PresenceInterceptor implements NestInterceptor {
     const userId = request.user?.userId;
 
     if (userId && !request.path.endsWith('/auth/logout')) {
-      // Not awaited: the response must not wait for Redis or the database.
+      // Без await: відповідь не має чекати на Redis чи базу.
       void this.presence.touch(userId);
     }
     return next.handle();

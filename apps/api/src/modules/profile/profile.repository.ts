@@ -9,7 +9,7 @@ import { Injectable } from '@nestjs/common';
 
 import { DatabaseService } from '../database/database.service.js';
 
-/** The part of the profile that lives in `user_profiles`; name and email come from `users`. */
+/** Частина профілю, що лежить у `user_profiles`; ім'я й email беруться з `users`. */
 export type StoredProfile = Omit<Profile, 'name' | 'surname' | 'email'>;
 
 interface ProfileRow {
@@ -28,7 +28,7 @@ export interface ProfileChanges {
   avatarFileId?: string | null;
   institutionKind?: InstitutionKind | null;
   institutionName?: string | null;
-  /** `+380 98 938 55 85`; `null` removes it. */
+  /** `+380 98 938 55 85`; `null` прибирає номер. */
   phone?: string | null;
   completeOnboarding?: boolean;
 }
@@ -92,8 +92,8 @@ export class ProfileRepository {
   }
 
   /**
-   * Creates the profile on first save. A field that is absent keeps its value, an explicit `null`
-   * clears it. A profile belongs to one user, so merging in code instead of SQL is safe here.
+   * Створює профіль при першому збереженні. Відсутнє поле зберігає значення, явний `null`
+   * очищає його. Профіль належить одному користувачу, тож зливати в коді, а не в SQL, тут безпечно.
    */
   async upsert(userId: string, changes: ProfileChanges): Promise<StoredProfile> {
     const current = await this.database.queryOne<ProfileRow>(
@@ -152,7 +152,7 @@ export class ProfileRepository {
     return row ? toStored(row, await this.findMessengers(userId)) : EMPTY;
   }
 
-  /** Saves the phone only when the profile has none yet (a number verified elsewhere may fill it). */
+  /** Зберігає телефон, лише якщо в профілі його ще немає (номер, підтверджений деінде, може його заповнити). */
   async fillPhoneIfEmpty(userId: string, phone: string): Promise<boolean> {
     const rows = await this.database.query<{ user_id: string }>(
       `INSERT INTO user_profiles (user_id, phone) VALUES ($1, $2)
@@ -164,7 +164,7 @@ export class ProfileRepository {
     return rows.length > 0;
   }
 
-  /** Replaces the whole list of messengers the person says they use. */
+  /** Замінює весь список месенджерів, якими, за словами людини, вона користується. */
   async replaceMessengers(userId: string, messengers: ProfileMessenger[]): Promise<void> {
     await this.database.transaction(async (tx) => {
       await tx.query('DELETE FROM user_messengers WHERE user_id = $1', [userId]);

@@ -2,7 +2,7 @@
 **/dist
 **/.next
 **/.turbo
-# A copied build cache makes tsc believe it has already emitted the files.
+# Скопійований кеш збірки змушує tsc думати, що файли вже згенеровано.
 **/*.tsbuildinfo
 **/.env
 **/.env.*

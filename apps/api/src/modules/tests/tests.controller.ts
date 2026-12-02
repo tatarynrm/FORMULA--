@@ -40,8 +40,8 @@ function parseCollection(value: string | undefined): TestCollection {
 }
 
 /**
- * Test management. Rights depend on the collection (subtopic tests need the `subjects` section,
- * bases need `bases`...), which the service checks, so only the JWT is required here.
+ * Керування тестами. Права залежать від колекції (тести підтем потребують секції `subjects`,
+ * бази потребують `bases`...), це перевіряє сервіс, тож тут вимагається лише JWT.
  */
 @ApiTags('admin')
 @ApiCookieAuth(AUTH_COOKIES.ACCESS)
@@ -106,7 +106,7 @@ export class TestsAdminController {
   }
 }
 
-/** Tests as students see them: published only, with their own progress. */
+/** Тести очима студентів: лише опубліковані, з їхнім власним прогресом. */
 @ApiTags('tests')
 @ApiCookieAuth(AUTH_COOKIES.ACCESS)
 @UseGuards(JwtAuthGuard)

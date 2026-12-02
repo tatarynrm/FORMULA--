@@ -16,6 +16,7 @@
     "db:new": "node scripts/new-migration.mjs",
     "seed:biology": "node --env-file-if-exists=.env scripts/seed-biology.mjs",
     "files:cleanup": "node --env-file-if-exists=.env scripts/clean-files.mjs",
+    "videos:cleanup": "node --env-file-if-exists=.env scripts/videos-cleanup.mjs",
     "user:set-role": "node --env-file-if-exists=.env scripts/set-role.mjs"
   },
   "dependencies": {

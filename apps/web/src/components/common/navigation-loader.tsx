@@ -5,13 +5,13 @@ import { useEffect, useState } from 'react';
 
 import { PageLoader } from './page-loader';
 
-/** If a navigation never finishes (offline, error), the loader gives up after this long. */
+/** Якщо навігація так і не завершується (офлайн, помилка), лоадер здається після цього часу. */
 const GIVE_UP_MS = 10_000;
 
 /**
- * Shows the centered logo loader from the moment a visitor clicks an internal link until the new
- * page has rendered. The overlay is derived from state (`from === pathname`), so it disappears the
- * instant the route changes, without an effect to reset it.
+ * Показує центрований лоадер з логотипом від кліку по внутрішньому посиланню, доки нова
+ * сторінка не відрендериться. Оверлей виводиться зі стану (`from === pathname`), тому зникає
+ * в ту ж мить, як змінився маршрут, без effect для скидання.
  */
 export function NavigationLoader() {
   const pathname = usePathname();
@@ -27,7 +27,7 @@ export function NavigationLoader() {
 
       const url = new URL(link.href, window.location.href);
       const sameSite = url.origin === window.location.origin;
-      // Hash-only links and links to the current page do not navigate, so there is nothing to wait for.
+      // Посилання лише з hash і посилання на поточну сторінку не навігують, тож чекати нічого.
       if (!sameSite || url.pathname === window.location.pathname) return;
 
       setLeaving(window.location.pathname);

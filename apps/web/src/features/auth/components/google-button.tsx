@@ -26,9 +26,9 @@ function GoogleIcon() {
 }
 
 /**
- * "Continue with Google": a plain link to the api, which sends the browser to Google and, after
- * the consent, sets the session cookies and comes back to `next` (or the user's home).
- * The brand colors of the Google mark are fixed by Google's guidelines, hence the literal values.
+ * "Continue with Google": звичайне посилання на api, яке відправляє браузер до Google і після
+ * згоди ставить cookie сесії та повертає на `next` (або на головну користувача).
+ * Брендові кольори логотипа Google задані його гайдлайнами, тому тут літеральні значення.
  */
 export function GoogleButton({ next }: { next?: string }) {
   const query = next ? `?next=${encodeURIComponent(next)}` : '';

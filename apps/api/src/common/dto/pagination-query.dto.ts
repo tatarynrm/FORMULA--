@@ -3,7 +3,7 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsInt, IsOptional, Max, Min } from 'class-validator';
 
-/** `?page=1&limit=20`, with the same defaults and limits as `paginationQuerySchema` in `@formula/shared`. */
+/** `?page=1&limit=20`, із тими самими значеннями за замовчуванням і межами, що й `paginationQuerySchema` у `@formula/shared`. */
 export class PaginationQueryDto {
   @ApiPropertyOptional({ minimum: 1, default: PAGINATION.DEFAULT_PAGE })
   @IsOptional()

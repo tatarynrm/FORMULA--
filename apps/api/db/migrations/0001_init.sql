@@ -1,10 +1,10 @@
 -- 0001_init.sql
--- Foundation only: extensions and helpers. Business tables are added in later migrations.
+-- Лише основа: розширення та допоміжні функції. Бізнес-таблиці додаються в наступних міграціях.
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
--- Reusable trigger function: keeps updated_at in sync.
--- Usage in a later migration:
+-- Універсальна функція-тригер: тримає updated_at актуальним.
+-- Використання в наступній міграції:
 --   CREATE TRIGGER set_updated_at BEFORE UPDATE ON some_table
 --   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 CREATE OR REPLACE FUNCTION set_updated_at()

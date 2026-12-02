@@ -23,7 +23,7 @@ export function useSubjects() {
   });
 }
 
-/** A subject with its whole tree of topics and subtopics. */
+/** Предмет з усім деревом тем і підтем. */
 export function useSubject(id: string) {
   return useQuery({
     queryKey: adminKeys.subject(id),
@@ -48,10 +48,10 @@ export function useSubjectMutations() {
     }),
     remove: useMutation({
       mutationFn: (id: string) => catalogApi.deleteSubject(id),
-      // The page of the deleted subject is still mounted while the browser navigates away.
+      // Сторінка видаленого предмета ще змонтована, поки браузер переходить на іншу.
       onSuccess: (_result, id) => invalidateContent(queryClient, adminKeys.subject(id)),
     }),
-    // The new order shows at once; a failure puts the old one back, and the list is read again.
+    // Новий порядок показується одразу; при помилці повертаємо старий, а список читаємо заново.
     reorder: useMutation({
       mutationFn: (ids: string[]) => catalogApi.reorderSubjects(ids),
       onMutate: async (ids) => {
@@ -71,12 +71,12 @@ export function useSubjectMutations() {
   };
 }
 
-/** Topics and the subtopics inside them, edited on the subject page. */
+/** Теми та підтеми в них, редагуються на сторінці предмета. */
 export function useTopicMutations() {
   const queryClient = useQueryClient();
   const refresh = () => invalidateContent(queryClient);
 
-  /** Shows a new order in the cached tree right away; the result remembers the old tree. */
+  /** Одразу показує новий порядок у закешованому дереві; результат запам'ятовує старе дерево. */
   async function showOrderInTree(
     subjectId: string,
     update: (tree: AdminSubjectTree) => AdminSubjectTree,

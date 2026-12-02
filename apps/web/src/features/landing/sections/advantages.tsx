@@ -10,7 +10,7 @@ import { SECTION_IDS } from '@/features/site/constants';
 
 import { PhoneMockup } from '../components/phone-mockup';
 
-/** The icons belong to the design: the n-th card always has the n-th icon. */
+/** Іконки належать дизайну: n-та картка завжди має n-ту іконку. */
 const ICONS = t.landing.advantages.items.map((item) => item.icon);
 
 type Advantage = SiteContent['advantages']['items'][number] & { icon: string };
@@ -31,7 +31,7 @@ function AdvantageCard({ item }: { item: Advantage }) {
 
 export function Advantages({ content }: { content: SiteContent['advantages'] }) {
   const { title, cta } = content;
-  // The api keeps exactly five cards, which is what this layout is drawn for.
+  // Api тримає рівно п'ять карток, під це й намальований цей макет.
   const [first, second, third, fourth, fifth] = content.items.map((item, index) => ({
     ...item,
     icon: ICONS[index] ?? 'grid',

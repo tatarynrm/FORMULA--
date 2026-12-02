@@ -2,12 +2,12 @@ import type { AdminQuestion, OptionInput, QuestionInput, TestKind } from '@formu
 
 import type { DraftOption, DraftQuestion } from '../types';
 
-/** A new choice question starts with this many empty options. */
+/** Нове питання з вибором починається з такої кількості порожніх варіантів. */
 export const DEFAULT_OPTION_COUNT = 4;
 
 let keyCounter = 0;
 
-/** React key for something created in the browser, which has no stored id yet. */
+/** React key для того, що створено в браузері й ще не має збереженого id. */
 function newKey(prefix: 'question' | 'option'): string {
   keyCounter += 1;
   return `new-${prefix}-${keyCounter}`;
@@ -29,7 +29,7 @@ export function blankQuestion(kind: TestKind): DraftQuestion {
   };
 }
 
-/** Copies the stored questions into editable drafts. Stored ids double as React keys. */
+/** Копіює збережені питання в чернетки для редагування. Збережені id слугують і як React key. */
 export function toDraft(questions: AdminQuestion[]): DraftQuestion[] {
   return questions.map((question) => ({
     key: question.id,
@@ -52,9 +52,9 @@ export function toDraft(questions: AdminQuestion[]): DraftQuestion[] {
 const emptyToNull = (value: string): string | null => (value.trim() === '' ? null : value.trim());
 
 /**
- * The exact body of `PUT /admin/tests/:id/questions`. Only DTO fields are sent (the api rejects
- * anything else with 400, e.g. `position` or `letter`). Ids of stored questions and options are
- * kept, so editing a test never orphans the answers students already gave.
+ * Точне тіло `PUT /admin/tests/:id/questions`. Надсилаються лише поля DTO (api відхиляє все інше
+ * з 400, наприклад `position` чи `letter`). Id збережених питань і варіантів лишаються,
+ * тож редагування тесту ніколи не осиротить відповіді, які студенти вже дали.
  */
 export function toQuestionInputs(draft: DraftQuestion[], kind: TestKind): QuestionInput[] {
   return draft.map((question): QuestionInput => {
@@ -81,9 +81,9 @@ export function toQuestionInputs(draft: DraftQuestion[], kind: TestKind): Questi
 }
 
 /**
- * After a save the api returns the stored questions in the order they were sent. This copies the
- * ids it gave to new questions and options into the draft (keeping React keys and the text as it
- * is), so the next save updates them in place instead of creating them again.
+ * Після збереження api повертає збережені питання в тому порядку, в якому їх надіслали. Тут id,
+ * які воно дало новим питанням і варіантам, копіюються в чернетку (React key і текст лишаються
+ * як є), щоб наступне збереження оновлювало їх на місці, а не створювало знову.
  */
 export function applySavedIds(draft: DraftQuestion[], saved: AdminQuestion[]): DraftQuestion[] {
   const sameShape =
@@ -106,7 +106,7 @@ export function applySavedIds(draft: DraftQuestion[], saved: AdminQuestion[]): D
   });
 }
 
-// ---- Reducer of the builder ----
+// ---- Редюсер конструктора ----
 
 export type DraftAction =
   | { type: 'add-question'; question: DraftQuestion }
@@ -148,7 +148,7 @@ function updateQuestion(
   return questions.map((question) => (question.key === key ? update(question) : question));
 }
 
-/** Pure state transitions of the question builder. Untouched questions keep their identity (memoized cards). */
+/** Чисті переходи стану конструктора питань. Незачеплені питання зберігають ідентичність (мемоїзовані картки). */
 export function draftReducer(questions: DraftQuestion[], action: DraftAction): DraftQuestion[] {
   switch (action.type) {
     case 'add-question':

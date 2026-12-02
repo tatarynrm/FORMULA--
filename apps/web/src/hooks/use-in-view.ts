@@ -3,14 +3,14 @@
 import { type RefObject, useEffect, useRef, useState } from 'react';
 
 interface UseInViewOptions {
-  /** Fraction of the element that must be visible. */
+  /** Яка частина елемента має бути видимою. */
   threshold?: number;
-  /** Stop observing after the first time the element becomes visible. */
+  /** Перестати спостерігати після першого разу, коли елемент став видимим. */
   once?: boolean;
   rootMargin?: string;
 }
 
-/** Tracks whether an element is on screen. Returns a ref for the element and the current state. */
+/** Стежить, чи елемент на екрані. Повертає ref для елемента і поточний стан. */
 export function useInView<T extends Element>({
   threshold = 0.2,
   once = true,

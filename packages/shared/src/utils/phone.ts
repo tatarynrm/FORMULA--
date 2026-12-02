@@ -1,32 +1,32 @@
 import { TELEGRAM_USERNAME_PATTERN } from '../constants/index.js';
 
 /**
- * Ukrainian phone numbers, always written the same way: `+380 98 938 55 85`
- * (country code, 2-digit operator code, then 3 + 2 + 2 digits).
+ * Українські номери телефонів, завжди в одному записі: `+380 98 938 55 85`
+ * (код країни, 2-цифровий код оператора, далі 3 + 2 + 2 цифри).
  */
 
-/** The only accepted written form. The operator code never starts with 0. */
+/** Єдина прийнята форма запису. Код оператора ніколи не починається з 0. */
 export const UA_PHONE_PATTERN = /^\+380 [1-9]\d \d{3} \d{2} \d{2}$/;
 
-/** A shown example, for placeholders and hints. */
+/** Приклад для показу, для плейсхолдерів і підказок. */
 export const UA_PHONE_EXAMPLE = '+380 98 938 55 85';
 
-/** Digits after the country code: operator code (2) + number (7). */
+/** Цифри після коду країни: код оператора (2) + номер (7). */
 const NATIONAL_LENGTH = 9;
 
-/** Digits of a number as people type them, without the country code and without a leading 0. */
+/** Цифри номера в тому вигляді, як їх вводять люди: без коду країни й без початкового 0. */
 function nationalDigits(input: string): string {
   const digits = input.replace(/\D/g, '');
   let national = digits;
   if (digits.startsWith('380')) national = digits.slice(3);
   else if (digits.length === NATIONAL_LENGTH + 1 && digits.startsWith('0'))
     national = digits.slice(1);
-  // A leading 0 is the trunk prefix ("098 ..."), never part of the operator code.
+  // Початковий 0 це магістральний префікс ("098 ..."), а не частина коду оператора.
   while (national.startsWith('0')) national = national.slice(1);
   return national.slice(0, NATIONAL_LENGTH);
 }
 
-/** `989385585` -> `+380 98 938 55 85`; fewer digits give the beginning of it. Empty stays empty. */
+/** `989385585` -> `+380 98 938 55 85`; якщо цифр менше, повертає початок номера. Порожнє лишається порожнім. */
 function formatNational(national: string): string {
   if (national === '') return '';
   const groups = [
@@ -39,19 +39,19 @@ function formatNational(national: string): string {
 }
 
 /**
- * The text of a phone field while a person types or pastes: whatever they enter becomes the
- * `+380 98 938 55 85` shape as far as the digits go. Accepts `0989385585`, `380989385585`,
- * `+380 (98) 938-55-85` and the like.
+ * Текст поля телефону, поки людина друкує або вставляє: що б вона не ввела, воно приймає вигляд
+ * `+380 98 938 55 85` наскільки вистачає цифр. Розуміє `0989385585`, `380989385585`,
+ * `+380 (98) 938-55-85` і подібне.
  */
 export function formatUkrainianPhoneInput(input: string): string {
   return formatNational(nationalDigits(input));
 }
 
 /**
- * A complete Ukrainian number in the canonical form `+380 98 938 55 85`, or `null` when the input
- * is not exactly one: `380989385585`, `0989385585` and `989385585` are, with any spaces, dashes or
- * brackets around them; a number of another length or country, or an operator code that cannot
- * exist, is not (nothing is cut or guessed).
+ * Повний український номер у канонічному вигляді `+380 98 938 55 85` або `null`, якщо вхід не є
+ * саме таким номером: `380989385585`, `0989385585` і `989385585` підходять, хай навколо них будуть
+ * пробіли, дефіси чи дужки; номер іншої довжини чи країни або неможливий код оператора не підходять
+ * (нічого не обрізаємо і не вгадуємо).
  */
 export function normalizeUkrainianPhone(input: string): string | null {
   const digits = input.replace(/\D/g, '');
@@ -67,8 +67,8 @@ export function normalizeUkrainianPhone(input: string): string | null {
 }
 
 /**
- * A Telegram nickname as people write it (`@name`, `name`, `t.me/name`, `https://t.me/name`)
- * without the at sign, or `null` when it is not a valid username.
+ * Нікнейм у Telegram у тому вигляді, як його пишуть люди (`@name`, `name`, `t.me/name`, `https://t.me/name`),
+ * без значка @, або `null`, якщо це не коректне ім'я користувача.
  */
 export function normalizeTelegramUsername(input: string): string | null {
   const username = input

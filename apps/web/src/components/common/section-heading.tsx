@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 interface SectionHeadingProps {
   title: string;
   description?: string;
-  /** Optional element aligned to the right on desktop, e.g. a CTA button. */
+  /** Необов'язковий елемент праворуч на десктопі, напр. кнопка CTA. */
   action?: ReactNode;
   className?: string;
 }

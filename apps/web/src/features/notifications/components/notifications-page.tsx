@@ -12,7 +12,7 @@ import { NotificationList } from './notification-list';
 
 type Filter = 'all' | 'unread';
 
-/** The full feed (`/cabinet/notifications` for students, `/admin/inbox` for admins). */
+/** Повна стрічка (`/cabinet/notifications` для студентів, `/admin/inbox` для адмінів). */
 export function NotificationsPage() {
   const copy = t.notifications.page;
   const [filter, setFilter] = useState<Filter>('all');

@@ -26,7 +26,7 @@ interface SubjectDialogProps {
   onClose: () => void;
 }
 
-/** Edit the title and the description of a subject. Mount it only while it is open. */
+/** Змінити заголовок і опис предмета. Монтуй лише поки відкрито. */
 export function SubjectDialog({ subject, onClose }: SubjectDialogProps) {
   const copy = t.adminContent.subject;
   const { update } = useSubjectMutations();
@@ -43,7 +43,7 @@ export function SubjectDialog({ subject, onClose }: SubjectDialogProps) {
     try {
       await update.mutateAsync({
         id: subject.id,
-        // An empty description clears it.
+        // Порожній опис очищає його.
         patch: { title: values.title, description: values.description || null },
       });
       onClose();

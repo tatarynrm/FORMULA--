@@ -35,7 +35,7 @@ import { ErrorNotice } from './error-notice';
 import { TestKindPicker } from './test-kind-picker';
 
 interface CreateTestDialogProps {
-  /** The list the test is added to. The two tests of a subtopic are created inside the subtopic. */
+  /** Список, до якого додається тест. Два тести підтеми створюються всередині підтеми. */
   collection: Exclude<TestCollection, 'subtopic'>;
   onClose: () => void;
 }
@@ -49,7 +49,7 @@ export function CreateTestDialog({ collection, onClose }: CreateTestDialogProps)
   const router = useRouter();
   const { create } = useTestMutations();
   const [submitError, setSubmitError] = useState<string | null>(null);
-  // Keeps the form locked while the browser opens the new test.
+  // Тримає форму заблокованою, поки браузер відкриває новий тест.
   const [created, setCreated] = useState(false);
 
   const form = useForm<CreateTestFormValues>({

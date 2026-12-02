@@ -2,7 +2,7 @@ import type { CreateStaffInput, StaffMember } from '@formula/shared';
 
 import { apiFetch } from '@/lib/api-client';
 
-// Superadmin only: the api answers 403 for everyone else.
+// Лише superadmin: решті api відповідає 403.
 export const staffApi = {
   list: () => apiFetch<StaffMember[]>('/admin/staff'),
   create: (input: CreateStaffInput) =>

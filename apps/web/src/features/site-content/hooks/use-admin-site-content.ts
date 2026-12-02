@@ -12,21 +12,21 @@ export function useAdminSiteContent() {
   return useQuery({
     queryKey: KEY,
     queryFn: siteContentApi.list,
-    // The editor keeps its own draft, so refetching in the background would only get in the way.
+    // Редактор тримає власну чернетку, тож фонове перезавантаження лише заважало б.
     refetchOnWindowFocus: false,
   });
 }
 
 /**
- * Saving and resetting a section. Both resolve to `true` when the public pages already show the
- * change, `false` when they will pick it up a little later.
+ * Збереження і скидання розділу. Обидва повертають `true`, коли публічні сторінки вже показують
+ * зміну, і `false`, коли підхоплять її трохи пізніше.
  */
 export function useSiteContentMutations() {
   const queryClient = useQueryClient();
 
   const apply = async (content: AdminSiteContent) => {
     queryClient.setQueryData(KEY, content);
-    // The change is saved already: a failed refresh of the pages is not a failed save.
+    // Зміну вже збережено: невдале оновлення сторінок не означає невдале збереження.
     return refreshPublicSite().catch(() => false);
   };
 

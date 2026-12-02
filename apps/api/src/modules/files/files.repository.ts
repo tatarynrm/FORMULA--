@@ -63,7 +63,7 @@ export class FilesRepository {
     return row ? toRecord(row) : null;
   }
 
-  /** True when `fileId` is an avatar uploaded by `ownerId` (so nobody can borrow someone else's file). */
+  /** True, якщо `fileId` це аватар, завантажений `ownerId` (щоб ніхто не міг позичити чужий файл). */
   async isAvatarOwnedBy(fileId: string, ownerId: string): Promise<boolean> {
     const row = await this.database.queryOne<{ ok: boolean }>(
       `SELECT EXISTS (SELECT 1 FROM files WHERE id = $1 AND owner_id = $2 AND purpose = 'avatar') AS ok`,
@@ -73,8 +73,8 @@ export class FilesRepository {
   }
 
   /**
-   * Deletes the avatars this user uploaded but never used (an upload that was not saved to the
-   * profile), so abandoned pictures cannot pile up. Returns the storage keys of the removed files.
+   * Видаляє аватари, які цей користувач завантажив, але так і не використав (завантаження, яке не
+   * збережене в профілі), щоб покинуті картинки не накопичувались. Повертає ключі сховища видалених файлів.
    */
   async deleteUnusedAvatars(ownerId: string, exceptFileId: string): Promise<string[]> {
     const rows = await this.database.query<{ storage_key: string }>(
@@ -88,9 +88,9 @@ export class FilesRepository {
   }
 
   /**
-   * Deletes a file that nothing refers to any more (not a material, a question or option image, an
-   * avatar, nor mentioned in a rich text) and returns its storage key. Returns `null` when the file is
-   * still in use or does not exist.
+   * Видаляє файл, на який більше ніщо не посилається (не матеріал, не картинка питання чи варіанта,
+   * не аватар і не згаданий у форматованому тексті), і повертає його ключ сховища. Повертає `null`,
+   * якщо файл ще використовується або не існує.
    */
   async deleteIfUnused(fileId: string): Promise<string | null> {
     const row = await this.database.queryOne<{ storage_key: string }>(
@@ -109,7 +109,7 @@ export class FilesRepository {
     return row?.storage_key ?? null;
   }
 
-  /** A chat picture uploaded by `ownerId` that no message uses yet. */
+  /** Картинка чату, завантажена `ownerId`, яку ще не використало жодне повідомлення. */
   async isUnusedChatImageOf(fileId: string, ownerId: string): Promise<boolean> {
     const row = await this.database.queryOne<{ ok: boolean }>(
       `SELECT EXISTS (
@@ -122,7 +122,7 @@ export class FilesRepository {
     return row?.ok ?? false;
   }
 
-  /** Whether the picture was sent in the conversation of this student. */
+  /** Чи була картинка надіслана в розмові цього студента. */
   async chatImageInConversationOf(fileId: string, studentId: string): Promise<boolean> {
     const row = await this.database.queryOne<{ ok: boolean }>(
       `SELECT EXISTS (
@@ -135,7 +135,7 @@ export class FilesRepository {
     return row?.ok ?? false;
   }
 
-  /** Deletes an avatar record of this owner and returns its storage key (for removing the bytes). */
+  /** Видаляє запис аватара цього власника і повертає його ключ сховища (щоб прибрати самі байти). */
   async deleteOwnedAvatar(fileId: string, ownerId: string): Promise<string | null> {
     const row = await this.database.queryOne<{ storage_key: string }>(
       `DELETE FROM files WHERE id = $1 AND owner_id = $2 AND purpose = 'avatar' RETURNING storage_key`,
@@ -145,8 +145,8 @@ export class FilesRepository {
   }
 
   /**
-   * Can this student open the video or document? Only through a published subtopic that is free
-   * or that the student was granted (and the grant has not expired).
+   * Чи може студент відкрити це відео або документ? Лише через опубліковану підтему, яка безкоштовна
+   * або до якої студенту надано доступ (і він не прострочений).
    */
   async studentCanReadMaterial(fileId: string, userId: string): Promise<boolean> {
     const row = await this.database.queryOne<{ ok: boolean }>(

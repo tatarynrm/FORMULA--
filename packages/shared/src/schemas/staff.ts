@@ -8,7 +8,7 @@ export const staffMemberSchema = z.object({
   name: z.string(),
   surname: z.string(),
   adminLevel: z.enum(ADMIN_LEVELS),
-  /** Section keys a subadmin may use. Always empty for superadmins, who can use everything. */
+  /** Ключі розділів, якими може користуватися subadmin. Для superadmin завжди порожній: їм доступне все. */
   permissions: z.array(z.string()),
   createdAt: z.string(),
 });
@@ -16,8 +16,8 @@ export const staffMemberSchema = z.object({
 export const permissionsSchema = z.array(z.string().min(1).max(64)).max(100);
 
 /**
- * Adds a subadmin. An existing account is promoted; for an unknown email the account is created,
- * which needs a name, surname and password.
+ * Додає subadmin. Наявний акаунт підвищується; для невідомого email акаунт створюється,
+ * тож потрібні ім'я, прізвище й пароль.
  */
 export const createStaffSchema = z.object({
   email: z.string().trim().toLowerCase().pipe(z.email()),

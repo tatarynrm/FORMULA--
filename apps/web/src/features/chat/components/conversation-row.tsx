@@ -18,7 +18,7 @@ interface ConversationRowProps {
   onSelect: (conversationId: string) => void;
 }
 
-/** One student in the inbox: avatar, name, the last message, its age and the unread badge. */
+/** Один студент у вхідних: аватар, ім'я, останнє повідомлення, його давність і бейдж непрочитаних. */
 export function ConversationRow({ conversation, selected, now, onSelect }: ConversationRowProps) {
   const copy = t.chat.admin.list;
   const { student, lastMessage, unreadCount } = conversation;
@@ -26,7 +26,7 @@ export function ConversationRow({ conversation, selected, now, onSelect }: Conve
   const unread = unreadCount > 0;
 
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    // Plain clicks select in place; modified clicks keep their browser meaning (new tab).
+    // Звичайні кліки вибирають на місці; кліки з модифікаторами зберігають браузерну поведінку (нова вкладка).
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
       return;
     event.preventDefault();

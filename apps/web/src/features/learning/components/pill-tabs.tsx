@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 export interface PillTabItem<T extends string> {
   id: T;
   label: string;
-  /** Small counter after the label. */
+  /** Невеликий лічильник після підпису. */
   count?: number;
 }
 
@@ -16,15 +16,15 @@ interface PillTabsProps<T extends string> {
   value: T;
   onValueChange: (value: T) => void;
   items: readonly PillTabItem<T>[];
-  /** Accessible name of the tab list. */
+  /** Доступна назва списку вкладок. */
   label: string;
   children: ReactNode;
   className?: string;
 }
 
 /**
- * Pill tab bar (Figma "tab-bar-container") with full tab semantics: arrow keys move between tabs and
- * every tab is linked to its panel. Use `PillTabPanel` for the panels.
+ * Панель вкладок-пігулок (Figma "tab-bar-container") з повною семантикою вкладок: стрілки переходять
+ * між вкладками, і кожна вкладка пов'язана зі своєю панеллю. Для панелей є `PillTabPanel`.
  */
 export function PillTabs<T extends string>({
   value,

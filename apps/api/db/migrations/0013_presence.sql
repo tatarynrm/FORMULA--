@@ -1,9 +1,9 @@
 -- 0013_presence.sql
--- Who is online and when they were on the site.
+-- Хто онлайн і коли був на сайті.
 --
--- The live part ("online right now") lives in Redis with a short expiry: every authenticated
--- request refreshes it. This table is the durable part, written at most once a minute per user:
--- one row per stretch of activity, so the admin can see when a student was on the site.
+-- Жива частина ("онлайн зараз") лежить у Redis з коротким терміном дії: її оновлює кожен
+-- автентифікований запит. Ця таблиця це довготривала частина, її пишемо не частіше разу на хвилину на користувача:
+-- один рядок на період активності, щоб адмін бачив, коли студент був на сайті.
 
 ALTER TABLE users ADD COLUMN last_seen_at timestamptz;
 

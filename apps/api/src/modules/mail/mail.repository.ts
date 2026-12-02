@@ -12,7 +12,7 @@ export interface NewsRecipient {
 export class MailRepository {
   constructor(private readonly database: DatabaseService) {}
 
-  /** Students (not admins) who did not switch the news emails off. */
+  /** Студенти (не адміни), які не вимкнули листи з новинами. */
   async listNewsRecipients(): Promise<NewsRecipient[]> {
     return this.database.query<NewsRecipient>(
       `SELECT u.id, u.email, u.name
@@ -23,7 +23,7 @@ export class MailRepository {
     );
   }
 
-  /** Returns false when there is no such user. */
+  /** Повертає false, якщо такого користувача немає. */
   async setNewsEnabled(userId: string, enabled: boolean): Promise<boolean> {
     const rows = await this.database.query<{ id: string }>(
       'UPDATE users SET email_news_enabled = $2 WHERE id = $1 RETURNING id',

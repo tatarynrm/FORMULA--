@@ -22,7 +22,7 @@ import {
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 const TITLE_MAX = TESTS.TITLE_MAX_LENGTH;
-/** A rich text description can be long, but not unbounded. */
+/** Опис із форматуванням може бути довгим, але не безмежним. */
 const HTML_MAX = 200_000;
 
 export class CreateSubjectDto {
@@ -153,7 +153,7 @@ export class RenameMaterialDto {
   title!: string;
 }
 
-/** The new order of the children of one parent: ids from first to last. */
+/** Новий порядок дочірніх елементів одного батька: id від першого до останнього. */
 export class ReorderDto {
   @ApiProperty({ type: [String], description: 'Ids in the new order (children of one parent)' })
   @IsArray()
@@ -162,7 +162,7 @@ export class ReorderDto {
   ids!: string[];
 }
 
-/** The subtopics a student may open, set in one go (whole-subject grants are separate). */
+/** Підтеми, які студент може відкрити, задаються одразу всі (доступи до цілих предметів окремо). */
 export class SetGrantsDto {
   @ApiProperty({
     type: [String],

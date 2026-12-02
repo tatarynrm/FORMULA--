@@ -10,7 +10,7 @@ function flattenErrors(errors: ValidationError[], parent = ''): ApiErrorDetail[]
   });
 }
 
-/** Global pipe: strips unknown fields, rejects extras and reports errors in the shared format. */
+/** Глобальний pipe: прибирає невідомі поля, відхиляє зайві та повідомляє про помилки у спільному форматі. */
 export function createValidationPipe(): ValidationPipe {
   return new ValidationPipe({
     whitelist: true,

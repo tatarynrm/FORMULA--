@@ -2,17 +2,17 @@ import { cn } from '@/lib/utils';
 import { testimonialAvatarUrl } from '@/lib/files';
 
 interface TestimonialAvatarProps {
-  /** Used for the letter when there is no picture. */
+  /** Використовується для літери, коли картинки немає. */
   name: string;
-  /** Id of the published testimonial whose author has a picture; `null` shows the letter. */
+  /** Id опублікованого відгуку, автор якого має картинку; `null` показує літеру. */
   testimonialId?: string | null;
   className?: string;
 }
 
 /**
- * The round picture of an author on the landing page: the profile photo when the author is a
- * registered user with one, otherwise the first letter on the brand color. A plain `<img>` on
- * purpose: it is served by our api and has to work for visitors who are not signed in.
+ * Кругла картинка автора на лендінгу: фото профілю, якщо автор зареєстрований і має його, інакше
+ * перша літера на брендовому кольорі. Свідомо звичайний `<img>`: його віддає наш api, і воно
+ * має працювати для відвідувачів, які не увійшли.
  */
 export function TestimonialAvatar({ name, testimonialId, className }: TestimonialAvatarProps) {
   return (

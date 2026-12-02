@@ -30,7 +30,7 @@ import { SubtopicMaterials } from './subtopic-materials';
 import { SubtopicTests } from './subtopic-tests';
 import { TextFieldDialog } from './text-field-dialog';
 
-/** Subject > topic trail above the title of a subtopic. */
+/** Ланцюжок предмет > тема над заголовком підтеми. */
 function Breadcrumb({ subtopic }: { subtopic: AdminSubtopic }) {
   return (
     <nav aria-label={t.adminContent.subtopicEditor.breadcrumb}>
@@ -160,7 +160,7 @@ function SubtopicView({ subtopic }: { subtopic: AdminSubtopic }) {
   );
 }
 
-/** One subtopic: status and access, rich text description, materials and tests. */
+/** Одна підтема: статус і доступ, rich text опис, матеріали й тести. */
 export function SubtopicEditor({ id }: { id: string }) {
   const copy = t.adminContent.subtopicEditor;
   const { data: subtopic, isPending, isError, error } = useSubtopic(id);
@@ -183,6 +183,6 @@ export function SubtopicEditor({ id }: { id: string }) {
 
   if (isPending) return <LogoLoader size="lg" fill />;
 
-  // Keyed by id: the description editor copies the loaded text once, for this subtopic only.
+  // Ключ за id: редактор опису копіює завантажений текст один раз, лише для цієї підтеми.
   return <SubtopicView key={subtopic.id} subtopic={subtopic} />;
 }

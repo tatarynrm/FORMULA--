@@ -32,12 +32,12 @@ interface MessageRow {
   read_at: Date | null;
 }
 
-/** Fallback name for a message of the team whose author's account is gone. */
+/** Запасне ім'я для повідомлення команди, акаунт автора якого вже видалено. */
 const SUPPORT_NAME = 'Підтримка';
 
 /**
- * `$1` = the role whose unread messages are counted ("the other side" of the viewer):
- * support sees unread student messages, the student sees unread support messages.
+ * `$1` = роль, чиї непрочитані повідомлення рахуються ("інша сторона" щодо того, хто дивиться):
+ * підтримка бачить непрочитані повідомлення студентів, студент бачить непрочитані від підтримки.
  */
 const CONVERSATION_SELECT = `
   SELECT c.id, c.status, c.created_at, c.updated_at,
@@ -62,7 +62,7 @@ const MESSAGE_SELECT = `
   FROM chat_messages m
   LEFT JOIN users u ON u.id = m.sender_id`;
 
-/** Which sender's messages count as unread for a viewer. */
+/** Повідомлення якої сторони вважаються непрочитаними для того, хто дивиться. */
 export function otherSide(viewer: ChatSenderRole): ChatSenderRole {
   return viewer === 'student' ? 'support' : 'student';
 }
@@ -111,7 +111,7 @@ function toMessage(row: MessageRow): ChatMessage {
 export class ChatRepository {
   constructor(private readonly database: DatabaseService) {}
 
-  // ---- Conversations ----
+  // ---- Розмови ----
 
   async findConversation(id: string, viewer: ChatSenderRole): Promise<ChatConversation | null> {
     const row = await this.database.queryOne<ConversationRow>(
@@ -129,7 +129,7 @@ export class ChatRepository {
     return row ? toConversation(row) : null;
   }
 
-  /** The student's conversation, created on first use (safe under concurrent first calls). */
+  /** Розмова студента, створюється при першому використанні (безпечно при одночасних перших викликах). */
   async ensureConversation(studentId: string): Promise<ChatConversation> {
     await this.database.query(
       `INSERT INTO chat_conversations (student_id) VALUES ($1) ON CONFLICT (student_id) DO NOTHING`,
@@ -172,9 +172,9 @@ export class ChatRepository {
     return rows.length > 0;
   }
 
-  // ---- Messages ----
+  // ---- Повідомлення ----
 
-  /** Up to `limit` messages older than `before` (or the latest ones), oldest first; `hasMore` = older exist. */
+  /** До `limit` повідомлень старших за `before` (або останні), спершу найстаріші; `hasMore` = є ще старіші. */
   async listMessages(
     conversationId: string,
     options: { before?: string; limit: number },
@@ -206,7 +206,7 @@ export class ChatRepository {
          RETURNING id`,
         [input.conversationId, input.senderId, input.senderRole, input.body, input.imageFileId],
       );
-      // A student writing into a closed conversation reopens it.
+      // Студент, який пише в закриту розмову, відкриває її знову.
       await tx.query(
         `UPDATE chat_conversations
          SET last_message_at = now(),
@@ -221,7 +221,7 @@ export class ChatRepository {
     });
   }
 
-  /** Marks the other side's messages read. Returns the read time when anything changed. */
+  /** Позначає повідомлення іншої сторони прочитаними. Повертає час прочитання, якщо щось змінилось. */
   async markRead(conversationId: string, reader: ChatSenderRole): Promise<Date | null> {
     const rows = await this.database.query<{ read_at: Date }>(
       `UPDATE chat_messages SET read_at = now()

@@ -6,7 +6,7 @@ import { AlertDialog as AlertDialogPrimitive } from "radix-ui"
 import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"
 
-// Confirmation modal following the Figma "modal" frames: centered raised card on a dimmed backdrop.
+// Модалка підтвердження за макетами Figma «modal»: центрована піднята картка на затемненому фоні.
 
 function AlertDialog(props: React.ComponentProps<typeof AlertDialogPrimitive.Root>) {
   return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />

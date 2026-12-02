@@ -10,9 +10,9 @@ import { t } from '@/locales';
 import { useConsent } from '../hooks/use-consent';
 
 /**
- * The first-visit notice at the bottom of the screen. It never blocks the page and never steals
- * focus. With only necessary cookies it informs (`notice`); once something optional exists it asks
- * with "accept" and "necessary only" side by side, equally easy to press (`choice`).
+ * Повідомлення при першому візиті внизу екрана. Воно не блокує сторінку й не забирає фокус.
+ * Поки є лише необхідні cookie, воно інформує (`notice`); коли з'являється щось необов'язкове,
+ * воно питає: "прийняти" і "лише необхідні" поруч, однаково легко натиснути (`choice`).
  */
 export function CookieBanner() {
   const { ready, decided, settingsOpen, mode, acceptAll, rejectOptional, openSettings } =
@@ -20,7 +20,7 @@ export function CookieBanner() {
   const titleId = useId();
   const textId = useId();
 
-  // `ready` is false on the server and while hydrating, so people who already chose never see a flash.
+  // `ready` це false на сервері й під час гідрації, тож ті, хто вже обрав, не бачать спалаху.
   if (!ready || decided || settingsOpen) return null;
 
   const copy = t.consent.banner;

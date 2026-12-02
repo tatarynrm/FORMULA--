@@ -9,7 +9,7 @@ import { CurrentUser } from '../auth/current-user.decorator.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { RealtimeService } from './realtime.service.js';
 
-/** Channel names an admin may listen to, by the section that grants them. */
+/** Назви каналів, які може слухати адмін, залежно від секції, що їх надає. */
 const SECTION_CHANNELS: ReadonlyArray<{ section: string; channel: string }> = [
   { section: 'support', channel: 'support' },
   { section: 'reviews', channel: 'reviews' },
@@ -37,7 +37,7 @@ export class RealtimeController {
       return;
     }
 
-    // Rights are read once, when the stream opens; a stream lives at most until the next reconnect.
+    // Права читаємо один раз, коли відкривається потік; потік живе щонайбільше до наступного перепідключення.
     const channels = [context.role === 'admin' ? 'admins' : 'students'];
     for (const { section, channel } of SECTION_CHANNELS) {
       if (this.access.canUseSection(context, section)) channels.push(channel);

@@ -20,7 +20,7 @@ interface FeedbackPanelProps {
   feedback: AnswerFeedback;
 }
 
-/** Explanation mode: was the answer right, which options were right, and why. */
+/** Режим пояснень: чи відповідь правильна, які варіанти були правильні й чому. */
 function FeedbackPanel({ question, feedback }: FeedbackPanelProps) {
   const copy = t.learning.attempt.feedback;
   const letters = question.options
@@ -106,7 +106,7 @@ function SaveIndicator({
 
 interface QuestionViewProps {
   question: StudentQuestion;
-  /** Position of the question in the test, from 1. */
+  /** Позиція питання в тесті, з 1. */
   number: number;
   total: number;
   situational: boolean;
@@ -114,17 +114,17 @@ interface QuestionViewProps {
   exam: boolean;
   flagged: boolean;
   onToggleFlag: () => void;
-  /** The bookmark of this question. */
+  /** Закладка цього питання. */
   saveButton: ReactNode;
   selection: readonly string[];
   text: string;
-  /** Explanation mode: set once the answer is final. */
+  /** Режим пояснень: виставляється, коли відповідь остаточна. */
   feedback: AnswerFeedback | null;
-  /** An answer of explanation mode is being sent. */
+  /** Відповідь у режимі пояснень надсилається. */
   submitting: boolean;
-  /** The last answer of explanation mode could not be sent. */
+  /** Останню відповідь у режимі пояснень не вдалось надіслати. */
   submitFailed: boolean;
-  /** Autosave state of this question (exam mode and written answers). */
+  /** Стан автозбереження цього питання (режим екзамену і письмові відповіді). */
   saveStatus: SaveStatus | undefined;
   headingRef: Ref<HTMLHeadingElement>;
   onToggleOption: (optionId: string) => void;
@@ -134,7 +134,7 @@ interface QuestionViewProps {
   onRetrySave: () => void;
 }
 
-/** One question: text, picture, the options or a text field, and in explanation mode the feedback. */
+/** Одне питання: текст, картинка, варіанти або текстове поле, а в режимі пояснень ще й фідбек. */
 export function QuestionView({
   question,
   number,

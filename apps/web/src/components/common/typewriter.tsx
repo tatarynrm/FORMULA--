@@ -6,16 +6,16 @@ import { useReducedMotion } from '@/hooks/use-reduced-motion';
 
 interface TypewriterProps {
   text: string;
-  /** Delay before the first character, in ms. */
+  /** Затримка перед першим символом, в мс. */
   delay?: number;
-  /** Time per character, in ms. */
+  /** Час на один символ, в мс. */
   speed?: number;
-  /** Show a blinking caret while typing. */
+  /** Показувати блимаючий курсор під час друку. */
   caret?: boolean;
   className?: string;
 }
 
-/** Types `text` out character by character. Screen readers get the full text immediately. */
+/** Друкує `text` символ за символом. Скрінрідери отримують повний текст одразу. */
 export function Typewriter({
   text,
   delay = 0,

@@ -17,7 +17,7 @@ import { UsersService } from '../users/users.service.js';
 import type { StudentListQueryDto, UpdateStudentDto } from './dto/students.dto.js';
 import { type OnlineFilter, type StudentBase, StudentsRepository } from './students.repository.js';
 
-/** Student management for the admin panel: the list, one student in full, edits and removal. */
+/** Керування студентами в адмінці: список, один студент повністю, редагування й видалення. */
 @Injectable()
 export class StudentsService {
   constructor(
@@ -82,7 +82,7 @@ export class StudentsService {
     return this.get(id);
   }
 
-  /** Removes the account with everything it owns; the avatar file goes once nothing uses it. */
+  /** Видаляє акаунт з усім, що йому належить; файл аватара видаляється, коли ним ніхто не користується. */
   async remove(id: string): Promise<void> {
     const base = await this.requireStudent(id);
     if (!(await this.repository.delete(id))) throw new NotFoundException('Student not found');
@@ -106,7 +106,7 @@ export class StudentsService {
     };
   }
 
-  /** The "online only" filter: the ids Redis holds, or the stored time when Redis is away. */
+  /** Фільтр "лише онлайн": id з Redis або збережений час, коли Redis недоступний. */
   private async onlineFilter(): Promise<OnlineFilter> {
     const ids = await this.presence.listOnlineIds();
     if (ids) return { ids };

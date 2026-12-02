@@ -21,12 +21,12 @@ import { useUpdateProfile } from '../hooks/use-profile';
 
 interface ContactsFormProps {
   profile: Profile;
-  /** Kept by the parent: after a save the form is rebuilt from the new values, and would forget it. */
+  /** Тримає батьківський компонент: після збереження форма перебудовується з нових значень і забула б це. */
   saved: boolean;
   onSavedChange: (saved: boolean) => void;
 }
 
-/** A phone and the messengers a person uses; for a Telegram user also the nickname. */
+/** Телефон і месенджери, якими користується людина; для користувача Telegram ще й нікнейм. */
 export function ContactsForm({ profile, saved, onSavedChange }: ContactsFormProps) {
   const copy = t.contacts;
   const update = useUpdateProfile();
@@ -168,7 +168,7 @@ export function ContactsForm({ profile, saved, onSavedChange }: ContactsFormProp
             )}
           >
             {touched && nickInvalid ? copy.telegramNick.invalid : copy.telegramNick.hint}
-            {/* Someone who connected the bot has a nickname there already. */}
+            {/* У того, хто підключив бота, нікнейм там уже є. */}
             {bot.data?.username && nickText === ''
               ? ` ${format(copy.telegramNick.fromBot, { name: bot.data.username })}`
               : null}

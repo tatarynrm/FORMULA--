@@ -6,7 +6,7 @@ import type { ListedCollection, TestFilterValues } from '../types';
 
 export interface TestListQuery extends TestFilterValues {
   collection: ListedCollection;
-  /** Free text matched against the test title. */
+  /** Вільний текст, який зіставляється з назвою тесту. */
   q?: string;
 }
 
@@ -24,13 +24,13 @@ function toSearch(query: TestListQuery): string {
 
 export const testsApi = {
   list: (query: TestListQuery) => apiFetch<StudentTestSummary[]>(`/tests?${toSearch(query)}`),
-  /** With a `category` the topics are those of that subject. */
+  /** Якщо задано `category`, теми беруться з цього предмета. */
   filters: (collection: ListedCollection, category?: string) =>
     apiFetch<TestFilterOptions>(
       `/tests/filters?${new URLSearchParams({ collection, ...(category ? { category } : {}) })}`,
     ),
   one: (testId: string) => apiFetch<StudentTestSummary>(`/tests/${testId}`),
-  /** Answers 403 while the student has no access to the subtopic, so ask only for open ones. */
+  /** Відповідає 403, поки студент не має доступу до підтеми, тож питай лише про відкриті. */
   forSubtopic: (subtopicId: string) =>
     apiFetch<StudentTestSummary[]>(`/subtopics/${subtopicId}/tests`),
   favorites: () => apiFetch<StudentTestSummary[]>('/favorites'),

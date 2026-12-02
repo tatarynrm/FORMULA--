@@ -13,13 +13,13 @@ import { Field, FieldError } from './field';
 interface TimeLimitFieldsProps {
   settings: TestSettingsDraft;
   onChange: (changes: Partial<TestSettingsDraft>) => void;
-  /** The "time-limit" problem of the form, shown under the minutes field. */
+  /** Проблема форми "time-limit", показується під полем хвилин. */
   problem?: ValidationProblem | undefined;
 }
 
 /**
- * Optional total time for the whole test: a switch and, when it is on, the minutes. The student
- * may accept this time or take the test without a limit (that choice is theirs, at the start).
+ * Необов'язковий загальний час на весь тест: перемикач і, коли він увімкнений, хвилини. Студент
+ * може погодитись на цей час або проходити тест без ліміту (це його вибір на старті).
  */
 export function TimeLimitFields({ settings, onChange, problem }: TimeLimitFieldsProps) {
   const copy = t.adminContent.testEditor.settings;
@@ -36,7 +36,7 @@ export function TimeLimitFields({ settings, onChange, problem }: TimeLimitFields
           onCheckedChange={(timeLimitEnabled) =>
             onChange({
               timeLimitEnabled,
-              // A sensible starting value instead of an empty box.
+              // Розумне початкове значення замість порожнього поля.
               ...(timeLimitEnabled && settings.timeLimitMinutes.trim() === ''
                 ? { timeLimitMinutes: '30' }
                 : {}),

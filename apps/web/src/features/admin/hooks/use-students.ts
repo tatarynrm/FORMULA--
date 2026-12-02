@@ -8,21 +8,21 @@ import { adminKeys, adminQueryOptions } from './query-keys';
 
 export const STUDENTS_PAGE_SIZE = 20;
 
-/** Who is online changes by the minute, so the open list asks again this often. */
+/** Хто онлайн, змінюється щохвилини, тому відкритий список перезапитується так часто. */
 const PRESENCE_REFRESH_MS = 30_000;
 
 export function useStudents(query: Omit<StudentListQuery, 'limit'>) {
   return useQuery({
     queryKey: adminKeys.students(query),
     queryFn: () => studentsApi.list({ ...query, limit: STUDENTS_PAGE_SIZE }),
-    // Keep the previous page on screen while the next one loads, so the list does not flicker.
+    // Поки вантажиться наступна сторінка, лишаємо попередню на екрані, щоб список не мигав.
     placeholderData: keepPreviousData,
     refetchInterval: PRESENCE_REFRESH_MS,
     ...adminQueryOptions,
   });
 }
 
-/** One student with profile, progress, grants and sessions. */
+/** Один студент із профілем, прогресом, доступами й сесіями. */
 export function useStudent(id: string) {
   return useQuery({
     queryKey: adminKeys.student(id),
@@ -50,7 +50,7 @@ export function useStudentMutations(id: string) {
         return queryClient.invalidateQueries({ queryKey: adminKeys.studentsAll });
       },
     }),
-    // The page of the removed student navigates away; its queries are dropped so nothing refetches a 404.
+    // Сторінка видаленого студента переходить далі; його запити скидаємо, щоб ніщо не перезапитувало 404.
     remove: useMutation({
       mutationFn: () => studentsApi.remove(id),
       onSuccess: () => {

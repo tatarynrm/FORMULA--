@@ -1,18 +1,18 @@
 import type { TestCollection } from './content.js';
 
-/** `practice`: training, with explanations and the timer as the student likes. `exam`: strict. */
+/** `practice`: тренування, з поясненнями й таймером на вибір студента. `exam`: суворий режим. */
 export const ATTEMPT_MODES = ['practice', 'exam'] as const;
 export type AttemptMode = (typeof ATTEMPT_MODES)[number];
 
-/** Collections that can be taken as an exam. */
+/** Колекції, які можна проходити як іспит. */
 export const EXAM_COLLECTIONS: readonly TestCollection[] = ['booklet', 'amps'];
 
-/** An exam always has this much time. */
+/** На іспит завжди дається стільки часу. */
 export const EXAM_SECONDS = 150 * 60;
 
 export const EXAM_DAY_MAX = 10;
 
-/** Groups of folders a student saves into. */
+/** Групи тек, у які студент зберігає. */
 export const FOLDER_GROUPS = ['krok1', 'krok2', 'other'] as const;
 export type FolderGroup = (typeof FOLDER_GROUPS)[number];
 

@@ -14,12 +14,12 @@ import {
 interface ValidateTestInput {
   kind: TestKind;
   settings: TestSettingsDraft;
-  /** The title and the year are only checked where the form has them (`collection`). */
+  /** Назву й рік перевіряємо лише там, де вони є у формі (`collection`). */
   scope: SettingsScope;
   questions: DraftQuestion[];
 }
 
-/** Maximum score of a situational question (the api accepts 1 to 100). */
+/** Максимальна оцінка ситуаційного питання (api приймає від 1 до 100). */
 export const MAX_SCORE_LIMIT = 100;
 
 export function isValidMaxScore(value: number): boolean {
@@ -27,10 +27,10 @@ export function isValidMaxScore(value: number): boolean {
 }
 
 /**
- * What still has to be fixed before the test can be published. Mirrors the rules of the api
- * (at least one question; choice questions need 2+ options and a correct one; options need a
- * text or an image) and adds the checks of the form fields, so the admin sees the problems in
- * Ukrainian instead of an English 409 from the server.
+ * Що ще треба виправити, перш ніж тест можна опублікувати. Повторює правила api
+ * (принаймні одне питання; питання з вибором потребують 2+ варіантів і правильного; варіанти мають мати
+ * текст або зображення) і додає перевірки полів форми, щоб адмін бачив проблеми
+ * українською, а не англійський 409 від сервера.
  */
 export function validateTest({
   kind,

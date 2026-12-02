@@ -34,7 +34,7 @@ import {
 
 const UUID = new ParseUUIDPipe();
 
-/** The student's side: one conversation with the support team. */
+/** Бік студента: одна розмова зі службою підтримки. */
 @ApiTags('chat')
 @ApiCookieAuth(AUTH_COOKIES.ACCESS)
 @UseGuards(JwtAuthGuard)
@@ -80,7 +80,7 @@ export class ChatController {
   }
 }
 
-/** The support side. Needs the `support` section. */
+/** Бік підтримки. Потрібна секція `support`. */
 @ApiTags('admin')
 @AdminSection('support')
 @Controller('admin/chat/conversations')

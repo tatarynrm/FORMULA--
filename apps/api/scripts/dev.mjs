@@ -1,5 +1,5 @@
-// Dev runner: builds once, then keeps `tsc --watch` and `node --watch` running side by side.
-// tsc is required (instead of esbuild-based runners) because Nest DI needs emitDecoratorMetadata.
+// Dev-запуск: збирає один раз, потім тримає поруч `tsc --watch` і `node --watch`.
+// tsc потрібен (замість запускачів на esbuild), бо Nest DI вимагає emitDecoratorMetadata.
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -14,8 +14,8 @@ if (initial.status !== 0) {
   process.exit(initial.status ?? 1);
 }
 
-// `node --watch` only follows imported files, so .env changes (DATABASE_URL, secrets) would be
-// ignored until a manual restart. Watching .env explicitly makes the api restart on edit.
+// `node --watch` стежить лише за імпортованими файлами, тож зміни в .env (DATABASE_URL, секрети) ігнорувалися б
+// до ручного перезапуску. Якщо стежити за .env явно, api перезапускатиметься після правки.
 const watchPaths = ['./dist', ...(existsSync('.env') ? ['./.env'] : [])].map(
   (path) => `--watch-path=${path}`,
 );

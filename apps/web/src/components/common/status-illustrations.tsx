@@ -1,12 +1,12 @@
 import type { CSSProperties } from 'react';
 
 /**
- * Illustrations of the 404 and error pages (see `StatusScene`). Drawn with theme colours only; the
- * motion is plain CSS (`scene-*` in globals.css) and switches off for visitors who prefer reduced
- * motion, leaving a calm still picture.
+ * Ілюстрації сторінок 404 і помилок (див. `StatusScene`). Намальовані лише кольорами теми; рух
+ * це звичайний CSS (`scene-*` у globals.css), який вимикається для тих, хто просить менше руху,
+ * лишаючи спокійну статичну картинку.
  */
 
-/** Electron orbits: the tilt of each ellipse and how long one lap takes. */
+/** Орбіти електронів: нахил кожного еліпса й тривалість одного кола. */
 const ORBITS = [
   { angle: 0, lap: '3.2s' },
   { angle: 60, lap: '4.4s' },
@@ -16,7 +16,7 @@ const ORBITS = [
 const ORBIT_RX = 62;
 const ORBIT_RY = 24;
 
-/** "4 (atom) 4": the zero is an atom whose electrons keep circling, as if still looking for the page. */
+/** «4 (атом) 4»: нуль це атом, електрони якого крутяться далі, ніби досі шукають сторінку. */
 export function NotFoundIllustration() {
   return (
     <div
@@ -57,8 +57,8 @@ export function NotFoundIllustration() {
 }
 
 /**
- * Three atoms in a row. The current runs along the left bond, but the right one is broken: a spark
- * flickers in the gap and the detached atom wobbles.
+ * Три атоми в ряд. Струм біжить лівим зв'язком, а правий розірваний: у проміжку
+ * блимає іскра, а відірваний атом хитається.
  */
 export function ErrorIllustration() {
   return (
@@ -71,7 +71,7 @@ export function ErrorIllustration() {
       strokeLinejoin="round"
     >
       <g className="scene-drop" style={{ '--d': '0ms' } as CSSProperties}>
-        {/* Bonds */}
+        {/* Зв'язки */}
         <line
           x1="62"
           y1="70"
@@ -106,7 +106,7 @@ export function ErrorIllustration() {
           className="stroke-muted-foreground/35"
         />
 
-        {/* The spark in the gap */}
+        {/* Іскра в проміжку */}
         <g className="scene-spark">
           <path d="M219 44 L209 72 L222 72 L212 98" strokeWidth="5" className="stroke-primary" />
         </g>
@@ -126,7 +126,7 @@ export function ErrorIllustration() {
           />
         ))}
 
-        {/* Atoms */}
+        {/* Атоми */}
         <circle cx="40" cy="70" r="26" className="scene-breathe fill-accent-blue/20" />
         <circle cx="40" cy="70" r="22" className="fill-accent-blue" />
         <circle cx="33" cy="62" r="6" className="fill-primary-foreground/50" />

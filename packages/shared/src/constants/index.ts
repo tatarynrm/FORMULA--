@@ -1,23 +1,23 @@
 export const API_PREFIX = 'api';
 
-/** Machine-readable error codes returned in `ApiErrorResponse.error.code`. */
+/** Машинозчитувані коди помилок у `ApiErrorResponse.error.code`. */
 export const ERROR_CODES = {
   VALIDATION_FAILED: 'VALIDATION_FAILED',
   UNAUTHORIZED: 'UNAUTHORIZED',
   FORBIDDEN: 'FORBIDDEN',
   NOT_FOUND: 'NOT_FOUND',
   CONFLICT: 'CONFLICT',
-  // Taking a test: the client reacts differently to each, so they have their own codes.
-  /** The attempt is already finished (here or on another device). */
+  // Проходження тесту: клієнт реагує на кожен по-різному, тому в них свої коди.
+  /** Спробу вже завершено (тут або на іншому пристрої). */
   ATTEMPT_FINISHED: 'ATTEMPT_FINISHED',
-  /** The time limit of the attempt is over: no more answers are accepted. */
+  /** Ліміт часу спроби вичерпано: відповіді більше не приймаються. */
   TIME_OVER: 'TIME_OVER',
-  /** With explanations on, an answer cannot be changed after it was given. */
+  /** Коли пояснення ввімкнені, відповідь після надання змінити не можна. */
   ANSWER_FINAL: 'ANSWER_FINAL',
   TOO_MANY_REQUESTS: 'TOO_MANY_REQUESTS',
   INTERNAL: 'INTERNAL_SERVER_ERROR',
   SERVICE_UNAVAILABLE: 'SERVICE_UNAVAILABLE',
-  // Auth-specific codes, so the client can show a precise localized message.
+  // Коди, специфічні для auth, щоб клієнт міг показати точне локалізоване повідомлення.
   INVALID_CREDENTIALS: 'INVALID_CREDENTIALS',
   EMAIL_TAKEN: 'EMAIL_TAKEN',
   SESSION_EXPIRED: 'SESSION_EXPIRED',
@@ -40,7 +40,7 @@ export const AUTH = {
   SURNAME_MAX_LENGTH: 100,
 } as const;
 
-/** httpOnly cookies set by the api. The web proxy only checks that the refresh cookie exists. */
+/** httpOnly cookies, які ставить api. Web proxy лише перевіряє, що refresh cookie є. */
 export const AUTH_COOKIES = {
   ACCESS: 'access_token',
   REFRESH: 'refresh_token',
@@ -49,15 +49,15 @@ export const AUTH_COOKIES = {
 export const USER_ROLES = ['student', 'admin'] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
-/** `superadmin` can do everything; `subadmin` only uses the sections granted to them. */
+/** `superadmin` може все; `subadmin` користується лише розділами, які йому надали. */
 export const ADMIN_LEVELS = ['superadmin', 'subadmin'] as const;
 export type AdminLevel = (typeof ADMIN_LEVELS)[number];
 
-/** Who a menu item is meant for. */
+/** Для кого призначений пункт меню. */
 export const MENU_AUDIENCES = ['student', 'admin'] as const;
 export type MenuAudience = (typeof MENU_AUDIENCES)[number];
 
-/** Icons a menu item may use. The web app maps each name to an SVG. */
+/** Іконки, які може мати пункт меню. Web-застосунок зіставляє кожну назву з SVG. */
 export const MENU_ICONS = [
   'home',
   'book-open',
@@ -75,7 +75,7 @@ export const MENU_ICONS = [
 ] as const;
 export type MenuIcon = (typeof MENU_ICONS)[number];
 
-/** `link` opens a path of the site, `page` opens a page whose text the superadmin writes. */
+/** `link` відкриває шлях сайту, `page` відкриває сторінку, текст якої пише superadmin. */
 export const MENU_ITEM_KINDS = ['link', 'page'] as const;
 export type MenuItemKind = (typeof MENU_ITEM_KINDS)[number];
 
@@ -88,11 +88,11 @@ export const MENU = {
 export const INSTITUTION_KINDS = ['university', 'other'] as const;
 export type InstitutionKind = (typeof INSTITUTION_KINDS)[number];
 
-/** Online tracking (see the presence module of the api). */
+/** Відстеження онлайну (див. модуль presence в api). */
 export const PRESENCE = {
-  /** A user seen within this many seconds counts as online. */
+  /** Користувач, якого бачили протягом стількох секунд, вважається онлайн. */
   ONLINE_WINDOW_SECONDS: 300,
-  /** A pause longer than this starts a new session in the history. */
+  /** Пауза довша за це починає нову сесію в історії. */
   SESSION_GAP_SECONDS: 900,
 } as const;
 
@@ -100,43 +100,43 @@ export const PROFILE = {
   INSTITUTION_MAX_LENGTH: 200,
 } as const;
 
-/** Messengers a person may say they use (profile, "how to reach me"). Add one here to offer it. */
+/** Месенджери, якими людина може сказати, що користується (профіль, «як зі мною зв'язатися»). Додай сюди, щоб запропонувати новий. */
 export const MESSENGERS = ['viber', 'whatsapp', 'telegram'] as const;
 export type Messenger = (typeof MESSENGERS)[number];
 
 /**
- * Messengers that can be connected through a bot, so the account also receives notifications
- * there. Each one needs its own provider in the api (`modules/messengers`); Telegram is the first.
+ * Месенджери, які можна підключити через бота, щоб акаунт отримував сповіщення і там.
+ * Кожному потрібен свій provider в api (`modules/messengers`); першим іде Telegram.
  */
 export const MESSENGER_BOTS = ['telegram'] as const;
 export type MessengerBot = (typeof MESSENGER_BOTS)[number];
 
-/** A Telegram username (without `@`): 5 to 32 letters, digits and underscores, starting with a letter. */
+/** Telegram username (без `@`): від 5 до 32 літер, цифр і підкреслень, починається з літери. */
 export const TELEGRAM_USERNAME_PATTERN = /^[A-Za-z][A-Za-z0-9_]{4,31}$/;
 
 export const MESSENGER_LINK = {
-  /** A connection link (one-time token) works this long. */
+  /** Посилання для підключення (одноразовий token) діє стільки часу. */
   TOKEN_TTL_MINUTES: 15,
 } as const;
 
 /**
- * What a notification is about. The web picks an icon per type; future channels (Telegram, email)
- * can filter by it. `system` is for anything that has no type of its own yet.
+ * Про що сповіщення. Web вибирає іконку за типом; майбутні канали (Telegram, email)
+ * можуть фільтрувати за ним. `system` для всього, що ще не має власного типу.
  */
 export const NOTIFICATION_TYPES = [
-  /** Admin: a situational attempt waits for a review. */
+  /** Адмін: ситуаційна спроба чекає на перевірку. */
   'review_pending',
-  /** Student: an admin graded their situational attempt. */
+  /** Студент: адмін оцінив його ситуаційну спробу. */
   'review_done',
-  /** Student: an admin opened a subject or subtopics for them. */
+  /** Студент: адмін відкрив йому предмет або підтеми. */
   'access_granted',
-  /** Student: a news item the admin sent to everyone. */
+  /** Студент: новина, яку адмін надіслав усім. */
   'news',
-  /** Both: a new message in the support chat. */
+  /** Обидва: нове повідомлення в чаті підтримки. */
   'chat_message',
-  /** Admin: a visitor left a testimonial that waits for moderation. */
+  /** Адмін: відвідувач залишив відгук, що чекає на модерацію. */
   'testimonial_pending',
-  /** Student: an admin published or rejected their testimonial. */
+  /** Студент: адмін опублікував або відхилив його відгук. */
   'testimonial_result',
   'system',
 ] as const;
@@ -149,25 +149,25 @@ export const NOTIFICATIONS = {
   PAGE_SIZE: 20,
 } as const;
 
-/** A support conversation is `open` until an admin closes it; a new student message reopens it. */
+/** Розмова з підтримкою `open`, доки адмін її не закриє; нове повідомлення студента відкриває її знову. */
 export const CHAT_STATUSES = ['open', 'closed'] as const;
 export type ChatStatus = (typeof CHAT_STATUSES)[number];
 
-/** Who wrote a chat message: the student, or someone from the support team. */
+/** Хто написав повідомлення в чаті: студент чи хтось із команди підтримки. */
 export const CHAT_SENDER_ROLES = ['student', 'support'] as const;
 export type ChatSenderRole = (typeof CHAT_SENDER_ROLES)[number];
 
 export const CHAT = {
   MESSAGE_MAX_LENGTH: 4000,
-  /** Messages loaded per page (newest first, older ones on scroll). */
+  /** Повідомлень на сторінку (спершу найновіші, старіші підвантажуються при скролі). */
   PAGE_SIZE: 50,
-  /** How long "is typing" stays on screen after the last typing event. */
+  /** Як довго «друкує...» лишається на екрані після останньої події набору. */
   TYPING_TTL_MS: 4000,
-  /** The client sends a typing event at most this often. */
+  /** Клієнт шле подію набору не частіше ніж так. */
   TYPING_THROTTLE_MS: 2500,
 } as const;
 
-/** A testimonial waits as `pending` until an admin publishes (`approved`) or declines (`rejected`) it. */
+/** Відгук чекає як `pending`, доки адмін його не опублікує (`approved`) або не відхилить (`rejected`). */
 export const TESTIMONIAL_STATUSES = ['pending', 'approved', 'rejected'] as const;
 export type TestimonialStatus = (typeof TESTIMONIAL_STATUSES)[number];
 
@@ -176,19 +176,19 @@ export const TESTIMONIALS = {
   TEXT_MAX_LENGTH: 1500,
   RATING_MIN: 1,
   RATING_MAX: 5,
-  /** How many published testimonials the landing page loads. */
+  /** Скільки опублікованих відгуків вантажить лендинг. */
   PUBLIC_LIMIT: 60,
-  /** A guest (no account) may send this many per hour from one address. */
+  /** Гість (без акаунта) може надіслати стільки на годину з однієї адреси. */
   GUEST_PER_HOUR: 3,
 } as const;
 
-/** Live updates (notifications, chat) arrive over one Server-Sent Events stream per tab. */
+/** Живі оновлення (сповіщення, чат) приходять одним потоком Server-Sent Events на вкладку. */
 export const REALTIME = {
-  /** Relative to the api base URL (`NEXT_PUBLIC_API_URL`). */
+  /** Відносно базового URL api (`NEXT_PUBLIC_API_URL`). */
   PATH: '/events',
-  /** The api sends a comment this often so proxies keep the stream open. */
+  /** Api шле коментар із такою періодичністю, щоб проксі тримали потік відкритим. */
   KEEPALIVE_MS: 25_000,
-  /** First reconnect delay of the client; it doubles up to 30 s. */
+  /** Перша затримка перепідключення клієнта; далі подвоюється до 30 с. */
   RETRY_MS: 3000,
 } as const;
 export * from './content.js';

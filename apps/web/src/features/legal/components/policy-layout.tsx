@@ -16,11 +16,11 @@ interface PolicyLayoutProps {
   summary?: { title: string; items: readonly string[] };
   breadcrumb: { label: string; homeLabel: string };
   toc: { title: string; navLabel: string; items: readonly PolicyTocItem[] };
-  /** Section cards, rendered in the main column. */
+  /** Картки розділів, рендеряться в основній колонці. */
   children: ReactNode;
 }
 
-/** Page frame for legal documents: breadcrumb, hero card, table of contents and the content column. */
+/** Каркас сторінки юридичних документів: хлібні крихти, hero-картка, зміст і колонка з текстом. */
 export function PolicyLayout({
   eyebrow,
   title,

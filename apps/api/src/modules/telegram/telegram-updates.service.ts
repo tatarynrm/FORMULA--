@@ -12,19 +12,19 @@ import { TelegramBotService } from './telegram-bot.service.js';
 import { TelegramProvider } from './telegram.provider.js';
 import { TELEGRAM_COMMANDS } from './telegram.texts.js';
 
-/** Long polling holds one request this many seconds when nothing happens. */
+/** Long polling тримає один запит стільки секунд, якщо нічого не відбувається. */
 const POLL_SECONDS = 25;
 const RETRY_MS = 3000;
 const CONFLICT_RETRY_MS = 10_000;
 const WEBHOOK_PATH = '/api/messengers/telegram/webhook';
 
 /**
- * Brings the updates of the bot to `TelegramBotService`, one of two ways (`TELEGRAM_MODE`):
- *  - polling (default): this api asks Telegram for new messages. Needs no public address, so it is
- *    what development uses. Run it on ONE api instance only.
- *  - webhook: Telegram calls `POST /api/messengers/telegram/webhook` (secret in a header).
- *    What production uses; works with any number of instances.
- * Without `TELEGRAM_BOT_TOKEN` it does nothing at all.
+ * Доставляє оновлення бота в `TelegramBotService` одним із двох способів (`TELEGRAM_MODE`):
+ *  - polling (за замовчуванням): цей api сам питає Telegram про нові повідомлення. Не потребує
+ *    публічної адреси, тому так працює розробка. Запускати лише на ОДНОМУ інстансі api.
+ *  - webhook: Telegram викликає `POST /api/messengers/telegram/webhook` (secret у заголовку).
+ *    Так працює production; підходить для будь-якої кількості інстансів.
+ * Без `TELEGRAM_BOT_TOKEN` не робить нічого.
  */
 @Injectable()
 export class TelegramUpdatesService implements OnApplicationBootstrap, OnModuleDestroy {
@@ -40,7 +40,7 @@ export class TelegramUpdatesService implements OnApplicationBootstrap, OnModuleD
     private readonly config: ConfigService<Env, true>,
   ) {}
 
-  /** The webhook route answers only when the bot runs in webhook mode and the secret is set. */
+  /** Маршрут webhook відповідає, лише коли бот працює в режимі webhook і secret задано. */
   get webhookSecret(): string | null {
     if (!this.api.configured || this.config.get('TELEGRAM_MODE', { infer: true }) !== 'webhook') {
       return null;
@@ -53,7 +53,7 @@ export class TelegramUpdatesService implements OnApplicationBootstrap, OnModuleD
       this.logger.log('Telegram bot is off (TELEGRAM_BOT_TOKEN is not set)');
       return;
     }
-    // Starting the bot must never hold up or break the api.
+    // Запуск бота ніколи не має затримувати чи ламати api.
     void this.start().catch((error: Error) => {
       this.logger.error(`Telegram bot did not start: ${error.message}`);
     });
@@ -82,7 +82,7 @@ export class TelegramUpdatesService implements OnApplicationBootstrap, OnModuleD
       return;
     }
 
-    // Polling and a webhook exclude each other: the webhook goes before the loop starts.
+    // Polling і webhook виключають один одного: webhook знімаємо до старту циклу.
     await this.api.deleteWebhook();
     this.logger.log('Telegram bot: polling for updates');
     await this.poll();
@@ -94,7 +94,7 @@ export class TelegramUpdatesService implements OnApplicationBootstrap, OnModuleD
         const updates = await this.api.getUpdates(this.offset, POLL_SECONDS, this.abort.signal);
         for (const update of updates) {
           this.offset = update.update_id + 1;
-          // One at a time keeps a conversation in order.
+          // По одному, щоб розмова йшла по порядку.
           await this.bot.handleUpdate(update);
         }
       } catch (error) {

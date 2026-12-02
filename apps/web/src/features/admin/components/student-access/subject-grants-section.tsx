@@ -45,7 +45,7 @@ export function SubjectGrantsSection({ userId, studentName }: SubjectGrantsSecti
     const granted = new Set((grants.data ?? []).map((grant) => grant.subjectId));
     return (subjects.data ?? []).filter((subject) => !granted.has(subject.id));
   }, [grants.data, subjects.data]);
-  // A subject that was just opened leaves the picker, so the old choice is dropped.
+  // Предмет, який щойно відкрили, зникає з вибору, тому старий вибір скидаємо.
   const selectedValue = available.some((subject) => subject.id === selected) ? selected : '';
 
   return (

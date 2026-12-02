@@ -47,21 +47,21 @@ import { t } from '@/locales';
 
 import { SortableItemContext } from './sortable-item-context';
 
-// A drag animation in JS cannot use `var(--motion-ease)`, so these repeat the site tokens
-// `--motion-ease` and `--motion-duration-sm` (see globals.css). Keep them in step.
+// Анімація перетягування в JS не може використати `var(--motion-ease)`, тож тут повторено токени сайту
+// `--motion-ease` і `--motion-duration-sm` (див. globals.css). Тримай їх синхронними.
 const EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const SHIFT_MS = 250;
 const DROP_MS = 220;
 
-/** How far the pointer must move before a press on the grip becomes a drag, so a click stays a click. */
+/** Наскільки має зсунутись вказівник, щоб натискання на ручку стало перетягуванням, а клік лишився кліком. */
 const POINTER_DISTANCE = 4;
-/** A finger must rest this long on the grip before the item lifts, so a tap or a flick across it does nothing. */
+/** Палець має стільки полежати на ручці, перш ніж елемент підніметься, щоб дотик чи змах нічого не робили. */
 const TOUCH_DELAY_MS = 150;
 const TOUCH_TOLERANCE = 6;
 
 /**
- * The pointer sensor for a mouse or a pen. A finger is left to the touch sensor, which waits for a
- * short press: a tap, or a flick across the grip, must not pick the item up by accident.
+ * Pointer sensor для миші чи пера. Палець лишено touch sensor, який чекає на
+ * коротке утримання: дотик чи змах по ручці не має випадково піднімати елемент.
  */
 class MousePenSensor extends PointerSensor {
   static override activators: typeof PointerSensor.activators = [
@@ -79,10 +79,10 @@ class MousePenSensor extends PointerSensor {
   ];
 }
 
-/** The original stays hidden while the lifted copy settles into its place, then it takes over. */
+/** Оригінал лишається схованим, поки піднята копія осідає на місце, а тоді перебирає на себе. */
 const hideOriginal = defaultDropAnimationSideEffects({ styles: { active: { opacity: '0' } } });
 
-/** Hides the original and lets the lifted copy put its shadow and scale down while it lands. */
+/** Ховає оригінал і дає піднятій копії прибрати тінь і зменшитись, поки вона приземляється. */
 const settle: DropAnimationSideEffects = (parameters) => {
   const restoreOriginal = hideOriginal(parameters);
   const copy = parameters.dragOverlay.node.firstElementChild;
@@ -103,16 +103,16 @@ const settle: DropAnimationSideEffects = (parameters) => {
 
 const DROP_ANIMATION: DropAnimation = { duration: DROP_MS, easing: EASING, sideEffects: settle };
 
-/** Rows only move up and down; sideways drift of the lifted row would just look sloppy. */
+/** Рядки рухаються лише вгору й вниз; зсув піднятого рядка вбік виглядав би недбало. */
 const lockHorizontal: Modifier = ({ transform }) => ({ ...transform, x: 0 });
 const ROW_MODIFIERS: Modifier[] = [lockHorizontal];
 
 /**
- * Rows: the target is the row the pointer is over (or the nearest one vertically), whatever the
- * heights of the rows are. A tall row with nested rows must not need the pointer to travel to its
- * middle. Further from the list than the lifted row's own height, the pointer is not meant for this
- * list (it is over another list), so nothing is chosen and a drop there changes nothing. Without a
- * pointer (keyboard) the lifted row's own center decides.
+ * Рядки: ціль це рядок, над яким вказівник (або найближчий по вертикалі), незалежно від
+ * висоти рядків. Високий рядок із вкладеними рядками не повинен вимагати, щоб вказівник доходив
+ * до його середини. Далі від списку, ніж власна висота піднятого рядка, вказівник уже не для цього
+ * списку (він над іншим), тож нічого не обирається, а скидання там нічого не змінює. Без
+ * вказівника (клавіатура) вирішує центр самого піднятого рядка.
  */
 const rowUnderPointer: CollisionDetection = (args) => {
   const { pointerCoordinates, droppableContainers, droppableRects, collisionRect } = args;
@@ -142,9 +142,9 @@ const rowUnderPointer: CollisionDetection = (args) => {
 interface SortableItemProps {
   id: string;
   label: string;
-  /** Shown to the user: the list is switched off. */
+  /** Видно користувачу: список вимкнено. */
   disabled: boolean;
-  /** No new drag can start (the list is switched off or a drop is still being saved). */
+  /** Нове перетягування почати не можна (список вимкнено або ще зберігається скидання). */
   locked: boolean;
   canReorder: boolean;
   reducedMotion: boolean;
@@ -152,7 +152,7 @@ interface SortableItemProps {
   children: ReactNode;
 }
 
-/** One item of the list: follows the drag (smooth displacement), and shares the grip with its content. */
+/** Один елемент списку: слідує за перетягуванням (плавне зміщення) і ділить ручку зі своїм вмістом. */
 function SortableItem({
   id,
   label,
@@ -188,7 +188,7 @@ function SortableItem({
       <Tag
         ref={setNodeRef}
         style={{ transform: CSS.Transform.toString(transform), transition }}
-        // The item that is being dragged stays in the list as a dimmed placeholder.
+        // Елемент, який тягнуть, лишається в списку як притемнена заглушка.
         className={cn('relative', isDragging && 'opacity-40')}
       >
         {children}
@@ -203,7 +203,7 @@ interface LiftedCopyProps {
   children: ReactNode;
 }
 
-/** The copy that follows the pointer: it lifts (shadow, a little bigger) over a short moment. */
+/** Копія, що йде за вказівником: піднімається (тінь, трохи більша) за короткий момент. */
 function LiftedCopy({ reducedMotion, className, children }: LiftedCopyProps) {
   const [lifted, setLifted] = useState(false);
 
@@ -215,7 +215,7 @@ function LiftedCopy({ reducedMotion, className, children }: LiftedCopyProps) {
   return (
     <div
       className={cn(
-        // It only follows the pointer, so hover colors of the row do not light up under it.
+        // Вона лише йде за вказівником, тож hover-кольори рядка під нею не спалахують.
         'pointer-events-none',
         reducedMotion
           ? 'shadow-(--shadow-lift)'
@@ -232,36 +232,36 @@ function LiftedCopy({ reducedMotion, className, children }: LiftedCopyProps) {
 interface SortableListProps<T extends { id: string }> {
   items: readonly T[];
   /**
-   * Called after a drop that changed the order, with the ids of ALL items in the new order. Return
-   * the request: the list shows the new order at once and ignores new drags until it settles,
-   * then shows whatever `items` holds (the new order, or the old one when the request failed).
+   * Викликається після скидання, що змінило порядок, з id УСІХ елементів у новому порядку. Поверни
+   * запит: список одразу показує новий порядок і ігнорує нові перетягування, доки запит не завершиться,
+   * тоді показує те, що в `items` (новий порядок, або старий, якщо запит не вдався).
    */
   onReorder: (ids: string[]) => Promise<unknown>;
-  /** Name of an item: names its grip and is read out by the screen reader announcements. */
+  /** Назва елемента: називає його ручку й озвучується в оголошеннях скрінрідера. */
   getLabel: (item: T) => string;
   /**
-   * The content of an item. Put a `<DragHandle />` in it. `overlay` is true for the copy that
-   * follows the pointer, which should be a compact version (for example without nested lists).
+   * Вміст елемента. Поклади в нього `<DragHandle />`. `overlay` дорівнює true для копії, що
+   * йде за вказівником: вона має бути компактною (наприклад, без вкладених списків).
    */
   renderItem: (item: T, state: { overlay: boolean }) => ReactNode;
-  /** `list`: rows in a column. `grid`: cards that also move sideways. */
+  /** `list`: рядки в колонку. `grid`: картки, що рухаються ще й убік. */
   layout?: 'list' | 'grid';
-  /** Locks dragging and dims the grips. */
+  /** Блокує перетягування й притемнює ручки. */
   disabled?: boolean;
-  /** `ul` renders the items as `li`. */
+  /** `ul` рендерить елементи як `li`. */
   as?: 'div' | 'ul';
   className?: string;
-  /** Classes of the lifted copy, mostly the corner radius of the items, so the shadow follows it. */
+  /** Класи піднятої копії, здебільшого радіус кутів елементів, щоб тінь йшла за ним. */
   overlayClassName?: string;
   'aria-label'?: string;
 }
 
 /**
- * A list whose items are reordered by drag and drop (dnd-kit): grip on every item, a lifted copy
- * with a raised shadow, a dimmed placeholder, the others glide aside, the page scrolls near its
- * edges. Works with mouse, touch (short press) and keyboard (Space, arrows, Space, Esc), with
- * Ukrainian screen reader announcements. Motion is switched off for `prefers-reduced-motion`.
- * Items only move inside their own list.
+ * Список, елементи якого переставляються перетягуванням (dnd-kit): ручка на кожному елементі, піднята копія
+ * з глибокою тінню, притемнена заглушка, решта плавно розсуваються, сторінка прокручується біля
+ * країв. Працює з мишею, дотиком (коротке утримання) й клавіатурою (Пробіл, стрілки, Пробіл, Esc),
+ * з українськими оголошеннями для скрінрідерів. Рух вимикається для `prefers-reduced-motion`.
+ * Елементи рухаються лише всередині свого списку.
  */
 export function SortableList<T extends { id: string }>({
   items,
@@ -279,15 +279,15 @@ export function SortableList<T extends { id: string }>({
   const contextId = useId();
   const reducedMotion = useReducedMotion();
   const [activeId, setActiveId] = useState<string | null>(null);
-  // The order that was just dropped, until its request settles; the list shows it at once, so the
-  // lifted copy lands on the final place instead of flying back to the old one.
+  // Порядок, який щойно скинули, поки його запит не завершився; список показує його одразу, тож
+  // піднята копія сідає на кінцеве місце, а не летить назад на старе.
   const [droppedIds, setDroppedIds] = useState<string[] | null>(null);
-  // The item the drag was last announced over; the start counts, so "picked up" is not drowned out.
+  // Елемент, над яким востаннє оголошували перетягування; старт теж рахується, щоб «підняв» не заглушилось.
   const announcedOver = useRef<UniqueIdentifier | null>(null);
   const Container = as;
 
   const sensors = useSensors(
-    // Only the grip carries the listeners, so a press anywhere else never starts a drag.
+    // Слухачі лише на ручці, тож натискання деінде ніколи не починає перетягування.
     useSensor(MousePenSensor, { activationConstraint: { distance: POINTER_DISTANCE } }),
     useSensor(TouchSensor, {
       activationConstraint: { delay: TOUCH_DELAY_MS, tolerance: TOUCH_TOLERANCE },
@@ -303,7 +303,7 @@ export function SortableList<T extends { id: string }>({
   const activeItem = activeId === null ? undefined : shown.find((item) => item.id === activeId);
   const locked = disabled || droppedIds !== null;
 
-  // The pointer can be anywhere on the page while dragging, so the closed hand follows it.
+  // Під час перетягування вказівник може бути де завгодно на сторінці, тож стиснута рука слідує за ним.
   useEffect(() => {
     if (activeId === null) return;
 

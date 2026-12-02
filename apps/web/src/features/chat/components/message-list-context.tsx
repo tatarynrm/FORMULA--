@@ -3,7 +3,7 @@
 import { createContext, useContext } from 'react';
 
 export interface MessageListActions {
-  /** A picture finished loading: the list keeps what is on screen in place. */
+  /** Картинка завантажилась: список тримає на місці те, що на екрані. */
   onImageLoad: (image: HTMLImageElement) => void;
   openImage: (fileId: string) => void;
   retrySend: (localId: string) => void;
@@ -12,7 +12,7 @@ export interface MessageListActions {
 
 const noop = () => {};
 
-/** What a bubble deep inside the list can ask of it, without passing props through every level. */
+/** Що бульбашка десь глибоко в списку може попросити в нього без передавання props через кожен рівень. */
 export const MessageListContext = createContext<MessageListActions>({
   onImageLoad: noop,
   openImage: noop,

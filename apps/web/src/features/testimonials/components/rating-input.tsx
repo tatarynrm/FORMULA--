@@ -9,10 +9,10 @@ import { format } from '@/lib/format';
 import { t } from '@/locales';
 
 interface RatingInputProps {
-  /** 0 while nothing is chosen. */
+  /** 0, поки нічого не вибрано. */
   value: number;
   onChange: (value: number) => void;
-  /** Id of the element that names the group (the visible label). */
+  /** Id елемента, який дає назву групі (видима мітка). */
   labelledBy?: string;
   invalid?: boolean;
 }
@@ -41,7 +41,7 @@ export function RatingInput({ value, onChange, labelledBy, invalid }: RatingInpu
       Math.max(TESTIMONIALS.RATING_MIN, (value || 0) + step),
     );
     onChange(next);
-    // Focus follows the choice (the stars are re-rendered with the new tab stop).
+    // Фокус іде за вибором (зірки перерендерюються з новою зупинкою табу).
     const group = event.currentTarget.parentElement;
     requestAnimationFrame(() => group?.querySelectorAll('button')[next - 1]?.focus());
   }
@@ -61,7 +61,7 @@ export function RatingInput({ value, onChange, labelledBy, invalid }: RatingInpu
           role="radio"
           aria-checked={value === star}
           aria-label={format(t.testimonials.rating.option, { count: star })}
-          // One tab stop: the chosen star, or the first one while nothing is chosen.
+          // Одна зупинка табу: вибрана зірка або перша, поки нічого не вибрано.
           tabIndex={value === star || (value === 0 && star === 1) ? 0 : -1}
           onClick={() => onChange(star)}
           onMouseEnter={() => setHover(star)}

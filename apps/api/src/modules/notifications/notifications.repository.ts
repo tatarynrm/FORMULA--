@@ -76,7 +76,7 @@ export class NotificationsRepository {
     return toItem(row as NotificationRow);
   }
 
-  /** One row per student (everyone without an `admins` row). Returns how many were written. */
+  /** Один рядок на студента (усі, хто не має запису в `admins`). Повертає, скільки записано. */
   async insertForStudents(input: NotificationInsert): Promise<number> {
     const rows = await this.database.query<{ id: string }>(
       `INSERT INTO notifications (user_id, type, title, body, link, data)
@@ -89,7 +89,7 @@ export class NotificationsRepository {
     return rows.length;
   }
 
-  /** The unread notification of this type whose `data[key]` equals `value`, if any (for coalescing). */
+  /** Непрочитане сповіщення цього типу, де `data[key]` дорівнює `value`, якщо воно є (для об'єднання). */
   async findUnreadByData(
     userId: string,
     type: NotificationType,
@@ -106,7 +106,7 @@ export class NotificationsRepository {
     return row ? toItem(row) : null;
   }
 
-  /** Refreshes an existing notification instead of adding another one (it moves to the top). */
+  /** Оновлює наявне сповіщення замість додавання нового (воно піднімається нагору). */
   async bump(id: string, input: NotificationInsert): Promise<NotificationItem> {
     const row = await this.database.queryOne<NotificationRow>(
       `UPDATE notifications
@@ -158,7 +158,7 @@ export class NotificationsRepository {
     );
   }
 
-  /** Marks read the unread notifications of a type, optionally only those about one thing. */
+  /** Позначає прочитаними непрочитані сповіщення типу, за потреби лише про один об'єкт. */
   async markReadByType(
     userId: string,
     type: NotificationType,
@@ -174,7 +174,7 @@ export class NotificationsRepository {
     return rows.length;
   }
 
-  // ---- Broadcasts (news) ----
+  // ---- Розсилки (новини) ----
 
   async insertBroadcast(input: {
     title: string;
@@ -213,7 +213,7 @@ export class NotificationsRepository {
     return { items: rows.map(toBroadcast), total: Number(rows[0]?.total ?? 0) };
   }
 
-  // ---- Queue sizes for the bell (read-only peeks into other modules' tables) ----
+  // ---- Розміри черг для дзвіночка (лише читаємо таблиці інших модулів) ----
 
   async countPendingReviews(): Promise<number> {
     const row = await this.database.queryOne<{ total: string }>(
@@ -222,7 +222,7 @@ export class NotificationsRepository {
     return Number(row?.total ?? 0);
   }
 
-  /** Unread messages written by one side, over all conversations (`student`) or in one student's own. */
+  /** Непрочитані повідомлення однієї сторони по всіх розмовах (`student`) або в розмовах одного студента. */
   async countUnreadChatMessages(
     senderRole: 'student' | 'support',
     studentId?: string,
@@ -245,7 +245,7 @@ export class NotificationsRepository {
     return Number(row?.total ?? 0);
   }
 
-  /** Support conversations with at least one unread student message. */
+  /** Розмови підтримки, де є хоча б одне непрочитане повідомлення студента. */
   async countUnreadChats(): Promise<number> {
     const row = await this.database.queryOne<{ total: string }>(
       `SELECT count(DISTINCT conversation_id)::text AS total

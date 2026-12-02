@@ -2,13 +2,13 @@ import type { ContentStatus } from '@formula/shared';
 
 export type { ContentStatus };
 
-// ---- Question builder draft (client side only) ----
+// ---- Чернетка конструктора питань (лише на клієнті) ----
 
-/** An answer option while it is edited. Letters come from the position, so they are not stored here. */
+/** Варіант відповіді під час редагування. Літери беруться з позиції, тож тут не зберігаються. */
 export interface DraftOption {
-  /** Stable React key: the stored id for saved options, a generated one for new options. */
+  /** Стабільний React key: збережений id для збережених варіантів, згенерований для нових. */
   key: string;
-  /** Id of the stored option. Missing until the first save; sending it keeps attempt history intact. */
+  /** Id збереженого варіанта. Немає до першого збереження; якщо його надсилати, історія спроб лишається цілою. */
   id?: string;
   body: string;
   imageFileId: string | null;
@@ -21,19 +21,19 @@ export interface DraftQuestion {
   id?: string;
   body: string;
   imageFileId: string | null;
-  /** Choice tests: shown with the result. Situational tests: the model answer. */
+  /** Тести з вибором: показується разом із результатом. Ситуаційні тести: еталонна відповідь. */
   explanation: string;
-  /** Situational tests only. */
+  /** Лише для ситуаційних тестів. */
   maxScore: number;
   options: DraftOption[];
 }
 
-/** The form fields of a test (everything except the questions). All values are raw input strings. */
+/** Поля форми тесту (усе, крім питань). Усі значення це сирі рядки з полів вводу. */
 export interface TestSettingsDraft {
   title: string;
   description: string;
   timeLimitEnabled: boolean;
-  /** Minutes as typed, e.g. "30" or "1,5". */
+  /** Хвилини в тому вигляді, як їх ввели, наприклад "30" або "1,5". */
   timeLimitMinutes: string;
   category: string;
   year: string;
@@ -42,13 +42,13 @@ export interface TestSettingsDraft {
   examDay: string;
 }
 
-/** One thing to fix before a test can be published. */
+/** Одна річ, яку треба виправити, щоб тест можна було опублікувати. */
 export interface ValidationProblem {
-  /** Stable id for React keys. */
+  /** Стабільний id для React key. */
   id: string;
   message: string;
-  /** Key of the question the problem belongs to, so the hint can scroll to it. */
+  /** Ключ питання, до якого належить проблема, щоб підказка могла прокрутити до нього. */
   questionKey?: string;
-  /** The api refuses to save the test while this is wrong (empty question text, empty option...). */
+  /** Api не збереже тест, поки це хибне (порожній текст питання, порожній варіант...). */
   blocksSave: boolean;
 }

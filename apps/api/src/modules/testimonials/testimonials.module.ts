@@ -7,7 +7,7 @@ import { TestimonialsAdminController, TestimonialsController } from './testimoni
 import { TestimonialsRepository } from './testimonials.repository.js';
 import { TestimonialsService } from './testimonials.service.js';
 
-// Notifications and realtime are global modules, so they need no import here.
+// Notifications і realtime є глобальними модулями, тож тут імпорт не потрібен.
 @Module({
   imports: [AccessModule, FilesModule, UsersModule],
   controllers: [TestimonialsController, TestimonialsAdminController],

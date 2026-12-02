@@ -9,18 +9,18 @@ import { env } from '@/lib/env';
 export type RealtimeHandler = (event: RealtimeEvent) => void;
 
 export interface RealtimeContextValue {
-  /** Starts receiving every event; returns the function that stops it. */
+  /** Починає приймати всі події; повертає функцію, яка це зупиняє. */
   subscribe: (handler: RealtimeHandler) => () => void;
-  /** Whether the stream is open right now (a short gap during reconnects is normal). */
+  /** Чи потік відкритий просто зараз (коротка пауза при перепідключенні це нормально). */
   connected: boolean;
 }
 
 export const RealtimeContext = createContext<RealtimeContextValue | null>(null);
 
 /**
- * One Server-Sent Events stream per tab (`GET /events`, cookie session). Feature hooks subscribe
- * through `useRealtimeEvent`. The browser would retry by itself, but an expired access cookie needs
- * `/auth/refresh` first, so reconnects are handled here with a growing delay.
+ * Один потік Server-Sent Events на вкладку (`GET /events`, сесія через cookie). Хуки фіч підписуються
+ * через `useRealtimeEvent`. Браузер перепідключався б і сам, але прострочений access cookie потребує
+ * спершу `/auth/refresh`, тому перепідключення обробляємо тут із зростаючою затримкою.
  */
 export function RealtimeProvider({ children }: { children: ReactNode }) {
   const handlers = useRef(new Set<RealtimeHandler>());

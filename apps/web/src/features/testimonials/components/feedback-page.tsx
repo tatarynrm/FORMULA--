@@ -25,7 +25,7 @@ export function FeedbackPage() {
   const copy = t.testimonials.feedbackPage;
   const mine = useMyTestimonials(true);
   const now = useNow();
-  // Remounting the form after the "thank you" screen starts a fresh one (or the "waiting" note).
+  // Перемонтування форми після екрана "дякуємо" починає нову (або показує нотатку "очікування").
   const [formKey, setFormKey] = useState(0);
 
   return (

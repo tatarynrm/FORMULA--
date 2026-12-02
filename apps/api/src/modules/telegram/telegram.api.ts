@@ -9,7 +9,7 @@ import type {
   TelegramUpdate,
 } from './telegram.types.js';
 
-/** Telegram answered with an error (or could not be reached: `code` 0). */
+/** Telegram відповів помилкою (або до нього не вдалося достукатись: `code` 0). */
 export class TelegramApiError extends Error {
   constructor(
     readonly code: number,
@@ -20,14 +20,14 @@ export class TelegramApiError extends Error {
   }
 }
 
-/** A message limit of Telegram is 4096 characters. */
+/** Ліміт повідомлення в Telegram: 4096 символів. */
 const MAX_TEXT = 4000;
 const DEFAULT_TIMEOUT_MS = 10_000;
 
 /**
- * A thin client of the Telegram Bot API over `fetch`. The token comes from `TELEGRAM_BOT_TOKEN`;
- * without it `configured` is false and nothing here is ever called. The token is never logged
- * and never part of an error message.
+ * Тонкий клієнт Telegram Bot API поверх `fetch`. Token береться з `TELEGRAM_BOT_TOKEN`;
+ * без нього `configured` дорівнює false, і нічого звідси не викликається. Token ніколи не
+ * логується й не потрапляє в текст помилки.
  */
 @Injectable()
 export class TelegramApi {
@@ -60,7 +60,7 @@ export class TelegramApi {
         signal,
       });
     } catch (error) {
-      // The raw error may carry the request address, which contains the token.
+      // Сира помилка може містити адресу запиту, а в ній token.
       throw new TelegramApiError(
         0,
         (error as Error).name === 'TimeoutError' ? 'timeout' : 'network error',
@@ -90,7 +90,7 @@ export class TelegramApi {
     return this.call('sendMessage', {
       chat_id: chatId,
       text: text.length > MAX_TEXT ? `${text.slice(0, MAX_TEXT - 1)}…` : text,
-      // Plain text on purpose: titles and bodies come from people and must not be read as markup.
+      // Свідомо простий текст: заголовки й тіла приходять від людей і не повинні читатися як розмітка.
       link_preview_options: { is_disabled: true },
       ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
     });
@@ -112,7 +112,7 @@ export class TelegramApi {
     return this.call('deleteWebhook', { drop_pending_updates: false });
   }
 
-  /** Long polling: Telegram holds the request up to `timeoutSeconds` until an update arrives. */
+  /** Long polling: Telegram тримає запит до `timeoutSeconds`, поки не прийде оновлення. */
   getUpdates(
     offset: number,
     timeoutSeconds: number,

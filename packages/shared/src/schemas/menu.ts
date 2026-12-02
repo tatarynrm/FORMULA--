@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { MENU, MENU_AUDIENCES, MENU_ICONS, MENU_ITEM_KINDS } from '../constants/index.js';
 
-/** One entry of the navigation, as the web app renders it. */
+/** Один пункт навігації в тому вигляді, як його рендерить web-застосунок. */
 export const menuItemSchema = z.object({
   id: z.uuid(),
   key: z.string(),
@@ -13,7 +13,7 @@ export const menuItemSchema = z.object({
   kind: z.enum(MENU_ITEM_KINDS),
 });
 
-/** Full row for the superadmin menu editor. */
+/** Повний рядок для редактора меню superadmin. */
 export const menuItemAdminSchema = menuItemSchema.extend({
   audience: z.enum(MENU_AUDIENCES),
   sortOrder: z.number().int(),
@@ -23,14 +23,14 @@ export const menuItemAdminSchema = menuItemSchema.extend({
 });
 
 const labelSchema = z.string().trim().min(1).max(MENU.LABEL_MAX_LENGTH);
-/** Only paths inside the site, so a menu item can never send users to another domain. */
+/** Лише шляхи всередині сайту, щоб пункт меню ніколи не вів на інший домен. */
 const hrefSchema = z
   .string()
   .trim()
   .max(MENU.HREF_MAX_LENGTH)
   .regex(/^\/(?!\/)[\w\-./]*$/, 'Must be a path inside the site');
 
-/** A link needs a path; a page gets its own address from the api. */
+/** Для link потрібен шлях; page отримує власну адресу від api. */
 export const createMenuItemSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('link'),
@@ -54,7 +54,7 @@ export const updateMenuItemSchema = z.object({
   isActive: z.boolean().optional(),
 });
 
-/** Content of a page-kind menu item, as shown to the people who may open it. */
+/** Вміст пункту меню типу page, у тому вигляді, як його бачать ті, хто може його відкрити. */
 export const menuPageSchema = z.object({
   id: z.uuid(),
   title: z.string(),

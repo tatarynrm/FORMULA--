@@ -279,6 +279,7 @@ echo "TELEGRAM_WEBHOOK_SECRET=$(openssl rand -hex 24)"</code></pre></div>
     <tr><td><code>GOOGLE_CLIENT_ID</code>, <code>GOOGLE_CLIENT_SECRET</code></td><td>обидва або жодного (<a href="#google">Google</a>)</td></tr>
     <tr><td><code>TELEGRAM_*</code></td><td>порожній токен вимикає бота (<a href="#telegram">Telegram</a>)</td></tr>
     <tr><td><code>RESEND_API_KEY</code>, <code>MAIL_*</code></td><td>порожній ключ вимикає листи (<a href="#email">Пошта</a>)</td></tr>
+    <tr><td><code>BUNNY_STREAM_*</code></td><td>відеоуроки в Bunny Stream: три ключі разом або жодного (<a href="#video-bunny">Відеоуроки</a>)</td></tr>
     <tr><td><code>STORAGE_DRIVER</code>, <code>S3_*</code></td><td>де лежать файли: <code>local</code> або <code>s3</code> (<a href="#storage-choice">сховище</a>). Якщо файли вже є, спершу <a href="#storage-move">перенесіть їх</a></td></tr>
     <tr><td><code>POSTGRES_VERSION</code></td><td><code>16</code> або <code>17</code>. Задається <b>до першого запуску</b> (<a href="#pg-upgrade">оновлення версії</a>)</td></tr>
   </table></div>
@@ -419,7 +420,8 @@ bash deploy/deploy.sh --no-backup</code></pre></div>
 
 <section id="storage-choice">
   <h2>Файлове сховище: що вибрати</h2>
-  <p>Відео, PDF і картинки можна тримати на диску сервера (<code>STORAGE_DRIVER=local</code>, так за замовчуванням) або в S3-сумісному сховищі (<code>s3</code>). З S3 api тільки перевіряє, чи має учень доступ, і видає тимчасове посилання. Саме відео браузер завантажує напряму зі сховища, не через ваш сервер.</p>
+  <div class="note"><b>Що де лежить.</b> Усі <b>файли</b> (PDF, Word, Excel, картинки в питаннях і уроках, аватари) тримаються в цьому сховищі, рекомендовано в Cloudflare R2. <b>Відеоуроки</b> завантажуються в окремий сервіс <a href="#video-bunny">Bunny Stream</a>: він сам стискає відео в кілька якостей і показує його у своєму плеєрі.</div>
+  <p>Файли можна тримати на диску сервера (<code>STORAGE_DRIVER=local</code>, так за замовчуванням) або в S3-сумісному сховищі (<code>s3</code>). З S3 api тільки перевіряє, чи має учень доступ, і видає тимчасове посилання. Саме відео браузер завантажує напряму зі сховища, не через ваш сервер.</p>
   <p><b>Рекомендація: Cloudflare R2.</b> Для відеоуроків головна витрата зазвичай не зберігання, а трафік, а в R2 вихідний трафік безкоштовний. У Cloudflare також є вузол мережі в Києві; це не означає, що самі файли зберігаються в Україні.</p>
   <div class="table"><table>
     <tr><th>Сервіс</th><th>Ціна за офіційною сторінкою на 01.12.2026</th><th>Особливості</th></tr>
@@ -479,6 +481,55 @@ rclone config</code></pre></div>
   <p>Створіть два підключення: <code>r2</code> (тип S3, провайдер Cloudflare, ваші ключі та endpoint) і <code>offsite</code> (інший сервіс, бажано не той самий акаунт). Нічна копія для <code>crontab -e</code>:</p>
   <div class="code" data-where="crontab"><pre><code>0 5 * * * rclone copy r2:formula-files offsite:formula-files --immutable &gt;&gt; /home/deploy/formula-backup.log 2&gt;&amp;1</code></pre></div>
   <p><code>rclone copy</code> не видаляє файли в копії, а <code>--immutable</code> не дає перезаписати вже скопійовані. Раз на кілька місяців перевіряйте, чи файл із копії відкривається.</p>
+</section>
+
+<div class="rubric" data-rubric="Відео">Відеоуроки (Bunny Stream)</div>
+
+<section id="video-bunny">
+  <h2>Відеоуроки: Bunny Stream</h2>
+  <p>Відеолекції завантажуються <b>прямо з браузера адміністратора в Bunny Stream</b>, а не через ваш сервер. Bunny сам перетворює відео на кілька якостей (360p, 720p, 1080p), а учень дивиться його у плеєрі з вибором якості, швидкості й повним екраном. Сайт видає учню <b>тимчасове підписане посилання</b> на плеєр лише після перевірки доступу до підтеми, і воно працює кілька годин.</p>
+  <p>Приблизна вартість, орієнтуйтеся на <a href="https://bunny.net/stream/" target="_blank" rel="noopener">сторінку Bunny Stream</a>: перекодування безкоштовне, зберігання порядку $0,01 за ГБ на місяць, трафік порядку $0,005–0,01 за ГБ, мінімальний платіж $1 на місяць. Перед оплатою звірте ціни.</p>
+
+  <h3>1. Бібліотека у Bunny</h3>
+  <ol>
+    <li>Зареєструйтеся на <a href="https://bunny.net" target="_blank" rel="noopener">bunny.net</a> й поповніть баланс (достатньо $10).</li>
+    <li><b>Stream → Add Video Library</b>. Назва, наприклад, <code>formula</code>. Регіон сховища оберіть у Європі.</li>
+    <li><b>Library → API</b>: скопіюйте <b>Library ID</b> (число) і <b>API Key</b> бібліотеки (не загальний ключ акаунта).</li>
+    <li><b>Library → Security</b>:
+      <ul>
+        <li>увімкніть <b>Embed View Token Authentication</b> і скопіюйте <b>Token Authentication Key</b>. Без цього будь-хто з посиланням на відео зможе його дивитися;</li>
+        <li>у <b>Allowed Domains</b> (Allowed Referrers) додайте <code>formulachem.com.ua</code> та <code>www.formulachem.com.ua</code>, тоді плеєр не відкриється на чужих сайтах;</li>
+        <li>увімкніть <b>Block Direct URL file access</b>, щоб файли відео не відкривалися без підпису.</li>
+      </ul></li>
+    <li><b>Library → Encoding</b>: залиште якості 360p, 720p, 1080p. <b>Keep Original Files</b> можна вимкнути, щоб не платити за зберігання оригіналів.</li>
+  </ol>
+
+  <h3>2. Ключі на сервері</h3>
+  <p>Додайте три значення в <code>.env.production</code> (це секрети, у браузер вони не потрапляють) і оновіть сайт:</p>
+  <div class="code" data-where="Новий сервер · .env.production"><pre><code>BUNNY_STREAM_LIBRARY_ID=12345
+BUNNY_STREAM_API_KEY=КЛЮЧ_БІБЛІОТЕКИ
+BUNNY_STREAM_TOKEN_KEY=КЛЮЧ_ТОКЕНІВ</code></pre></div>
+  <div class="code" data-where="Новий сервер · /opt/formula"><pre><code>bash deploy/deploy.sh</code></pre></div>
+  <p>Якщо вказати лише частину ключів, api не запуститься й напише, якого не вистачає. Без жодного ключа відео, як і раніше, завантажується звичайним файлом.</p>
+
+  <h3>3. Як завантажити лекцію</h3>
+  <ol>
+    <li>Адмінка → <b>Предмети</b> → підтема → <b>Матеріали</b> → <b>Завантажити відео</b>.</li>
+    <li>Оберіть файл (MP4, MOV, WebM або MKV, до 8 ГБ). Зʼявиться смуга завантаження зі швидкістю. Файл іде частинами, тож короткий обрив мережі його не зруйнує. <b>Не закривайте вкладку</b>, поки смуга не зникне.</li>
+    <li>Далі відео має статус <b>Обробляється</b> з відсотками (кілька хвилин, залежить від довжини). Статус оновлюється сам.</li>
+    <li>Коли зʼявиться <b>Готове</b>, студенти бачать відео в підтемі. Кнопка <b>Переглянути</b> показує його так, як бачить студент.</li>
+  </ol>
+  <div class="note">Відео, що ще завантажується, обробляється або зламалося, студенти не бачать. Якщо воно зависло, видаліть його зі списку й завантажте ще раз. Видалення прибирає відео й із Bunny.</div>
+
+  <h3>Відео, завантажені раніше файлами</h3>
+  <p>Вони продовжують працювати, як і працювали (з R2 або з диска). Щоб перевести лекцію в Bunny, завантажте її заново й видаліть старий матеріал.</p>
+
+  <h3>Прибирання</h3>
+  <p>Якщо Bunny не відповів, коли видаляли підтему, відео лишається в Bunny. Раз на кілька місяців перегляньте й видаліть такі:</p>
+  <div class="code" data-where="Новий сервер"><pre><code>fc exec api node scripts/videos-cleanup.mjs
+fc exec api node scripts/videos-cleanup.mjs --apply</code></pre></div>
+  <p>Перша команда лише показує, що буде видалено, друга видаляє.</p>
+  <div class="warn"><b>Копія відео.</b> Відео в Bunny не входить у <code>deploy/backup.sh</code>. Оригінали лекцій зберігайте у себе (диск або хмара): із них відео можна завантажити знову.</div>
 </section>
 
 <!-- ───────────────────────── 6 ───────────────────────── -->
@@ -802,6 +853,8 @@ docker builder prune -f</code></pre></div>
     <tr><td>Збірка падає або сервер «зависає»</td><td>мало RAM: <a href="#firewall">swap</a></td></tr>
     <tr><td>S3: файли не завантажуються</td><td><code>fc logs api | grep -i "storage"</code>: ключі, назва бакета, endpoint, права токена</td></tr>
     <tr><td>S3: старі файли не відкриваються (помилка NoSuchKey)</td><td>файли не скопійовані: <a href="#storage-move">storage-sync</a></td></tr>
+    <tr><td>Відео не завантажується, смуга одразу зникає з помилкою</td><td>перевірте <code>BUNNY_STREAM_*</code> і <code>fc logs api | grep -i bunny</code>; відео не більше 8 ГБ</td></tr>
+    <tr><td>Відео завантажилось, але в студента порожньо або «Відео ще обробляється»</td><td>дочекайтесь статусу «Готове» в адмінці; у Bunny: Embed View Token Authentication має бути ввімкнений, а домен сайту доданий в Allowed Domains</td></tr>
     <tr><td><code>no space left on device</code></td><td><a href="#disk">місце на диску</a>, старі бекапи</td></tr>
   </table></div>
   <div class="note"><code>deploy/redeploy.sh</code> (<code>npm run redeploy</code>) призначений для старої схеми з PM2. Для Docker використовуйте <code>deploy/deploy.sh</code>.</div>
@@ -820,6 +873,7 @@ docker builder prune -f</code></pre></div>
     <label><input type="checkbox"><span>(Перенесення) репетиція пройдена, рядок із <code>hosts</code> прибраний</span></label>
     <label><input type="checkbox"><span>DNS вказує на новий сервер, сертифікат отриманий</span></label>
     <label><input type="checkbox"><span><code>deploy.sh</code> пройшов, <a href="#verify">перевірка</a> виконана</span></label>
+    <label><input type="checkbox"><span>Bunny Stream: бібліотека створена, Embed View Token Authentication увімкнений, ключі в <code>.env.production</code>, тестове відео відтворюється</span></label>
     <label><input type="checkbox"><span>Нічні бекапи й копія за межами сервера налаштовані</span></label>
     <label><input type="checkbox"><span>Відновлення з бекапу перевірене</span></label>
     <label><input type="checkbox"><span>Зовнішній моніторинг увімкнений</span></label>

@@ -20,9 +20,9 @@ type ListedCollection = Exclude<TestCollection, 'subtopic'>;
 interface TestListPageProps {
   title: string;
   collection: ListedCollection;
-  /** Bases are filtered by category only; booklets and AMPS add year and specialty. */
+  /** Бази фільтруються лише за категорією, а буклети й AMPS додатково за роком і спеціальністю. */
   filters: 'category' | 'full';
-  /** Prefix for the filter element ids (keeps ids unique and the labels linked). */
+  /** Префікс id елементів фільтра (щоб id були унікальні, а підписи пов'язані з полями). */
   idPrefix: string;
 }
 
@@ -39,7 +39,7 @@ const sortedUnique = (values: (string | null)[]): string[] =>
     a.localeCompare(b, 'uk'),
   );
 
-/** Options of the filter row, taken from the tests that exist (the api has no separate filters call for admins). */
+/** Варіанти рядка фільтрів беруться з наявних тестів (в api немає окремого запиту фільтрів для адмінів). */
 function buildOptions(tests: TestSummary[]) {
   return {
     categories: sortedUnique(tests.map((test) => test.category)),
@@ -50,7 +50,7 @@ function buildOptions(tests: TestSummary[]) {
   };
 }
 
-/** Shared layout of the bases, booklets and AMPS admin pages: title + "add test", filters, rows. */
+/** Спільна розмітка адмінських сторінок баз, буклетів і AMPS: заголовок + "додати тест", фільтри, рядки. */
 export function TestListPage({ title, collection, filters, idPrefix }: TestListPageProps) {
   const copy = t.adminContent.tests;
   const { category, year, specialty } = copy.filters;
@@ -60,7 +60,7 @@ export function TestListPage({ title, collection, filters, idPrefix }: TestListP
 
   const options = useMemo(() => buildOptions(tests ?? []), [tests]);
 
-  // A chosen value can disappear when its last test is deleted; then it counts as "all".
+  // Обране значення може зникнути, коли видалили його останній тест. Тоді вважаємо, що вибрано "усі".
   const active: FilterState = {
     category: options.categories.includes(filter.category) ? filter.category : ALL_FILTER,
     year: options.years.includes(filter.year) ? filter.year : ALL_FILTER,
@@ -123,7 +123,7 @@ export function TestListPage({ title, collection, filters, idPrefix }: TestListP
                 />
               </>
             ) : (
-              // Keeps the single filter one third wide, as in the design.
+              // Єдиний фільтр займає третину ширини, як у дизайні.
               <div className="hidden flex-[2] md:block" aria-hidden />
             )}
           </div>

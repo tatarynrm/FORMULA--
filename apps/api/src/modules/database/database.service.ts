@@ -6,15 +6,15 @@ import type { Env } from '../../config/env.js';
 
 export type QueryParams = readonly unknown[];
 
-/** Minimal query surface shared by the pool and a transaction client. */
+/** Мінімальний набір методів запитів, спільний для пулу й клієнта транзакції. */
 export interface Queryable {
   query<T extends pg.QueryResultRow>(text: string, params?: QueryParams): Promise<T[]>;
   queryOne<T extends pg.QueryResultRow>(text: string, params?: QueryParams): Promise<T | null>;
 }
 
 /**
- * Thin wrapper over a node-postgres pool. All SQL in the project is plain, parameterised
- * (`$1, $2, ...`) and lives in `*.repository.ts` files, never in controllers or services.
+ * Тонка обгортка над пулом node-postgres. Увесь SQL у проєкті простий, параметризований
+ * (`$1, $2, ...`) і живе у файлах `*.repository.ts`, ніколи в контролерах чи сервісах.
  */
 @Injectable()
 export class DatabaseService implements Queryable, OnModuleDestroy {
@@ -47,7 +47,7 @@ export class DatabaseService implements Queryable, OnModuleDestroy {
     return rows[0] ?? null;
   }
 
-  /** Runs `work` in a single transaction; rolls back if it throws. */
+  /** Виконує `work` в одній транзакції; якщо вона кидає помилку, робить rollback. */
   async transaction<T>(work: (tx: Queryable) => Promise<T>): Promise<T> {
     const client = await this.pool.connect();
 
@@ -71,7 +71,7 @@ export class DatabaseService implements Queryable, OnModuleDestroy {
     }
   }
 
-  /** Returns true when the database answers a trivial query. */
+  /** Повертає true, якщо база відповідає на найпростіший запит. */
   async ping(): Promise<boolean> {
     try {
       await this.pool.query('SELECT 1');

@@ -7,7 +7,7 @@ import { CurrentUser } from '../auth/current-user.decorator.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { ProgressService } from './progress.service.js';
 
-/** Numbers for the student's home screen. */
+/** Цифри для головного екрана студента. */
 @ApiTags('progress')
 @ApiCookieAuth(AUTH_COOKIES.ACCESS)
 @UseGuards(JwtAuthGuard)

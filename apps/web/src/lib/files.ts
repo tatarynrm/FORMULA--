@@ -1,16 +1,16 @@
 import { env } from './env';
 
 /**
- * Address of an uploaded file (avatar, question image, video, document). The api checks the
- * session cookie on every request, so this works in `<img>`, `<video>` and links.
+ * Адреса завантаженого файлу (аватар, картинка питання, відео, документ). Api перевіряє
+ * session cookie на кожен запит, тож це працює в `<img>`, `<video>` і посиланнях.
  */
 export function fileUrl(fileId: string): string {
   return `${env.NEXT_PUBLIC_API_URL}/files/${fileId}`;
 }
 
 /**
- * Address of the profile picture shown with a PUBLISHED testimonial. Anyone may open it, so it
- * works on the landing page for visitors who are not signed in.
+ * Адреса фото профілю, яке показується з ОПУБЛІКОВАНИМ відгуком. Відкрити його може будь-хто,
+ * тож на лендингу воно працює і для відвідувачів без входу.
  */
 export function testimonialAvatarUrl(testimonialId: string): string {
   return `${env.NEXT_PUBLIC_API_URL}/testimonials/${testimonialId}/avatar`;

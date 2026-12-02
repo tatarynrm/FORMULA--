@@ -5,7 +5,7 @@ import { ApiCookieAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { SectionGuard, SECTION_KEY, SUPERADMIN_KEY } from './section.guard.js';
 
-/** Admin route that needs the given section (superadmins always pass). Replaces `@Roles('admin')`. */
+/** Admin-маршрут, якому потрібен вказаний розділ (superadmin проходять завжди). Замінює `@Roles('admin')`. */
 export const AdminSection = (sectionKey: string) =>
   applyDecorators(
     SetMetadata(SECTION_KEY, sectionKey),
@@ -13,7 +13,7 @@ export const AdminSection = (sectionKey: string) =>
     ApiCookieAuth(AUTH_COOKIES.ACCESS),
   );
 
-/** Admin route for superadmins only (team and menu management). */
+/** Admin-маршрут лише для superadmin (керування командою та меню). */
 export const SuperadminOnly = () =>
   applyDecorators(
     SetMetadata(SUPERADMIN_KEY, true),

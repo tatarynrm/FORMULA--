@@ -1,4 +1,4 @@
-// The S3 bucket for the maintenance scripts, configured by the same S3_* variables as the api.
+// S3 bucket для скриптів обслуговування, налаштовується тими самими змінними S3_*, що й api.
 import { createReadStream, createWriteStream } from 'node:fs';
 import { mkdir, rename } from 'node:fs/promises';
 import { dirname } from 'node:path';
@@ -37,7 +37,7 @@ export function openBucket() {
   return {
     name,
 
-    /** Every object: key -> { size, modifiedAt }. */
+    /** Усі об'єкти: ключ -> { size, modifiedAt }. */
     async list() {
       const objects = new Map();
       let token;
@@ -62,7 +62,7 @@ export function openBucket() {
       }).done();
     },
 
-    /** Writes to a temporary name first, so a broken download never looks like the file. */
+    /** Спершу пише у тимчасове ім'я, щоб обірване завантаження ніколи не виглядало як готовий файл. */
     async download(key, path) {
       const object = await client.send(new GetObjectCommand({ Bucket: name, Key: key }));
       await mkdir(dirname(path), { recursive: true });

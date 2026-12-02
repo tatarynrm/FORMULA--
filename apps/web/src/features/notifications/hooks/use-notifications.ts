@@ -20,10 +20,10 @@ import {
   updateLists,
 } from './query-keys';
 
-/** The live stream normally keeps the numbers fresh; this is the fallback when it is down. */
+/** Живий потік зазвичай тримає цифри свіжими; це запасний варіант, коли він не працює. */
 const SUMMARY_REFRESH_MS = 60_000;
 
-/** Unread count and, for admins, the queues they may handle. */
+/** Кількість непрочитаних і, для адмінів, черги, які вони можуть обробляти. */
 export function useNotificationSummary() {
   return useQuery({
     queryKey: notificationKeys.summary,
@@ -35,14 +35,14 @@ export function useNotificationSummary() {
 }
 
 interface NotificationsListOptions {
-  /** Only the unread ones (the api filters; this list has its own cache). */
+  /** Лише непрочитані (фільтрує api; цей список має власний кеш). */
   unreadOnly?: boolean;
-  /** At most this many items (the bell shows the head of the list). */
+  /** Не більше стількох елементів (дзвіночок показує початок списку). */
   limit?: number;
   enabled?: boolean;
 }
 
-/** The feed, newest first, page by page. The bell and the feed page share the cache per filter. */
+/** Стрічка, нові першими, сторінка за сторінкою. Дзвіночок і сторінка стрічки ділять кеш на кожен фільтр. */
 export function useNotificationsList({
   unreadOnly = false,
   limit,
@@ -77,7 +77,7 @@ export function useNotificationsList({
   };
 }
 
-/** Marks one notification read. The row and the badge update at once; a failure reloads both. */
+/** Позначає одне сповіщення прочитаним. Рядок і значок оновлюються відразу; при помилці обидва перезавантажуються. */
 export function useMarkRead() {
   const queryClient = useQueryClient();
 
@@ -112,10 +112,10 @@ export function useMarkAllRead() {
 }
 
 /**
- * Feeds the live stream into the caches: a new notification lands at the top of every loaded list
- * and sets the badge, a read in another tab updates the badge, a refresh reloads everything.
- * Mounted by the bell; every handler is idempotent, because the desktop and the mobile bell are
- * both in the DOM.
+ * Подає живий потік у кеші: нове сповіщення потрапляє нагору кожного завантаженого списку
+ * і виставляє значок, прочитання в іншій вкладці оновлює значок, refresh перезавантажує все.
+ * Монтується дзвіночком; кожен обробник ідемпотентний, бо в DOM є і десктопний,
+ * і мобільний дзвіночок.
  */
 export function useNotificationsRealtime(): void {
   const queryClient = useQueryClient();
@@ -123,8 +123,8 @@ export function useNotificationsRealtime(): void {
   useRealtimeEvent('notification', ({ notification, unread }) => {
     updateLists(queryClient, (data) => {
       if (data.pages.length === 0) return data;
-      // The api may refresh an existing entry instead of adding one (one entry per chat), so a
-      // known id moves to the top rather than appearing twice.
+      // api може оновити наявний запис замість додати новий (один запис на чат), тож
+      // відомий id піднімається нагору, а не з'являється двічі.
       const known = data.pages.some((page) =>
         page.items.some((item) => item.id === notification.id),
       );
@@ -151,7 +151,7 @@ export function useNotificationsRealtime(): void {
 
   useRealtimeEvent('notifications.read', ({ unread }) => {
     setUnreadCount(queryClient, unread);
-    // Something was read elsewhere (another tab, or the chat page); the rows must follow.
+    // Щось прочитали деінде (інша вкладка або сторінка чату); рядки мають за цим піти.
     void queryClient.invalidateQueries({ queryKey: notificationKeys.lists });
   });
 
@@ -159,7 +159,7 @@ export function useNotificationsRealtime(): void {
     void invalidateNotifications(queryClient);
   });
 
-  // Events sent while the stream was down are lost, so a reconnect asks the api again.
+  // Події, надіслані, поки потік не працював, губляться, тому при перепідключенні питаємо api знову.
   const connected = useRealtimeConnected();
   const wasConnected = useRef(connected);
   useEffect(() => {

@@ -60,7 +60,7 @@ export class MessengersRepository {
     return row ? toAccount(row) : null;
   }
 
-  /** The account a notification may be sent to: the phone was shared and notifications are on. */
+  /** Акаунт, якому можна надіслати сповіщення: телефоном поділились і сповіщення увімкнені. */
   async findDeliverable(userId: string, provider: MessengerBot): Promise<MessengerAccount | null> {
     const row = await this.database.queryOne<AccountRow>(
       `${SELECT}
@@ -71,9 +71,9 @@ export class MessengersRepository {
     return row ? toAccount(row) : null;
   }
 
-  // ---- One-time links ----
+  // ---- Одноразові посилання ----
 
-  /** Replaces the user's previous links by a new one and sweeps the expired ones. */
+  /** Замінює попередні посилання користувача новим і прибирає прострочені. */
   async createToken(
     userId: string,
     provider: MessengerBot,
@@ -96,7 +96,7 @@ export class MessengersRepository {
     });
   }
 
-  /** Uses a link up: returns the user it was made for, or `null` when it is unknown or expired. */
+  /** Використовує посилання: повертає користувача, для якого воно створене, або `null`, якщо воно невідоме чи прострочене. */
   async consumeToken(provider: MessengerBot, tokenHash: string): Promise<string | null> {
     const row = await this.database.queryOne<{ user_id: string }>(
       `DELETE FROM messenger_link_tokens
@@ -107,11 +107,11 @@ export class MessengersRepository {
     return row?.user_id ?? null;
   }
 
-  // ---- Accounts ----
+  // ---- Акаунти ----
 
   /**
-   * Ties a person in the messenger to a user. The phone starts unverified: the bot asks for it
-   * next. A user who connects another person (another Telegram) replaces the earlier one.
+   * Прив'язує людину в месенджері до користувача. Телефон спершу непідтверджений: бот просить його
+   * далі. Користувач, який підключає іншу людину (інший Telegram), замінює попередню.
    */
   async connect(
     userId: string,

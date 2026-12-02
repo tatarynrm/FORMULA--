@@ -38,7 +38,7 @@ interface EditTestimonialDialogProps {
   onClose: () => void;
 }
 
-/** Fix the wording or the signature of a testimonial; it can be published in the same step. */
+/** Виправити формулювання чи підпис відгуку; його можна опублікувати тим самим кроком. */
 export function EditTestimonialDialog({ testimonial, onClose }: EditTestimonialDialogProps) {
   const copy = t.testimonials.admin.edit;
   const update = useUpdateTestimonial();
@@ -68,7 +68,7 @@ export function EditTestimonialDialog({ testimonial, onClose }: EditTestimonialD
             surname: values.surname,
             text: values.text,
             rating: values.rating,
-            // Empty keeps the email (an old testimonial may have none); an empty phone removes it.
+            // Порожнє лишає email (у старого відгуку його може не бути); порожній телефон прибирає його.
             ...(values.email ? { email: values.email } : {}),
             phone: values.phone === '' ? null : values.phone,
             ...(publish ? { status: 'approved' as const } : {}),

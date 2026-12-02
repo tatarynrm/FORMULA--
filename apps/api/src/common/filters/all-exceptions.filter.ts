@@ -40,7 +40,7 @@ function isDetails(value: unknown): value is ApiErrorDetail[] {
   return Array.isArray(value);
 }
 
-/** Converts every thrown value into the shared `ApiErrorResponse` format. */
+/** Перетворює кожне викинуте значення на спільний формат `ApiErrorResponse`. */
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
   private readonly logger = new Logger(AllExceptionsFilter.name);

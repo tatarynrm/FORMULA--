@@ -14,13 +14,13 @@ import { findConversation, upsertConversation } from '../utils/conversation-cach
 import { appendMessage, markRead, setConversation } from '../utils/thread-cache';
 import { chatKeys } from './chat-keys';
 
-/** The stream must be down this long before the thread says it is reconnecting. */
+/** Стрім має бути недоступний стільки часу, перш ніж тред покаже, що перепідключається. */
 const RECONNECT_NOTICE_MS = 5000;
 
 /**
- * Applies the pushed events to the cached thread of `scope`: new messages (deduplicated, an
- * optimistic row of ours replaced), read receipts and status changes. After the stream was down
- * the thread is fetched again, so nothing pushed in the meantime is missed.
+ * Застосовує надіслані події до закешованого треду для `scope`: нові повідомлення (без дублів, наш
+ * оптимістичний рядок замінюється), підтвердження прочитання і зміни статусу. Після простою стріму
+ * тред запитується знову, щоб не пропустити нічого, що надійшло за цей час.
  */
 export function useThreadRealtime(scope: ThreadScope): void {
   const queryClient = useQueryClient();
@@ -43,7 +43,7 @@ export function useThreadRealtime(scope: ThreadScope): void {
   useRealtimeEvent('chat.read', ({ conversationId, readerRole, readAt }) => {
     patch((data) => {
       if (data.conversation.id !== conversationId) return data;
-      // The other side read ours; or this side (another tab, a colleague) read theirs.
+      // Інша сторона прочитала наші; або ця сторона (інша вкладка, колега) прочитала їхні.
       const role = readerRole === scope.side ? otherRole(scope) : scope.side;
       return markRead(data, role, readAt);
     });
@@ -67,25 +67,25 @@ export function useThreadRealtime(scope: ThreadScope): void {
 
 const otherRole = (scope: ThreadScope) => (scope.side === 'student' ? 'support' : 'student');
 
-/** How the unread badge of a row changes with a pushed message. */
+/** Як змінюється бейдж непрочитаних у рядку від надісланого повідомлення. */
 function unreadAfter(
   message: ChatMessage,
   pushed: ChatConversation,
   previous: ChatConversation | undefined,
 ): number {
-  // A student message is unread for the team until an admin opens the thread. The pushed copy
-  // may already count it; if it does not, count it here.
+  // Повідомлення студента непрочитане для команди, доки адмін не відкриє тред. Надіслана копія
+  // може його вже враховувати; якщо ні, рахуємо тут.
   if (message.senderRole === 'student') {
     return Math.max(pushed.unreadCount, (previous?.unreadCount ?? 0) + 1);
   }
-  // A reply from the team does not change how many student messages wait.
+  // Відповідь команди не змінює кількість студентських повідомлень, що чекають.
   return previous?.unreadCount ?? pushed.unreadCount;
 }
 
 /**
- * Keeps the admin inbox list live: a new message moves its conversation to the top with an
- * unread badge, a status change moves it between "open" and "closed". The lists are re-fetched
- * in the background as well, so the server order always wins in the end.
+ * Тримає список вхідних адміна живим: нове повідомлення піднімає свою розмову нагору з
+ * бейджем непрочитаного, зміна статусу переносить її між "відкриті" і "закриті". Списки також
+ * перезапитуються у фоні, тож порядок із сервера зрештою завжди перемагає.
  */
 export function useInboxRealtime(): void {
   const queryClient = useQueryClient();
@@ -112,7 +112,7 @@ export function useInboxRealtime(): void {
   });
 
   useRealtimeEvent('chat.read', ({ conversationId, readerRole }) => {
-    // Someone from the team (this tab or another) read the student's messages.
+    // Хтось із команди (ця вкладка чи інша) прочитав повідомлення студента.
     if (readerRole !== 'support') return;
     upsertRead(queryClient, conversationId);
   });
@@ -122,7 +122,7 @@ export function useInboxRealtime(): void {
   useEffect(() => {
     if (connected && !wasConnected.current) refresh();
     wasConnected.current = connected;
-    // `refresh` only depends on the stable query client.
+    // `refresh` залежить лише від стабільного query client.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [connected]);
 }
@@ -135,8 +135,8 @@ function upsertRead(queryClient: ReturnType<typeof useQueryClient>, conversation
 }
 
 /**
- * True once the live stream has been down for a few seconds (short gaps during reconnects are
- * normal and not worth a banner).
+ * True, коли живий стрім не працює кілька секунд (короткі розриви при перепідключеннях це
+ * норма і банера не варті).
  */
 export function useReconnecting(): boolean {
   const connected = useRealtimeConnected();

@@ -27,7 +27,7 @@ import {
 } from './dto/menu.dto.js';
 import { MenuService } from './menu.service.js';
 
-/** Navigation of the signed-in user (student cabinet or admin panel). */
+/** Навігація користувача, що увійшов (кабінет студента або адмін-панель). */
 @ApiTags('menu')
 @ApiCookieAuth(AUTH_COOKIES.ACCESS)
 @UseGuards(JwtAuthGuard)
@@ -51,7 +51,7 @@ export class MenuController {
   }
 }
 
-/** Menu editor, superadmin only. */
+/** Редактор меню, лише для superadmin. */
 @ApiTags('admin')
 @SuperadminOnly()
 @Controller('admin/menu')

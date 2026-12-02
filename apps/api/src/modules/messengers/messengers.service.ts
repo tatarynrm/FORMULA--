@@ -26,16 +26,16 @@ import type {
 } from './messenger.types.js';
 import { MessengersRepository } from './messengers.repository.js';
 
-/** The token is a secret: only its hash is stored, so a leaked table cannot connect anyone. */
+/** Token це секрет: зберігається лише його хеш, тож витік таблиці нікого не підключить. */
 function hashToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');
 }
 
 /**
- * Connecting a messenger bot to an account. Two sides use it: the website (the signed-in person
- * asks for a link, looks at the status, switches notifications or disconnects) and the bot itself
- * (it receives the link, then the phone number). Everything provider-specific stays in the
- * provider; this service works for every messenger.
+ * Підключення бота месенджера до акаунта. Користуються дві сторони: сайт (людина, що увійшла,
+ * просить посилання, дивиться статус, вмикає сповіщення чи відключає) і сам бот
+ * (отримує посилання, потім номер телефону). Усе специфічне для провайдера лишається в
+ * провайдері; цей сервіс працює для будь-якого месенджера.
  */
 @Injectable()
 export class MessengersService {
@@ -46,14 +46,14 @@ export class MessengersService {
     private readonly profile: ProfileService,
   ) {}
 
-  // ---- The website side ----
+  // ---- Бік сайту ----
 
   async getStatus(userId: string, providerName: string): Promise<MessengerBotStatus> {
     const provider = this.requireProvider(providerName);
     return this.statusOf(provider, await this.repository.findByUser(userId, provider.name));
   }
 
-  /** A one-time address that opens the bot with the token; the bot then ties the chat to the account. */
+  /** Одноразова адреса, що відкриває бота з token; потім бот прив'язує чат до акаунта. */
   async createLink(userId: string, providerName: string): Promise<MessengerBotLink> {
     const provider = this.requireProvider(providerName);
     if (!provider.configured || !provider.botUsername()) {
@@ -112,9 +112,9 @@ export class MessengersService {
     return this.statusOf(provider, { ...account, notificationsEnabled: enabled });
   }
 
-  // ---- The bot side ----
+  // ---- Бік бота ----
 
-  /** The person in the messenger presented a connection link. */
+  /** Людина в месенджері показала посилання для підключення. */
   async acceptLinkToken(
     provider: MessengerBot,
     token: string,
@@ -123,7 +123,7 @@ export class MessengersService {
     const userId = await this.repository.consumeToken(provider, hashToken(token));
     if (!userId) return { ok: false, reason: 'invalid' };
 
-    // One person in a messenger belongs to one account.
+    // Одна людина в месенджері належить одному акаунту.
     const taken = await this.repository.findByExternal(provider, person.externalId);
     if (taken && taken.userId !== userId) return { ok: false, reason: 'taken' };
 
@@ -137,13 +137,13 @@ export class MessengersService {
   }
 
   /**
-   * The person shared their own number in the bot: the link is complete and notifications start.
-   * A Ukrainian number also fills the phone of the profile when that is empty.
+   * Людина поділилась у боті власним номером: підключення завершене, сповіщення починаються.
+   * Український номер також заповнює телефон профілю, якщо той порожній.
    */
   async confirmPhone(account: MessengerAccount, rawPhone: string): Promise<MessengerAccount> {
     const digits = rawPhone.replace(/\D/g, '');
     const ukrainian = normalizeUkrainianPhone(digits);
-    // A foreign number is kept in the international form.
+    // Іноземний номер зберігається в міжнародному форматі.
     const phone = ukrainian ?? `+${digits}`;
 
     const confirmed = (await this.repository.confirmPhone(account.id, phone)) ?? account;
@@ -163,12 +163,12 @@ export class MessengersService {
     this.announce(account.userId, account.provider);
   }
 
-  /** The person stopped the bot: it must not keep writing, and the site shows it. */
+  /** Людина зупинила бота: він не повинен далі писати, а сайт це показує. */
   async markBlocked(account: MessengerAccount): Promise<void> {
     await this.setNotificationsFor(account, false);
   }
 
-  // ---- helpers ----
+  // ---- допоміжне ----
 
   private requireProvider(name: string): MessengerProvider {
     const provider = this.registry.get(name);
@@ -193,7 +193,7 @@ export class MessengersService {
     };
   }
 
-  /** Every open tab of this user reloads the status of the bot. */
+  /** Кожна відкрита вкладка цього користувача перезавантажує статус бота. */
   private announce(userId: string, provider: MessengerBot): void {
     this.realtime.publishToUser(userId, { type: 'messenger.updated', provider });
   }

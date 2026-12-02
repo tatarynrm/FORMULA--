@@ -45,7 +45,7 @@ import {
 
 const UUID = new ParseUUIDPipe();
 
-/** Subjects, topics, subtopics and their materials. Needs the `subjects` section. */
+/** Предмети, теми, підтеми та їхні матеріали. Потрібна секція `subjects`. */
 @ApiTags('admin')
 @AdminSection('subjects')
 @Controller('admin')
@@ -201,7 +201,7 @@ export class CatalogAdminController {
   }
 }
 
-/** Which subtopics a student can open. Needs the `students` section. */
+/** Які підтеми студент може відкрити. Потрібна секція `students`. */
 @ApiTags('admin')
 @AdminSection('students')
 @Controller('admin')
@@ -276,7 +276,7 @@ export class AccessGrantsController {
   }
 }
 
-/** The catalog as a student sees it: published content only, locked where there is no access. */
+/** Каталог очима студента: лише опублікований контент, а де немає доступу, там замкнено. */
 @ApiTags('catalog')
 @ApiCookieAuth(AUTH_COOKIES.ACCESS)
 @UseGuards(JwtAuthGuard)

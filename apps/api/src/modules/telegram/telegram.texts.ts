@@ -1,14 +1,14 @@
-/** What the bot says. Ukrainian, plain text (no markup: names and titles come from people). */
+/** Що каже бот. Українською, простий текст (без розмітки: імена й заголовки приходять від людей). */
 
 export const SHARE_PHONE_BUTTON = '📱 Поділитися номером телефону';
 
 export const TELEGRAM_TEXTS = {
-  /** After the person opened the bot with a connection link. */
+  /** Після того, як людина відкрила бота за посиланням для підключення. */
   askPhone:
     'Вітаю! Це бот Formula 👋\n\n' +
     'Щоб завершити підключення, потрібно поділитися своїм номером телефону: це обов’язково. ' +
     'Натисніть кнопку «Поділитися номером телефону» внизу екрана.',
-  /** The person writes something while the phone is still missing. */
+  /** Людина щось пише, поки телефону ще немає. */
   needPhone:
     'Для підключення потрібен ваш номер телефону. Натисніть кнопку «Поділитися номером телефону» внизу екрана.',
   notYourNumber:
@@ -34,12 +34,12 @@ export const TELEGRAM_TEXTS = {
     '/stop — вимкнути сповіщення\n' +
     '/help — ця підказка\n\n' +
     `Профіль на сайті: ${profileUrl}`,
-  /** Sent when the person disconnects Telegram on the site. */
+  /** Надсилається, коли людина відключає Telegram на сайті. */
   unlinked:
     'Telegram відключено від акаунту Formula. Щоб підключити знову, відкрийте профіль на сайті.',
 } as const;
 
-/** The commands of the menu next to the message box in Telegram. */
+/** Команди меню біля поля повідомлення в Telegram. */
 export const TELEGRAM_COMMANDS = [
   { command: 'start', description: 'Підключити акаунт Formula' },
   { command: 'stop', description: 'Вимкнути сповіщення' },

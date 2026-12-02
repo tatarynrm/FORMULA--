@@ -11,7 +11,7 @@ import { t } from '@/locales';
 const PLAY_CLASS =
   'bg-primary hover:bg-primary-hover flex items-center justify-center rounded-full p-5 transition-colors';
 
-/** Opens the video of the lesson; without a link it is only a part of the picture. */
+/** Відкриває відео уроку; без посилання це лише частина картинки. */
 function PlayButton({ videoUrl, title }: { videoUrl: string; title: string }) {
   const label = `${t.landing.trialLessons.play}: ${title}`;
   const icon = <Image src="/landing/icon-play.svg" alt="" width={24} height={24} unoptimized />;

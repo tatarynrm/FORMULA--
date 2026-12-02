@@ -8,39 +8,39 @@ import type {
 
 import type { ThreadEndpoints } from '../api/chat-api';
 
-/** An optimistic message is `sending` until the api answers; `failed` offers a retry. */
+/** Оптимістичне повідомлення має стан `sending`, поки api не відповість; `failed` дає змогу повторити. */
 export type SendState = 'sending' | 'failed';
 
 /**
- * A message on screen: one from the api, or one of ours that is still on its way. The latter
- * carries a `localId` (also used as `id` until the server message replaces it) and a `state`.
+ * Повідомлення на екрані: або з api, або наше, яке ще в дорозі. Друге має `localId` (він же `id`,
+ * поки його не замінить повідомлення з сервера) і `state`.
  */
 export interface ThreadMessage extends ChatMessage {
   localId?: string;
   state?: SendState;
 }
 
-/** A system row in the timeline: the conversation was closed or opened again. */
+/** Системний рядок у стрічці: розмову закрили або відкрили знову. */
 export interface StatusNotice {
   id: string;
   status: ChatStatus;
-  /** When it happened; the row is sorted among the messages by it. */
+  /** Коли це сталося; за цим часом рядок сортується серед повідомлень. */
   at: string;
 }
 
-/** What the thread query holds: the api answer plus client-only state (optimistic rows, notices). */
+/** Що тримає запит треду: відповідь api плюс стан лише на клієнті (оптимістичні рядки, сповіщення). */
 export interface ThreadData {
   conversation: ChatConversation;
-  /** Oldest first. */
+  /** Спершу найстаріші. */
   messages: ThreadMessage[];
-  /** Older messages exist before the first one. */
+  /** Перед першим є старіші повідомлення. */
   hasMore: boolean;
   notices: StatusNotice[];
 }
 
 /**
- * Which thread a component works with: the student's own one or an admin's view of a
- * conversation. `side` says which messages are "ours" (shown on the right).
+ * З яким тредом працює компонент: власним тредом студента або адмінським переглядом розмови.
+ * `side` каже, які повідомлення "наші" (показуються праворуч).
  */
 export interface ThreadScope {
   side: ChatSenderRole;
@@ -48,7 +48,7 @@ export interface ThreadScope {
   endpoints: ThreadEndpoints;
 }
 
-/** Filters of the admin inbox list (the page number is handled by the infinite query). */
+/** Фільтри списку вхідних в адмінці (номер сторінки веде infinite query). */
 export interface ConversationListFilter {
   status: ChatStatus;
   q: string;

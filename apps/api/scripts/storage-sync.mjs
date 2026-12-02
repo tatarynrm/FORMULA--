@@ -1,12 +1,12 @@
-// Moves the uploaded files between the server folder and the S3 bucket, following the `files`
-// table. Safe to run again and again: files that are already there with the right size are skipped.
-// Nothing is ever deleted.
+// Переносить завантажені файли між текою на сервері та S3 bucket за таблицею `files`.
+// Можна запускати знову й знову: файли, що вже на місці з правильним розміром, пропускаються.
+// Нічого не видаляється.
 //
-//   node scripts/storage-sync.mjs              folder -> bucket (before STORAGE_DRIVER=s3)
-//   node scripts/storage-sync.mjs --check      only report what the bucket is missing
-//   node scripts/storage-sync.mjs --download   bucket -> folder (to go back to local storage)
+//   node scripts/storage-sync.mjs              тека -> bucket (перед STORAGE_DRIVER=s3)
+//   node scripts/storage-sync.mjs --check      лише показати, чого бракує в bucket
+//   node scripts/storage-sync.mjs --download   bucket -> тека (щоб повернутися до локального сховища)
 //
-// In Docker:  docker compose -f docker-compose.prod.yml --env-file .env.production \
+// У Docker:  docker compose -f docker-compose.prod.yml --env-file .env.production \
 //               run --rm --no-deps api node scripts/storage-sync.mjs
 import { stat } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
@@ -89,7 +89,7 @@ try {
     }
   }
 
-  // Ask the bucket again instead of trusting that every upload arrived complete.
+  // Питаємо bucket ще раз, а не вважаємо, що кожне завантаження дійшло повністю.
   if (!check && !download && copied > 0) {
     const after = await bucket.list();
     for (const row of rows) {

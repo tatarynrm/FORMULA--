@@ -44,10 +44,10 @@ interface StudentRow {
   total: string;
 }
 
-/** Everything the list and the detail page show about a student, without the live online flag. */
+/** Усе, що список і сторінка студента показують про нього, без живого прапорця онлайну. */
 export type StudentBase = Omit<StudentListItem, 'presence'> & { lastSeenAt: Date | null };
 
-/** How the "online only" filter is narrowed: by the ids Redis knows, or by the stored time. */
+/** Як звужується фільтр "лише онлайн": за id, які знає Redis, або за збереженим часом. */
 export type OnlineFilter = { ids: string[] } | { since: Date } | null;
 
 const SELECT_STUDENT = `
@@ -159,7 +159,7 @@ export class StudentsRepository {
     return row ? toBase(row) : null;
   }
 
-  /** Deletes a student (never an admin); every attempt, grant and session goes with the account. */
+  /** Видаляє студента (але не адміна); усі спроби, доступи й сесії зникають разом з акаунтом. */
   async delete(id: string): Promise<boolean> {
     const rows = await this.database.query(
       `DELETE FROM users u WHERE u.id = $1 AND NOT EXISTS (SELECT 1 FROM admins a WHERE a.user_id = u.id)

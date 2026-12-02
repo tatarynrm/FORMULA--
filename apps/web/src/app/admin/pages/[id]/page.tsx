@@ -5,7 +5,7 @@ import { t } from '@/locales';
 
 export const metadata: Metadata = { title: t.menuPage.documentTitle };
 
-/** A page the superadmin added to the admin menu. */
+/** Сторінка, яку суперадмін додав до меню адмінки. */
 export default async function AdminCustomPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   return <MenuPageView itemId={id} />;

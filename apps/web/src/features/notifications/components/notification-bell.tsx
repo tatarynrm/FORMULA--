@@ -20,7 +20,7 @@ import { useUnreadTitle } from '../hooks/use-unread-title';
 import { formatBadge } from '../utils/notification-meta';
 import { NotificationList } from './notification-list';
 
-/** How many of the latest notifications the popover shows; the rest is on the feed page. */
+/** Скільки останніх сповіщень показує popover; решта на сторінці стрічки. */
 const POPOVER_LIMIT = 8;
 
 interface NotificationBellProps {
@@ -28,8 +28,8 @@ interface NotificationBellProps {
 }
 
 /**
- * The bell with the unread badge and its popover. Also the one place that wires the live stream
- * into the notification caches and mirrors the unread count into the document title.
+ * Дзвіночок зі значком непрочитаних і його popover. Також єдине місце, яке підключає живий потік
+ * до кешів сповіщень і віддзеркалює кількість непрочитаних у заголовку документа.
  */
 export function NotificationBell({ className }: NotificationBellProps) {
   const copy = t.notifications;

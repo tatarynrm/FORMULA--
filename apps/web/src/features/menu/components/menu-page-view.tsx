@@ -8,8 +8,8 @@ import { t } from '@/locales';
 import { useMenuPage } from '../hooks/use-menu';
 
 /**
- * A page that the superadmin added to a menu: a title and a text written in the rich text editor.
- * The api only returns it to people who may open that menu item.
+ * Сторінка, яку суперадмін додав до меню: заголовок і текст із rich text редактора.
+ * api віддає її лише тим, кому дозволено відкривати цей пункт меню.
  */
 export function MenuPageView({ itemId }: { itemId: string }) {
   const { data: page, isPending, isError } = useMenuPage(itemId);

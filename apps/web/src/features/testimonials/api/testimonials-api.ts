@@ -11,7 +11,7 @@ import type {
 
 import { apiFetch, apiFetchPage } from '@/lib/api-client';
 
-/** Public side: the published testimonials and leaving one. */
+/** Публічна частина: опубліковані відгуки й залишення відгуку. */
 export const testimonialsApi = {
   listPublic: () => apiFetch<PublicTestimonial[]>('/testimonials'),
 
@@ -21,7 +21,7 @@ export const testimonialsApi = {
   mine: () => apiFetch<MyTestimonial[]>('/testimonials/mine'),
 };
 
-/** Moderation (the `testimonials` section). */
+/** Модерація (розділ `testimonials`). */
 export const adminTestimonialsApi = {
   list: (status: TestimonialStatus, page: number, limit: number) =>
     apiFetchPage<AdminTestimonial>(

@@ -9,8 +9,8 @@ import { t } from '@/locales';
 import { LEARNING_ROUTES } from '../../utils/paths';
 
 /**
- * One subtopic of a topic. An open one is a link to its page. A locked one explains why it is locked
- * (subtopics are opened by an admin for now) and is not clickable.
+ * Одна підтема теми. Відкрита це посилання на її сторінку. Заблокована пояснює, чому вона
+ * заблокована (поки що підтеми відкриває адмін), і не клікається.
  */
 export function SubtopicRow({ subtopic }: { subtopic: StudentSubtopicSummary }) {
   const common = t.learning.common;

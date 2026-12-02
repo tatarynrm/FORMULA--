@@ -1,6 +1,6 @@
 const POSTGRES_UNIQUE_VIOLATION = '23505';
 
-/** True when `error` is a PostgreSQL unique-constraint violation. */
+/** True, коли `error` це порушення унікального обмеження PostgreSQL. */
 export function isUniqueViolation(error: unknown): boolean {
   return (
     typeof error === 'object' &&

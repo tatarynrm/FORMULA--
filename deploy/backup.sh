@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Backs up the database AND the uploaded files (without the files the database points at nothing).
+# Бекапить базу І завантажені файли (без файлів записи в базі вказують у нікуди).
 #
 #   bash deploy/backup.sh
 #   BACKUP_DIR=/opt/backups KEEP_DAYS=30 bash deploy/backup.sh
 #
-# Cron, every night at 03:00 (crontab -e):
+# Cron, щоночі о 03:00 (crontab -e):
 #   0 3 * * * cd /opt/formula && bash deploy/backup.sh >> /var/log/formula-backup.log 2>&1
 #
-# Copies on the same server do not survive a lost server: also send them somewhere else.
+# Копії на тому самому сервері не переживуть втрату сервера: надсилай їх ще кудись.
 set -euo pipefail
 # shellcheck source=deploy/lib.sh
 . "$(dirname "$0")/lib.sh"
@@ -18,13 +18,13 @@ BACKUP_DIR="${BACKUP_DIR:-./backups}"
 KEEP_DAYS="${KEEP_DAYS:-14}"
 STAMP="$(date +%F_%H%M%S)"
 
-# Backups hold personal data: readable by the owner only.
+# Бекапи містять персональні дані: читати може лише власник.
 umask 077
 mkdir -p "$BACKUP_DIR"
 
 DB_FILE="$BACKUP_DIR/db-$STAMP.sql.gz"
 FILES_FILE="$BACKUP_DIR/uploads-$STAMP.tar.gz"
-# A half written archive must never look like a good backup.
+# Недописаний архів не має виглядати як нормальний бекап.
 trap 'rm -f "$DB_FILE.part" "$FILES_FILE.part"' EXIT
 
 compose exec -T postgres pg_dump -U formula --no-owner --no-privileges formula |

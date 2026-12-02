@@ -16,7 +16,7 @@ import { AdminPageHeader } from './admin-page-header';
 import { ErrorNotice } from './error-notice';
 import { StatusBadge } from './status-badge';
 
-/** Root of the admin panel: every subject with its status and number of topics. */
+/** Корінь адмінки: кожен предмет зі статусом і кількістю тем. */
 export function SubjectsList() {
   const copy = t.adminContent.subjects;
   const { title, add, manageTopics } = t.admin.subjects;

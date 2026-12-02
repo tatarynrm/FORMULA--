@@ -13,10 +13,10 @@ import { t } from '@/locales';
 
 import { useMarkRead, useNotificationsList } from '../hooks/use-notifications';
 
-/** A timed test is running: the celebration waits until the student leaves it (the bell still lights up). */
+/** Іде тест на час: святкове вікно чекає, поки студент його покине (дзвіночок усе одно світиться). */
 const ATTEMPT_IN_PROGRESS = /^\/cabinet\/attempts\/[^/]+\/?$/;
 
-/** How many names the "several modules at once" list shows before it says "and N more". */
+/** Скільки назв показує список "кілька модулів одразу", перш ніж написати "і ще N". */
 const LISTED_NAMES = 4;
 
 const CONFETTI_TONES = [
@@ -27,8 +27,8 @@ const CONFETTI_TONES = [
   'bg-accent-blue/55',
 ] as const;
 
-// A fixed burst (golden-angle spread, no randomness), so every render and every student sees the
-// same pretty picture and the component stays pure.
+// Фіксований вибух (розкид за золотим кутом, без випадковості), тож кожен рендер і кожен студент бачить
+// ту саму гарну картинку, а компонент лишається чистим.
 const CONFETTI = Array.from({ length: 28 }, (_, index) => {
   const angle = index * 2.399963;
   const reach = 64 + ((index * 37) % 72);
@@ -51,7 +51,7 @@ const SPARKLES = [
   { left: '24%', top: '90%', size: 12, delay: 1.75 },
 ];
 
-/** A subject is one module; subtopics come as a list, one notification per admin action. */
+/** Предмет це один модуль; підтеми приходять списком, одне сповіщення на одну дію адміна. */
 function countModules(item: NotificationItem): { kind: 'subject' | 'subtopics'; modules: number } {
   const subtopicIds = item.data.subtopicIds;
   return Array.isArray(subtopicIds)
@@ -71,7 +71,7 @@ function headingFor(batch: readonly NotificationItem[]): string {
   return format(copy.many, { count: total });
 }
 
-/** The padlock: it shakes, then the shackle springs open (see `.unlock-*` in globals.css). */
+/** Замок: трусеться, потім дужка відскакує (див. `.unlock-*` у globals.css). */
 function OpenLock() {
   const gradientId = useId();
 
@@ -101,7 +101,7 @@ function OpenLock() {
   );
 }
 
-/** The picture above the text: glow, rings, the lock, sparkles and the confetti burst. */
+/** Картинка над текстом: сяйво, кільця, замок, іскри й вибух конфеті. */
 function Stage() {
   return (
     <div
@@ -158,17 +158,17 @@ function Stage() {
   );
 }
 
-/** Text that rises in after the lock has opened; `delay` keeps the order of the lines. */
+/** Текст, що виринає після відкриття замка; `delay` тримає порядок рядків. */
 function rise(delay: number): CSSProperties {
   return { '--d': `${delay}s` } as CSSProperties;
 }
 
 /**
- * A celebration for the student when an admin opens a subject or subtopics for them, wherever in
- * the cabinet they are. It is driven by the same unread `access_granted` notifications the bell
- * shows (the live stream puts a new one into that cache the moment it is sent), so it also plays
- * once for anything that was opened while the student was away. Closing it marks them read.
- * Several at once become one dialog. During a timed test it waits for the test to end.
+ * Святкування для студента, коли адмін відкриває йому предмет чи підтеми, де б у кабінеті
+ * він не був. Керується тими самими непрочитаними сповіщеннями `access_granted`, що й
+ * дзвіночок (живий потік кладе нове в цей кеш, щойно його надіслано), тож програється й раз
+ * за все, що відкрили, поки студента не було. Закриття позначає їх прочитаними.
+ * Кілька одразу стають одним діалогом. Під час тесту на час чекає завершення тесту.
  */
 export function AccessUnlockDialog() {
   const pathname = usePathname();
@@ -176,13 +176,13 @@ export function AccessUnlockDialog() {
   const markRead = useMarkRead();
   const copy = t.notifications.unlock;
 
-  // Ids already shown in this visit: a failed "mark read" must not bring the dialog back.
+  // Id, уже показані за цей візит: невдале "позначити прочитаним" не повинно повертати діалог.
   const [handled, setHandled] = useState<ReadonlySet<string>>(() => new Set());
   const pending = unread.items.filter(
     (item) => item.type === 'access_granted' && item.readAt === null && !handled.has(item.id),
   );
 
-  // The dialog keeps showing the last batch while it fades out, after `pending` is already empty.
+  // Діалог показує останню пачку, поки згасає, коли `pending` уже порожній.
   const [shown, setShown] = useState<readonly NotificationItem[]>([]);
   const [shownKey, setShownKey] = useState('');
   const pendingKey = pending.map((item) => item.id).join(',');

@@ -156,8 +156,8 @@ const TEST_SELECT = `
   FROM tests t`;
 
 /**
- * A student sees a subtopic test only when the whole chain is published and the subtopic is free
- * or granted. `$2` is the user id, `$3` marks admins (who may open everything).
+ * Студент бачить тест підтеми, лише коли опублікований увесь ланцюжок, а підтема безкоштовна
+ * або надана. `$2` це id користувача, `$3` позначає адмінів (їм можна відкривати все).
  */
 const ACCESSIBLE = `
   (t.collection <> 'subtopic' OR $3::boolean OR EXISTS (
@@ -172,7 +172,7 @@ const ACCESSIBLE = `
 export class TestsRepository {
   constructor(private readonly database: DatabaseService) {}
 
-  // ---- Admin ----
+  // ---- Адмін ----
 
   async list(filter: { collection?: TestCollection; subtopicId?: string }): Promise<TestSummary[]> {
     const rows = await this.database.query<TestRow>(
@@ -215,7 +215,7 @@ export class TestsRepository {
   }
 
   async update(id: string, patch: TestPatch): Promise<boolean> {
-    // Nullable fields use a "was it sent" flag so an explicit null clears the value.
+    // Поля, що можуть бути null, мають прапорець "чи надіслано", щоб явний null очищав значення.
     const rows = await this.database.query(
       `UPDATE tests SET
          kind = COALESCE($14, kind),
@@ -292,7 +292,7 @@ export class TestsRepository {
     }));
   }
 
-  /** Ids of the given files that really are uploaded images. */
+  /** Id із переданих файлів, які справді є завантаженими картинками. */
   async findImageIds(ids: string[]): Promise<Set<string>> {
     if (ids.length === 0) return new Set();
     const rows = await this.database.query<{ id: string }>(
@@ -303,9 +303,9 @@ export class TestsRepository {
   }
 
   /**
-   * Makes the stored questions equal to `questions`, in this order. Questions and options that keep
-   * their id are updated in place (so attempt history survives); missing ones are deleted.
-   * Throws when an id belongs to another test (the service checks this first).
+   * Робить збережені питання рівними `questions`, у цьому порядку. Питання й варіанти, що зберігають
+   * свій id, оновлюються на місці (тож історія спроб лишається); відсутні видаляються.
+   * Кидає помилку, коли id належить іншому тесту (сервіс перевіряє це раніше).
    */
   async replaceQuestions(
     testId: string,
@@ -387,7 +387,7 @@ export class TestsRepository {
     });
   }
 
-  /** Ids of the questions and options that belong to a test, to reject foreign ids early. */
+  /** Id питань і варіантів, що належать тесту, щоб одразу відкидати чужі id. */
   async findOwnedIds(testId: string): Promise<{ questions: Set<string>; options: Set<string> }> {
     const [questions, options] = await Promise.all([
       this.database.query<{ id: string }>('SELECT id FROM questions WHERE test_id = $1', [testId]),
@@ -402,7 +402,7 @@ export class TestsRepository {
     };
   }
 
-  // ---- Student ----
+  // ---- Студент ----
 
   async listForStudent(filter: StudentTestFilter): Promise<StudentTestSummary[]> {
     const rows = await this.database.query<StudentTestRow>(
@@ -496,7 +496,7 @@ export class TestsRepository {
     }));
   }
 
-  /** A published test the user may open, or `null`. */
+  /** Опублікований тест, який користувач може відкрити, або `null`. */
   async findForStudent(
     testId: string,
     userId: string,
@@ -549,7 +549,7 @@ export class TestsRepository {
     };
   }
 
-  // ---- Favorites ----
+  // ---- Обране ----
 
   async addFavorite(userId: string, testId: string): Promise<boolean> {
     const rows = await this.database.query(
@@ -559,7 +559,7 @@ export class TestsRepository {
        RETURNING test_id`,
       [userId, testId],
     );
-    // `rows` is empty both for "already saved" and "no such test"; check the test separately.
+    // `rows` порожній і коли "уже збережено", і коли "такого тесту немає"; тест перевіряємо окремо.
     if (rows.length > 0) return true;
     return (
       (await this.database.queryOne('SELECT 1 AS ok FROM tests WHERE id = $1', [testId])) !== null

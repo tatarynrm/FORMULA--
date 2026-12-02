@@ -10,8 +10,8 @@ import { SiteAuthActions } from './site-auth-actions';
 import { SiteMobileNav } from './site-mobile-nav';
 
 /**
- * Public header: frosted pill with logo, anchors and auth buttons (Figma "Header / Guest").
- * A signed-in visitor gets "into the cabinet" and "sign out" instead of the guest buttons.
+ * Публічний header: матова пігулка з логотипом, якорями й кнопками авторизації (Figma "Header / Guest").
+ * Відвідувач, що увійшов, замість гостьових кнопок отримує "у кабінет" і "вийти".
  */
 export async function SiteHeader() {
   const navItems = buildSiteNav((await getSiteContent()).header);

@@ -10,9 +10,9 @@ function matchesSection(pathname: string, prefix: string): boolean {
 }
 
 /**
- * Reads the role claim from the access token WITHOUT verifying the signature.
- * It is only a hint to redirect students away early; every admin api route still verifies the
- * token and the role, so a forged cookie gains nothing.
+ * Читає claim ролі з access token БЕЗ перевірки підпису.
+ * Це лише підказка, щоб завчасно відправити студентів геть; кожен адмінський api-маршрут усе одно
+ * перевіряє token і роль, тож підроблений cookie нічого не дасть.
  */
 function readRoleHint(request: NextRequest): string | null {
   const token = request.cookies.get(AUTH_COOKIES.ACCESS)?.value;
@@ -29,8 +29,8 @@ function readRoleHint(request: NextRequest): string | null {
 }
 
 /**
- * Optimistic gate: only checks that a refresh cookie exists, so signed-out visitors never see the
- * cabinet shell, and bounces students away from /admin. Real authorization happens in the api.
+ * Оптимістична перевірка: дивиться лише, чи є refresh cookie, щоб гості без входу не бачили
+ * оболонку кабінету, і відсилає студентів із /admin. Справжня авторизація відбувається в api.
  */
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
@@ -44,7 +44,7 @@ export function proxy(request: NextRequest) {
 
   if (hasSession && matchesSection(pathname, '/admin')) {
     const role = readRoleHint(request);
-    // No access cookie (expired) means unknown role: the client-side AdminGuard decides after the refresh.
+    // Немає access cookie (протух) означає невідому роль: після refresh вирішує клієнтський AdminGuard.
     if (role !== null && role !== 'admin') {
       return NextResponse.redirect(new URL('/cabinet', request.url));
     }

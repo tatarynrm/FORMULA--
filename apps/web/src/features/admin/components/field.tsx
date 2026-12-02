@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
-/** Label + control + hint stacked with the spacing used by every admin form. */
+/** Label + контрол + підказка в стовпчик з відступами, які використовує кожна форма адмінки. */
 export function Field({ className, ...props }: ComponentProps<'div'>) {
   return <div className={cn('flex flex-col gap-1.5', className)} {...props} />;
 }

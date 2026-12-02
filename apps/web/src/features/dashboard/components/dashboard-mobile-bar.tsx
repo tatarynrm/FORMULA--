@@ -22,7 +22,7 @@ interface DashboardMobileBarProps {
   homeHref: string;
 }
 
-/** Top bar with a slide-out menu. Visible below the `lg` breakpoint, where the sidebar is hidden. */
+/** Верхня панель із висувним меню. Видима нижче breakpoint `lg`, де сайдбар прихований. */
 export function DashboardMobileBar({ homeHref }: DashboardMobileBarProps) {
   const [open, setOpen] = useState(false);
 

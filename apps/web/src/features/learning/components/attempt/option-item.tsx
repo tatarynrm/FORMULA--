@@ -6,7 +6,7 @@ import { t } from '@/locales';
 
 import { ProtectedImage } from '../protected-image';
 
-/** How an answer option looks: untouched, picked by the student, or marked after the answer is known. */
+/** Який вигляд має варіант відповіді: нетронутий, обраний студентом або позначений, коли відповідь відома. */
 export type OptionVisualState = 'default' | 'selected' | 'correct' | 'wrong';
 
 const FRAME_CLASSES: Record<OptionVisualState, string> = {
@@ -30,11 +30,11 @@ interface OptionBodyProps {
   state: OptionVisualState;
   /** Extra text for screen readers, for example "Правильна відповідь". */
   srText?: string;
-  /** Visible tags at the end of the row (result screen). */
+  /** Видимі теги в кінці рядка (екран результату). */
   tags?: ReactNode;
 }
 
-/** Letter badge, text, optional picture and the right/wrong mark. Shared by the runner and the result. */
+/** Бейдж з літерою, текст, необов'язкова картинка й позначка правильно/неправильно. Спільний для runner-а і результату. */
 export function OptionBody({ letter, body, imageFileId, state, srText, tags }: OptionBodyProps) {
   return (
     <span className="flex w-full items-start gap-3">
@@ -74,18 +74,18 @@ export function OptionBody({ letter, body, imageFileId, state, srText, tags }: O
 }
 
 interface OptionButtonProps extends OptionBodyProps {
-  /** `radio` for a single answer, `checkbox` when several options are right. */
+  /** `radio` для однієї відповіді, `checkbox`, коли правильних варіантів кілька. */
   role: 'radio' | 'checkbox';
   checked: boolean;
-  /** The answer is final: the option stays readable and focusable but does nothing. */
+  /** Відповідь остаточна: варіант лишається читабельним і фокусованим, але нічого не робить. */
   locked: boolean;
-  /** Roving focus for radios: only one option is reachable with Tab. */
+  /** Roving focus для radio: до одного варіанта можна дійти через Tab. */
   tabbable: boolean;
   onSelect: () => void;
   buttonRef?: Ref<HTMLButtonElement>;
 }
 
-/** A clickable option with radio or checkbox semantics. Arrow keys are handled by the group. */
+/** Клікабельний варіант із семантикою radio або checkbox. Стрілки обробляє група. */
 export function OptionButton({
   role,
   checked,
@@ -117,7 +117,7 @@ export function OptionButton({
   );
 }
 
-/** A read-only option (result screen). */
+/** Варіант лише для читання (екран результату). */
 export function OptionRow(props: OptionBodyProps) {
   return (
     <div className={cn('rounded-2xl border p-3', FRAME_CLASSES[props.state])}>

@@ -100,7 +100,7 @@ describe('site content', () => {
     } as SiteContent;
 
     expect(mergeSiteContent(defaults, { faq: { items: 'broken' } }).faq).toEqual(defaults.faq);
-    // A part saved before a field existed keeps the default for that field.
+    // Частина, збережена до появи поля, лишає для цього поля стандартне значення.
     expect(
       mergeSiteContent(defaults, { faq: { items: [{ question: 'Ні?', answer: 'Ні' }] } }).faq,
     ).toEqual({ title: 'FAQ', items: [{ question: 'Ні?', answer: 'Ні' }] });

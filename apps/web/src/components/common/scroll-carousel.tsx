@@ -8,13 +8,13 @@ import { t } from '@/locales';
 
 interface ScrollCarouselProps {
   title: string;
-  /** Tailwind classes that size one slide, e.g. `auto-cols-[85%] lg:auto-cols-[calc((100%-3rem)/3)]`. */
+  /** Класи Tailwind, що задають розмір одного слайда, напр. `auto-cols-[85%] lg:auto-cols-[calc((100%-3rem)/3)]`. */
   columnsClassName: string;
   children: ReactNode;
   className?: string;
 }
 
-/** Section heading with prev/next arrows and a scroll-snapping horizontal track. */
+/** Заголовок секції зі стрілками назад/вперед і горизонтальною стрічкою зі scroll-snap. */
 export function ScrollCarousel({
   title,
   columnsClassName,
@@ -64,7 +64,7 @@ export function ScrollCarousel({
       <div
         ref={trackRef}
         className={cn(
-          // Vertical padding (and the matching negative margin) keeps hover lift and shadows from being clipped.
+          // Вертикальний padding (і відповідний від'ємний margin) не дає обрізати підйом при hover і тіні.
           '-my-3 grid snap-x snap-mandatory scrollbar-none grid-flow-col gap-6 overflow-x-auto py-3',
           columnsClassName,
         )}

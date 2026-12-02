@@ -37,7 +37,7 @@ interface ListEditorProps {
   onRemove: (id: string) => void;
 }
 
-/** One list: chips with a remove button, and a field to add a value. */
+/** Один список: чипи з кнопкою видалення й поле для додавання значення. */
 function ListEditor({
   title,
   description,
@@ -116,7 +116,7 @@ function ListEditor({
   );
 }
 
-/** `/admin/catalogs`: the lists of the test forms and the folder names offered to students. */
+/** `/admin/catalogs`: списки форм тестів і назви папок, які пропонуються студентам. */
 export function CatalogsAdminPage() {
   const copy = t.adminContent.catalogs;
   const queryClient = useQueryClient();

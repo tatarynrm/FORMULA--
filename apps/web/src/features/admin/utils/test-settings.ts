@@ -3,13 +3,13 @@ import type { AdminTest } from '@formula/shared';
 import type { UpdateTestInput } from '../api/tests-api';
 import type { TestSettingsDraft } from '../types';
 
-// Limits of the api (`timeLimitSeconds` and `year` in the test DTOs).
+// Ліміти api (`timeLimitSeconds` і `year` у DTO тестів).
 export const TIME_LIMIT_MIN_SECONDS = 10;
 export const TIME_LIMIT_MAX_SECONDS = 24 * 3600;
 export const YEAR_MIN = 1900;
 export const YEAR_MAX = 2200;
 
-/** Maximum lengths of the free text fields (the api enforces the same). */
+/** Максимальна довжина вільних текстових полів (api вимагає те саме). */
 export const TEST_TEXT_LIMITS = { description: 2000, category: 100, specialty: 100 } as const;
 
 const emptyToNull = (value: string): string | null => (value.trim() === '' ? null : value.trim());
@@ -20,7 +20,7 @@ function secondsToMinutesText(seconds: number): string {
   return String(Math.round(minutes * 100) / 100).replace('.', ',');
 }
 
-/** "30" or "1,5" (minutes) -> seconds, or `null` when the text is not a valid limit. */
+/** "30" або "1,5" (хвилини) -> секунди, або `null`, коли текст не є валідним лімітом. */
 export function parseTimeLimitSeconds(minutes: string): number | null {
   const normalized = minutes.trim().replace(',', '.');
   if (!/^\d+(\.\d+)?$/.test(normalized)) return null;
@@ -29,7 +29,7 @@ export function parseTimeLimitSeconds(minutes: string): number | null {
   return seconds >= TIME_LIMIT_MIN_SECONDS && seconds <= TIME_LIMIT_MAX_SECONDS ? seconds : null;
 }
 
-/** "2025" -> 2025. `undefined` for an empty field, `null` when it is not a valid year. */
+/** "2025" -> 2025. `undefined` для порожнього поля, `null`, коли це не валідний рік. */
 export function parseYear(value: string): number | null | undefined {
   const trimmed = value.trim();
   if (trimmed === '') return undefined;
@@ -40,9 +40,9 @@ export function parseYear(value: string): number | null | undefined {
 }
 
 /**
- * Which fields of a test a form edits. `time-limit`: only the total time (the test of a subtopic
- * has no title of its own). `collection`: title, description, total time and the category, year
- * and specialty of a base, booklet or AMPS test.
+ * Які поля тесту редагує форма. `time-limit`: лише загальний час (у тесту підтеми немає
+ * власної назви). `collection`: назва, опис, загальний час та категорія, рік і
+ * спеціальність тесту бази, буклета чи AMPS.
  */
 export type SettingsScope = 'time-limit' | 'collection';
 
@@ -61,12 +61,12 @@ export function settingsFromTest(test: AdminTest): TestSettingsDraft {
   };
 }
 
-/** The total time of the form in seconds: `null` when the limit is off (or its text is not valid). */
+/** Загальний час форми в секундах: `null`, коли ліміт вимкнений (або його текст невалідний). */
 export function timeLimitOf(settings: TestSettingsDraft): number | null {
   return settings.timeLimitEnabled ? parseTimeLimitSeconds(settings.timeLimitMinutes) : null;
 }
 
-/** Comparable text of the form, to tell whether anything changed since the last save. */
+/** Текст форми для порівняння, щоб знати, чи щось змінилось після останнього збереження. */
 export function settingsSnapshot(settings: TestSettingsDraft, scope: SettingsScope): string {
   const timeLimit = settings.timeLimitEnabled ? settings.timeLimitMinutes.trim() : null;
   if (scope === 'time-limit') return JSON.stringify({ timeLimit });
@@ -84,9 +84,9 @@ export function settingsSnapshot(settings: TestSettingsDraft, scope: SettingsSco
 }
 
 /**
- * The body of `PATCH /admin/tests/:id` for the settings form (valid input assumed, see
- * `validateTest`). Only the fields of the scope are sent, so saving the time limit of a subtopic
- * test never touches anything else.
+ * Тіло `PATCH /admin/tests/:id` для форми налаштувань (вважаємо ввід валідним, див.
+ * `validateTest`). Надсилаються лише поля з поточної області, тож збереження ліміту часу тесту
+ * підтеми ніколи нічого іншого не чіпає.
  */
 export function settingsToPatch(
   settings: TestSettingsDraft,

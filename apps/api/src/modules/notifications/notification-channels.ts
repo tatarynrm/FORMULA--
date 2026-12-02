@@ -5,9 +5,9 @@ import { RealtimeService } from '../realtime/realtime.service.js';
 import { NotificationsRepository } from './notifications.repository.js';
 
 /**
- * A way to hand a stored notification to the user. The in-site bell is the first one; Telegram
- * and email will be classes like this one (with their own user preferences), registered under
- * `NOTIFICATION_CHANNELS`. A channel must never throw: the notification is already saved.
+ * Спосіб передати збережене сповіщення користувачу. Дзвіночок на сайті перший; Telegram
+ * і email будуть класами на кшталт цього (з власними налаштуваннями користувача), зареєстрованими під
+ * `NOTIFICATION_CHANNELS`. Канал ніколи не має кидати помилку: сповіщення вже збережене.
  */
 export interface NotificationChannel {
   readonly name: string;
@@ -16,7 +16,7 @@ export interface NotificationChannel {
 
 export const NOTIFICATION_CHANNELS = Symbol('NOTIFICATION_CHANNELS');
 
-/** The bell: pushes the notification (with the new unread total) to the user's open tabs. */
+/** Дзвіночок: надсилає сповіщення (з новою кількістю непрочитаних) у відкриті вкладки користувача. */
 @Injectable()
 export class InAppChannel implements NotificationChannel {
   readonly name = 'in_app';

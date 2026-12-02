@@ -20,8 +20,8 @@ import { PasswordForm } from './password-form';
 import { ProfileForm } from './profile-form';
 
 /**
- * The profile of the signed-in person. Students and admins share the account, avatar and password
- * sections; students also fill in their study details, admins see the sections they may use.
+ * Профіль людини, що увійшла. Студенти й адміни ділять розділи акаунта, аватара й пароля;
+ * студенти ще заповнюють дані про навчання, адміни бачать розділи, якими можуть користуватися.
  */
 export function ProfilePage() {
   const copy = t.profile;
@@ -54,7 +54,7 @@ export function ProfilePage() {
           </Section>
 
           <Section title={copy.account.title}>
-            {/* Keyed by the saved values, so the form shows the stored name after a save. */}
+            {/* Ключ від збережених значень, щоб після збереження форма показувала збережене ім'я. */}
             <AccountForm
               key={`${profile.name}|${profile.surname}`}
               name={profile.name}
@@ -86,13 +86,13 @@ export function ProfilePage() {
   );
 }
 
-/** Phone, messengers and the Telegram bot. */
+/** Телефон, месенджери й Telegram-бот. */
 function ContactsSection({ profile }: { profile: Profile }) {
   const [saved, setSaved] = useState(false);
 
   return (
     <Section title={t.contacts.title} hint={t.contacts.hint}>
-      {/* Keyed by the saved values, so the form shows what is stored after a save. */}
+      {/* Ключ від збережених значень, щоб після збереження форма показувала те, що збережено. */}
       <ContactsForm
         key={`${profile.phone}|${profile.messengers.map((item) => `${item.kind}:${item.username}`).join(',')}`}
         profile={profile}
@@ -116,7 +116,7 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
   );
 }
 
-/** Read-only list of what this admin can open. */
+/** Список (лише читання) того, що може відкрити цей адмін. */
 function AdminSections({ superadmin }: { superadmin: boolean }) {
   const copy = t.profile.adminSections;
   const { data: menu } = useMenu();

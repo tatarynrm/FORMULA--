@@ -6,12 +6,12 @@ import { t } from '@/locales';
 
 interface LogoProps {
   href?: string;
-  /** `lg` is the footer variant, `xl` the dashboard sidebar variant. */
+  /** `lg` це варіант для футера, `xl` для сайдбару дашборда. */
   size?: 'md' | 'lg' | 'xl';
   /**
-   * The same logo with a light "electric current" running along the bonds (an SVG with its own
-   * CSS animation; it stops by itself when the visitor prefers reduced motion). Used on the
-   * public pages; the cabinet and the admin keep the static logo.
+   * Той самий логотип зі світловим «електричним струмом», що біжить зв'язками (SVG зі своєю
+   * CSS-анімацією; сама зупиняється, коли відвідувач просить менше руху). Використовується на
+   * публічних сторінках; кабінет і адмінка лишають статичний логотип.
    */
   animated?: boolean;
   className?: string;
@@ -33,14 +33,14 @@ export function Logo({ href = '/', size = 'md', animated = false, className }: L
       <Image
         src={size === 'lg' ? variant.footer : variant.default}
         alt=""
-        // The animated files carry 4 px of empty room on every side, so the glow of the outer
-        // hearts is not cut off by the image box; the negative margin gives that room back.
+        // Анімовані файли мають по 4 px порожнього поля з кожного боку, щоб сяйво крайніх сердець не
+        // обрізалось межами картинки; від'ємний margin повертає це поле назад.
         width={animated ? 52 : 44}
         height={animated ? 41 : 33}
         unoptimized
         priority={size !== 'lg'}
-        // `xl` scales the logo to 40 px high (x1.21), so its box and the margin that gives the
-        // padding back scale too: 41 units = 3.1 rem, 4 units = 0.3 rem.
+        // `xl` масштабує логотип до висоти 40 px (x1.21), тож його коробка й margin, що повертає
+        // padding, теж масштабуються: 41 одиниця = 3.1 rem, 4 одиниці = 0.3 rem.
         className={cn(
           size === 'xl' && (animated ? 'h-[3.1rem] w-auto' : 'h-10 w-auto'),
           animated && (size === 'xl' ? '-m-[0.3rem]' : '-m-1'),

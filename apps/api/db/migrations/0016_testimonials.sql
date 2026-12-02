@@ -4,18 +4,18 @@
 
 CREATE TABLE testimonials (
   id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  -- The signed-in author. A guest has none. The row goes away with the account.
+  -- Автор, що увійшов в акаунт. У гостя його немає. Рядок зникає разом з акаунтом.
   user_id        uuid REFERENCES users (id) ON DELETE CASCADE,
-  -- Name as shown on the site: copied from the account at the time of writing, or typed by a guest.
-  -- An admin may correct it.
+  -- Ім'я так, як воно показується на сайті: скопійоване з акаунта на момент написання або введене гостем.
+  -- Адмін може його виправити.
   author_name    text NOT NULL,
   author_surname text NOT NULL,
   body           text NOT NULL,
   rating         smallint NOT NULL,
   status         text NOT NULL DEFAULT 'pending',
-  -- Salted hash of a guest's address, only to limit how many a guest can send per hour.
+  -- Хеш адреси гостя із сіллю, лише щоб обмежити, скільки відгуків гість може надіслати за годину.
   ip_hash        text,
-  -- Set when an admin changed the text, the name or the rating.
+  -- Ставиться, коли адмін змінив текст, ім'я чи оцінку.
   edited_at      timestamptz,
   moderated_by   uuid REFERENCES users (id) ON DELETE SET NULL,
   moderated_at   timestamptz,
@@ -34,7 +34,7 @@ CREATE INDEX testimonials_status_created_idx ON testimonials (status, created_at
 CREATE INDEX testimonials_user_idx ON testimonials (user_id) WHERE user_id IS NOT NULL;
 CREATE INDEX testimonials_guest_rate_idx ON testimonials (ip_hash, created_at) WHERE ip_hash IS NOT NULL;
 
--- New kinds of notifications: "a testimonial waits" (admins) and "your testimonial was decided" (author).
+-- Нові види сповіщень: "відгук чекає" (адмінам) і "щодо вашого відгуку ухвалено рішення" (автору).
 ALTER TABLE notifications DROP CONSTRAINT notifications_type_check;
 ALTER TABLE notifications ADD CONSTRAINT notifications_type_check CHECK (
   type IN (
@@ -43,7 +43,7 @@ ALTER TABLE notifications ADD CONSTRAINT notifications_type_check CHECK (
   )
 );
 
--- Menu: the moderation section for admins (grantable to subadmins) and the student's own page.
+-- Меню: розділ модерації для адмінів (можна видавати subadmin) і власна сторінка студента.
 INSERT INTO menu_items (audience, key, label, href, icon, exact_match, sort_order, is_system, superadmin_only) VALUES
   ('admin',   'testimonials', 'Відгуки',   '/admin/testimonials', 'star', false, 56, true, false),
   ('student', 'feedback',     'Мій відгук', '/cabinet/feedback',   'star', false, 70, true, false);

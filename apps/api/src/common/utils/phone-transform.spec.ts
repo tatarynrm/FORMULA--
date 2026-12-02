@@ -73,8 +73,8 @@ describe('the transforms of the DTOs', () => {
       expect(toTelegramUsername({ value: input })).toBe('my_nick');
     }
     expect(toTelegramUsername({ value: '' })).toBeNull();
-    expect(toTelegramUsername({ value: 'ab' })).toBe('ab'); // too short: the validator refuses it
-    expect(normalizeTelegramUsername('1nick_x')).toBeNull(); // must start with a letter
+    expect(toTelegramUsername({ value: 'ab' })).toBe('ab'); // закороткий: валідатор його відхиляє
+    expect(normalizeTelegramUsername('1nick_x')).toBeNull(); // має починатися з літери
     expect(normalizeTelegramUsername('ni ck_name')).toBeNull();
   });
 });

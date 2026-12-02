@@ -14,7 +14,7 @@ import { t } from '@/locales';
 
 import { TestimonialForm } from './testimonial-form';
 
-/** Opens the testimonial form in a modal. `children` is the button that opens it. */
+/** Відкриває форму відгуку в модалці. `children` це кнопка, яка її відкриває. */
 export function LeaveTestimonialDialog({ children }: { children: ReactNode }) {
   const copy = t.testimonials.form;
   const [open, setOpen] = useState(false);
@@ -27,7 +27,7 @@ export function LeaveTestimonialDialog({ children }: { children: ReactNode }) {
           <DialogTitle>{copy.dialogTitle}</DialogTitle>
           <DialogDescription>{copy.dialogDescription}</DialogDescription>
         </DialogHeader>
-        {/* The content unmounts on close, so the next opening starts with a clean form. */}
+        {/* Вміст розмонтується при закритті, тож наступне відкриття починається з чистої форми. */}
         <TestimonialForm onDone={() => setOpen(false)} />
       </DialogContent>
     </Dialog>

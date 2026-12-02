@@ -17,9 +17,9 @@ import { CONSENT_MODE, type ConsentCategory } from '../constants';
 const getServerSnapshot = () => SERVER_SNAPSHOT;
 
 /**
- * The visitor's cookie choice. `hasConsent('analytics')` is the one question a script, a pixel or
- * an embed must ask before it starts; strictly necessary cookies are always allowed.
- * Until the browser has been asked (or on the server) every optional category is refused.
+ * Вибір cookie відвідувача. `hasConsent('analytics')` це єдине питання, яке мусить поставити
+ * скрипт, піксель чи embed перед стартом; строго необхідні cookie дозволені завжди.
+ * Поки браузер не спитали (або на сервері), кожна необов'язкова категорія вважається відхиленою.
  */
 export function useConsent() {
   const snapshot = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);

@@ -11,8 +11,8 @@ interface TestKindPickerProps {
 }
 
 /**
- * Two selectable cards: test with answer options, or a situational test the student answers in
- * writing. Built on native radio inputs, so arrow keys and screen readers work without extra code.
+ * Дві картки на вибір: тест із варіантами відповідей або ситуаційний тест, де студент відповідає
+ * письмово. Побудовані на нативних radio, тому стрілки й екранні читалки працюють без зайвого коду.
  */
 export function TestKindPicker({ value, onChange }: TestKindPickerProps) {
   const copy = t.adminContent.tests;

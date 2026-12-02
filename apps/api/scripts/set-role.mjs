@@ -1,8 +1,8 @@
-// Gives or takes away admin rights. Admins live in their own table (`admins`), users stay users.
-//   admin     -> superadmin (every section)
-//   subadmin  -> limited admin (give them sections in the admin panel afterwards)
-//   student   -> removes the admin row (and with it every permission)
-// Usage: npm run user:set-role -w @formula/api -- someone@example.com admin
+// Видає або забирає права адміна. Адміни живуть у власній таблиці (`admins`), користувачі лишаються користувачами.
+//   admin     -> superadmin (усі розділи)
+//   subadmin  -> обмежений адмін (розділи йому потім дають в адмінці)
+//   student   -> видаляє рядок admin (а з ним і всі дозволи)
+// Використання: npm run user:set-role -w @formula/api -- someone@example.com admin
 import pg from 'pg';
 
 const [email, role] = process.argv.slice(2);

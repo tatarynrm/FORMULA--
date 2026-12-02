@@ -12,11 +12,11 @@ import { SubtopicRow } from './subtopic-row';
 
 interface TopicSectionProps {
   topic: StudentTopic;
-  /** Keeps the topic open while a search shows its matching subtopics. */
+  /** Тримає тему розгорнутою, поки пошук показує її підтеми, що збіглись. */
   forceOpen?: boolean;
 }
 
-/** A topic as an expandable card with its subtopics (Figma "subject" screen). */
+/** Тема як картка, що розгортається, з її підтемами (екран "subject" у Figma). */
 export function TopicSection({ topic, forceOpen = false }: TopicSectionProps) {
   const [open, setOpen] = useState(true);
   const expanded = forceOpen || open;

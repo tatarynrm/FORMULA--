@@ -5,12 +5,12 @@ import { cn } from '@/lib/utils';
 interface PageHeaderProps {
   title: string;
   description?: string;
-  /** Right-aligned control on desktop, usually a `SearchField`. */
+  /** Елемент керування праворуч на десктопі, зазвичай `SearchField`. */
   action?: ReactNode;
   className?: string;
 }
 
-/** Title row used at the top of cabinet and admin pages (Figma "title-bar"). */
+/** Рядок заголовка вгорі сторінок кабінету й адмінки (Figma «title-bar»). */
 export function PageHeader({ title, description, action, className }: PageHeaderProps) {
   return (
     <header

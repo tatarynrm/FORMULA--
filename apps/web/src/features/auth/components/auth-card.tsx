@@ -18,7 +18,7 @@ const TABS: { id: AuthTab; href: string; label: string }[] = [
   { id: 'register', href: '/register', label: t.auth.tabs.register },
 ];
 
-/** Shared frame of the login and register pages (Figma "login-form" / "right-panel"). */
+/** Спільна рамка сторінок входу й реєстрації (Figma "login-form" / "right-panel"). */
 export function AuthCard({ active, title, subtitle, children }: AuthCardProps) {
   return (
     <div className="bg-card flex w-full max-w-150 flex-col gap-6 rounded-2xl p-6">

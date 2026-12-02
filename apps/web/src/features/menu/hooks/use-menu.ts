@@ -8,7 +8,7 @@ import { menuApi } from '../api/menu-api';
 export const MENU_KEY = ['menu'] as const;
 const editorKey = (audience: MenuAudience) => ['admin', 'menu', audience] as const;
 
-/** Navigation of the signed-in user, delivered by the api. */
+/** Навігація користувача, що увійшов, яку віддає api. */
 export function useMenu() {
   return useQuery({
     queryKey: MENU_KEY,
@@ -17,7 +17,7 @@ export function useMenu() {
   });
 }
 
-/** The text of a page-kind menu item, for the people who open it. */
+/** Текст пункту меню типу сторінка, для тих, хто його відкриває. */
 export function useMenuPage(itemId: string) {
   return useQuery({
     queryKey: ['menu', 'page', itemId],
@@ -26,14 +26,14 @@ export function useMenuPage(itemId: string) {
   });
 }
 
-/** The text of a page for the superadmin editor, and saving it. */
+/** Текст сторінки для редактора суперадміна та його збереження. */
 export function useMenuPageEditor(itemId: string) {
   const queryClient = useQueryClient();
 
   const body = useQuery({
     queryKey: ['admin', 'menu', 'page', itemId],
     queryFn: () => menuApi.pageBody(itemId),
-    // The editor keeps its own draft, so refetching in the background would only overwrite typing.
+    // Редактор тримає власну чернетку, тож фонове перезавантаження лише затерло б набране.
     refetchOnWindowFocus: false,
     staleTime: Infinity,
   });
@@ -51,7 +51,7 @@ export function useMenuEditor(audience: MenuAudience) {
   return useQuery({ queryKey: editorKey(audience), queryFn: () => menuApi.list(audience) });
 }
 
-/** Mutations for the superadmin editor. The live sidebar menu is refreshed after every change. */
+/** Мутації для редактора суперадміна. Живе бічне меню оновлюється після кожної зміни. */
 export function useMenuMutations(audience: MenuAudience) {
   const queryClient = useQueryClient();
   const onSuccess = async () => {

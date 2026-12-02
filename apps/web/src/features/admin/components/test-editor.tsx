@@ -39,7 +39,7 @@ interface TestEditorFormProps {
   collection: ListedCollection;
 }
 
-/** Settings, questions and publishing of one base, booklet or AMPS test. */
+/** Налаштування, питання й публікація одного тесту бази, буклета чи AMPS. */
 function TestEditorForm({ test, collection }: TestEditorFormProps) {
   const copy = t.adminContent.testEditor;
   const router = useRouter();
@@ -75,7 +75,7 @@ function TestEditorForm({ test, collection }: TestEditorFormProps) {
         </Button>
       </div>
 
-      {/* Everything is locked while a request runs, so the saved copy always matches what is on screen. */}
+      {/* Поки виконується запит, усе заблоковано, тож збережена копія завжди збігається з тим, що на екрані. */}
       <fieldset disabled={editor.busy} className="contents">
         <TestSettingsForm
           id={`${editor.anchor}-settings`}
@@ -121,7 +121,7 @@ function TestEditorForm({ test, collection }: TestEditorFormProps) {
   );
 }
 
-/** Tests of a subtopic are edited inside the subtopic, so an old link to one goes there. */
+/** Тести підтеми редагуються всередині підтеми, тож старе посилання на такий тест веде туди. */
 function RedirectToSubtopic({ href }: { href: string }) {
   const router = useRouter();
 
@@ -133,8 +133,8 @@ function RedirectToSubtopic({ href }: { href: string }) {
 }
 
 /**
- * Editor of one test of the bases, booklets and AMPS lists. The two tests of a subtopic live on
- * the subtopic page instead.
+ * Редактор одного тесту зі списків баз, буклетів і AMPS. Два тести підтеми живуть натомість
+ * на сторінці підтеми.
  */
 export function TestEditor({ id }: { id: string }) {
   const copy = t.adminContent.testEditor;
@@ -173,6 +173,6 @@ export function TestEditor({ id }: { id: string }) {
     );
   }
 
-  // Keyed by id: the form copies the loaded test once, for this test only.
+  // Ключ за id: форма копіює завантажений тест один раз, лише для цього тесту.
   return <TestEditorForm key={test.id} test={test} collection={collection} />;
 }

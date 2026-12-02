@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { accessApi } from '../api/access-api';
 import { adminKeys, adminQueryOptions, invalidateStudent } from './query-keys';
 
-/** Flat list of all subtopics for the access tree. Only loaded while the dialog is open. */
+/** Плоский список усіх підтем для дерева доступів. Завантажується лише поки діалог відкритий. */
 export function useCatalogSubtopics(enabled: boolean) {
   return useQuery({
     queryKey: adminKeys.catalogSubtopics,
@@ -15,7 +15,7 @@ export function useCatalogSubtopics(enabled: boolean) {
   });
 }
 
-/** Single subtopics a student was given access to by an admin (or by a payment later). */
+/** Окремі підтеми, до яких студенту дав доступ адмін (або згодом оплата). */
 export function useStudentGrants(userId: string, enabled: boolean) {
   return useQuery({
     queryKey: adminKeys.access(userId),
@@ -25,7 +25,7 @@ export function useStudentGrants(userId: string, enabled: boolean) {
   });
 }
 
-/** Whole subjects opened for a student: every subtopic of them, also the ones added later. */
+/** Цілі предмети, відкриті студенту: усі їхні підтеми, зокрема й додані пізніше. */
 export function useSubjectGrants(userId: string, enabled: boolean) {
   return useQuery({
     queryKey: adminKeys.subjectAccess(userId),
@@ -36,8 +36,8 @@ export function useSubjectGrants(userId: string, enabled: boolean) {
 }
 
 /**
- * Grant and revoke calls answer with the student's updated list, which replaces the cached one;
- * the student's page and the list (access counts) are read again.
+ * Виклики видачі й відкликання відповідають оновленим списком студента, який замінює закешований;
+ * сторінка студента та список (кількості доступів) читаються заново.
  */
 export function useAccessMutations(userId: string) {
   const queryClient = useQueryClient();

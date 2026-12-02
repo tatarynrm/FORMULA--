@@ -26,7 +26,7 @@ function PopoverContent({
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Content
         data-slot="popover-content"
-        // See DialogContent: the landing's smooth scroll must not freeze scrolling inside the popover.
+        // Див. DialogContent: плавна прокрутка лендінгу не повинна блокувати прокрутку всередині popover.
         data-lenis-prevent
         align={align}
         sideOffset={sideOffset}

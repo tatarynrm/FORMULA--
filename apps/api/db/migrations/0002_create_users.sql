@@ -1,5 +1,5 @@
 -- 0002_create_users.sql
--- Accounts that sign in with email + password. Google/email-verification columns come later.
+-- Акаунти, що входять за email і паролем. Колонки для Google та підтвердження email додамо пізніше.
 
 CREATE EXTENSION IF NOT EXISTS citext;
 

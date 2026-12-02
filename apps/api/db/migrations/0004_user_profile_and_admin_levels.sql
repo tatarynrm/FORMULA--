@@ -1,19 +1,19 @@
 -- 0004_user_profile_and_admin_levels.sql
--- Surname, admin levels (superadmin / subadmin) and the extended student profile.
+-- Прізвище, рівні адмінів (superadmin / subadmin) та розширений профіль студента.
 
 ALTER TABLE users
   ADD COLUMN surname     text NOT NULL DEFAULT '',
   ADD COLUMN admin_level text;
 
--- Every admin that existed before this migration keeps full rights.
+-- Усі адміни, що були до цієї міграції, зберігають повні права.
 UPDATE users SET admin_level = 'superadmin' WHERE role = 'admin';
 
 ALTER TABLE users
   ADD CONSTRAINT users_admin_level_check CHECK (admin_level IN ('superadmin', 'subadmin')),
-  -- Only admins have a level, and every admin has one.
+  -- Рівень є лише в адмінів, і в кожного адміна він є.
   ADD CONSTRAINT users_admin_level_role_check CHECK ((role = 'admin') = (admin_level IS NOT NULL));
 
--- Lookup tables for the onboarding choices. Labels are data, so they can be edited without a deploy.
+-- Довідкові таблиці для варіантів з онбордингу. Підписи це дані, тож їх можна міняти без деплою.
 CREATE TABLE profile_statuses (
   code       text PRIMARY KEY,
   label      text NOT NULL,
@@ -44,7 +44,7 @@ CREATE TABLE user_profiles (
   status_code             text REFERENCES profile_statuses (code),
   goal_code               text REFERENCES profile_goals (code),
   avatar_url              text,
-  -- 'university' or 'other' (school, college, courses...); the name is free text.
+  -- 'university' або 'other' (школа, коледж, курси...); назва довільним текстом.
   institution_kind        text,
   institution_name        text,
   onboarding_completed_at timestamptz,

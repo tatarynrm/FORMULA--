@@ -68,7 +68,7 @@ export class NotificationsController {
   }
 }
 
-/** News for every student. Needs the `news` section. */
+/** Новини для всіх студентів. Потрібна секція `news`. */
 @ApiTags('admin')
 @AdminSection('news')
 @Controller('admin/news')

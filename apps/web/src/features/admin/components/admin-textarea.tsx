@@ -3,9 +3,9 @@ import type { ComponentProps } from 'react';
 import { cn } from '@/lib/utils';
 
 /**
- * Multi-line field styled like `Input` (white surface, light border, pink focus ring). The shared
- * shadcn `Textarea` is not adjusted to the Figma inputs, so the admin forms use this one. It grows
- * with its content in browsers that support `field-sizing`.
+ * Багаторядкове поле в стилі `Input` (біла поверхня, світла рамка, рожеве кільце фокуса). Спільний
+ * shadcn `Textarea` не підігнаний під інпути Figma, тому форми адмінки використовують це поле. Воно росте
+ * разом із вмістом у браузерах, що підтримують `field-sizing`.
  */
 export function AdminTextarea({ className, ...props }: ComponentProps<'textarea'>) {
   return (

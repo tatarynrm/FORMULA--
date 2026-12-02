@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils';
 
 interface ChoiceCardProps {
-  /** Radios with the same name form one group. */
+  /** Radio з однаковим name утворюють одну групу. */
   name: string;
   checked: boolean;
   onSelect: () => void;
@@ -11,8 +11,8 @@ interface ChoiceCardProps {
 }
 
 /**
- * A big radio option with a title and a hint (Figma "test settings"). It is a real radio input, so the
- * browser provides the keyboard behavior (arrows move and select) and screen readers read the group.
+ * Великий radio-варіант із заголовком і підказкою (Figma "test settings"). Це справжній radio input,
+ * тому браузер дає поведінку з клавіатури (стрілки рухають і обирають), а скрінрідери читають групу.
  */
 export function ChoiceCard({ name, checked, onSelect, title, hint, disabled }: ChoiceCardProps) {
   return (

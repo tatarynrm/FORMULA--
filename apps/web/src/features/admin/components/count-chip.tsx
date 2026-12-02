@@ -7,7 +7,7 @@ interface CountChipProps {
   count: number;
 }
 
-/** Small "icon + number" counter used in the meta line of content rows. */
+/** Маленький лічильник «іконка + число» для мета-рядка рядків контенту. */
 export function CountChip({ icon: Icon, label, count }: CountChipProps) {
   return (
     <span className="flex items-center gap-1.5" title={label}>

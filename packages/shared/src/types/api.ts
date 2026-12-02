@@ -16,7 +16,7 @@ export interface ApiSuccessResponse<T> {
 export interface ApiErrorBody {
   code: ErrorCode;
   message: string;
-  /** Field-level details for validation errors. */
+  /** Деталі на рівні полів для помилок валідації. */
   details?: ApiErrorDetail[];
 }
 

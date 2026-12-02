@@ -28,7 +28,7 @@ export function useUpdateProfile() {
     mutationFn: profileApi.update,
     onSuccess: (profile) => {
       queryClient.setQueryData(PROFILE_KEY, profile);
-      // The current user carries the name, avatar and onboarding flag, keep them in sync.
+      // Поточний користувач містить ім'я, аватар і прапорець онбордингу, тримаємо їх синхронними.
       queryClient.setQueryData<AuthUser>(CURRENT_USER_KEY, (user) =>
         user
           ? {

@@ -6,14 +6,14 @@ import { adminChatApi, studentChatApi } from '../api/chat-api';
 import type { ThreadScope } from '../types';
 import { chatKeys } from './chat-keys';
 
-/** The student's own conversation: one per account, so the scope never changes. */
+/** Власна розмова студента: одна на акаунт, тому scope ніколи не змінюється. */
 export const STUDENT_THREAD_SCOPE: ThreadScope = {
   side: 'student',
   queryKey: chatKeys.studentThread,
   endpoints: studentChatApi,
 };
 
-/** An admin's view of one conversation. Stable for the same id, so effects do not re-run. */
+/** Погляд адміна на одну розмову. Для того самого id стабільний, тож ефекти не запускаються знову. */
 export function useAdminThreadScope(conversationId: string): ThreadScope {
   return useMemo(
     () => ({

@@ -10,7 +10,7 @@ import { t } from '@/locales';
 
 import { JUMP_FIELD_MIN_QUESTIONS } from '../../constants';
 
-/** What the student knows about a question: nothing yet, left behind, answered, or (explanation mode) graded. */
+/** Що студент знає про питання: поки нічого, залишене позаду, з відповіддю або (режим пояснень) оцінене. */
 export type ChipState = 'unanswered' | 'skipped' | 'answered' | 'correct' | 'wrong';
 
 const CHIP_STYLES: Record<ChipState, string> = {
@@ -23,16 +23,16 @@ const CHIP_STYLES: Record<ChipState, string> = {
 };
 
 interface QuestionNavigatorProps {
-  /** One state per question, in order. */
+  /** Один стан на питання, по порядку. */
   states: readonly ChipState[];
-  /** One mark per question: the student flagged it. */
+  /** Одна позначка на питання: студент його відмітив. */
   flagged: readonly boolean[];
-  /** Index of the question on screen. */
+  /** Індекс питання на екрані. */
   current: number;
   onSelect: (index: number) => void;
 }
 
-/** "Go to question" field: shows the current number and jumps to the typed one (Figma "1 / 150"). */
+/** Поле "перейти до питання": показує поточний номер і стрибає на введений (Figma "1 / 150"). */
 function JumpField({
   current,
   total,
@@ -46,7 +46,7 @@ function JumpField({
   const [draft, setDraft] = useState<string | null>(null);
   const cancelledRef = useRef(false);
 
-  // The number is applied when the field loses focus (Enter just leaves it); Escape leaves without applying.
+  // Номер застосовується, коли поле втрачає фокус (Enter просто виходить із нього); Escape виходить без застосування.
   function commit() {
     const number = Number(draft);
     if (!cancelledRef.current && draft !== null && Number.isInteger(number) && number >= 1) {
@@ -90,15 +90,15 @@ function JumpField({
 }
 
 /**
- * Numbered chips for every question (Figma "question-nav"): the current one is pink, answered ones are
- * outlined, skipped ones dashed, and in explanation mode right and wrong answers are green and red.
+ * Нумеровані чіпи для кожного питання (Figma "question-nav"): поточне рожеве, з відповіддю
+ * з обведенням, пропущені пунктиром, а в режимі пояснень правильні й неправильні відповіді зелені та червоні.
  */
 export function QuestionNavigator({ states, flagged, current, onSelect }: QuestionNavigatorProps) {
   const copy = t.learning.attempt;
   const currentRef = useRef<HTMLButtonElement>(null);
   const total = states.length;
 
-  // Long tests scroll sideways: keep the current chip in view.
+  // Довгі тести скролляться вбік: тримаємо поточний чіп у полі зору.
   useEffect(() => {
     currentRef.current?.scrollIntoView({ block: 'nearest', inline: 'center' });
   }, [current]);
@@ -106,7 +106,7 @@ export function QuestionNavigator({ states, flagged, current, onSelect }: Questi
   return (
     <nav aria-label={copy.navLabel} className="flex items-center gap-2">
       {total > JUMP_FIELD_MIN_QUESTIONS ? (
-        // On a phone the chips scroll sideways and need the room; the field is for wider screens.
+        // На телефоні чіпи скролляться вбік і потребують місця; поле для ширших екранів.
         <div className="hidden sm:block">
           <JumpField current={current} total={total} onSelect={onSelect} />
         </div>

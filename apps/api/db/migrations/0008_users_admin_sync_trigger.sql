@@ -1,18 +1,18 @@
 -- 0008_users_admin_sync_trigger.sql
--- Makes `role` and `admin_level` easy to edit by hand (psql, DBeaver, Adminer...).
+-- Дає змогу легко правити `role` і `admin_level` вручну (psql, DBeaver, Adminer...).
 --
--- Migration 0004 added the rule "admin <=> has an admin level". It protects the data, but it also
--- made a plain `UPDATE users SET role = 'admin'` fail, because the level was still empty.
--- This trigger fills the missing half before the rule is checked:
+-- Міграція 0004 додала правило "admin <=> має рівень адміна". Воно захищає дані, але через нього
+-- звичайний `UPDATE users SET role = 'admin'` падав, бо рівень ще був порожній.
+-- Цей тригер заповнює відсутню половину до перевірки правила:
 --
---   * role set to 'admin', no level      -> level becomes 'superadmin'
---   * role set to 'student'              -> level is cleared
---   * only admin_level changed to a value -> role becomes 'admin'
---   * only admin_level cleared            -> role becomes 'student'
+--   * role стає 'admin', рівня немає       -> рівень стає 'superadmin'
+--   * role стає 'student'                  -> рівень очищається
+--   * лише admin_level змінили на значення -> role стає 'admin'
+--   * лише admin_level очистили            -> role стає 'student'
 
 CREATE OR REPLACE FUNCTION users_sync_admin_level() RETURNS trigger AS $$
 BEGIN
-  -- Someone edited admin_level but left role alone: the level decides the role.
+  -- Хтось змінив admin_level, а role не чіпав: рівень визначає роль.
   IF TG_OP = 'UPDATE'
      AND NEW.admin_level IS DISTINCT FROM OLD.admin_level
      AND NEW.role = OLD.role THEN

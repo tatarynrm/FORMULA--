@@ -4,7 +4,7 @@ import { useCallback, useSyncExternalStore } from 'react';
 
 import { secondsUntil } from '../utils/time';
 
-/** The countdown is re-evaluated this often, so it reaches zero within a quarter of a second of the deadline. */
+/** Відлік перераховується так часто, що досягає нуля в межах чверті секунди від дедлайну. */
 const TICK_MS = 250;
 
 function subscribe(onChange: () => void): () => void {
@@ -12,20 +12,20 @@ function subscribe(onChange: () => void): () => void {
   return () => window.clearInterval(timer);
 }
 
-// The runner is only rendered in the browser (after the attempt was fetched), so there is no server value.
+// Runner рендериться лише в браузері (після завантаження спроби), тож серверного значення немає.
 const getServerTick = () => 0;
 
 /**
- * Seconds left until `deadlineAt` (ISO), or `null` when there is no deadline. Time is taken from the
- * device clock corrected by `clockOffsetMs` (server clock minus device clock, see `clockOffsetMs` in
- * `utils/time`), so a device that is minutes off still counts down against the server's deadline.
- * It always measures against the clock, so a throttled background tab catches up.
+ * Секунди до `deadlineAt` (ISO) або `null`, якщо дедлайну немає. Час береться з годинника
+ * пристрою з поправкою `clockOffsetMs` (годинник сервера мінус годинник пристрою, див. `clockOffsetMs` у
+ * `utils/time`), тож пристрій, що йде на хвилини невпопад, усе одно рахує до серверного дедлайну.
+ * Завжди міряє за годинником, тому фонова вкладка, яку браузер притормозив, наздоганяє.
  */
 export function useRemainingSeconds(
   deadlineAt: string | null,
   clockOffsetMs: number,
 ): number | null {
-  // The snapshot is the server time in ticks: the caller re-renders only when a new tick starts.
+  // Знімок це серверний час у тиках: викликач перерендерюється лише коли починається новий тік.
   const getTick = useCallback(
     () => Math.floor((Date.now() + clockOffsetMs) / TICK_MS),
     [clockOffsetMs],

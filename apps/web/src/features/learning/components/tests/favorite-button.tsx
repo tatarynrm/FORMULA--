@@ -50,7 +50,7 @@ export function FavoriteButton({ test, className }: FavoriteButtonProps) {
         onClose={() => setDialogOpen(false)}
         onSave={async (folder) => {
           await change.mutateAsync(() => studyApi.saveTest(test.id, folder));
-          // The open card of this test shows the filled bookmark too.
+          // Відкрита картка цього тесту теж показує заповнену закладку.
           toggle.mutate({ testId: test.id, favorite: true });
         }}
       />

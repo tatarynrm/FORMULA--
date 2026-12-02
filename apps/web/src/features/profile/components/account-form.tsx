@@ -25,7 +25,7 @@ interface AccountFormProps {
   email: string;
 }
 
-/** Name and surname are editable; the email is shown but cannot be changed yet. */
+/** Ім'я й прізвище можна редагувати; email показується, але поки що змінити його не можна. */
 export function AccountForm({ name, surname, email }: AccountFormProps) {
   const copy = t.profile.account;
   const update = useUpdateProfile();

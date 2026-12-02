@@ -5,7 +5,7 @@ export function format(template: string, values: Record<string, string | number>
   return template.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
 }
 
-/** Picks the Ukrainian plural form for `count`. Forms: [one, few, many]. */
+/** Вибирає українську форму множини для `count`. Форми: [one, few, many]. */
 export function pluralizeUk(count: number, forms: readonly [string, string, string]): string {
   const mod10 = count % 10;
   const mod100 = count % 100;
@@ -14,7 +14,7 @@ export function pluralizeUk(count: number, forms: readonly [string, string, stri
   return forms[2];
 }
 
-/** Splits a stat such as "500+" or "75%" into the number to animate and its suffix. */
+/** Розбиває стат на кшталт «500+» чи «75%» на число для анімації та суфікс. */
 export function parseStat(value: string): { to: number; suffix: string } {
   const match = /^(\d+)(.*)$/.exec(value.trim());
   return { to: Number(match?.[1] ?? 0), suffix: match?.[2] ?? '' };

@@ -1,13 +1,13 @@
 /**
- * How long the temporary links to files in the S3 bucket work. Anyone holding such a link can open
- * the file until it expires, so they are as short as the use allows.
+ * Як довго працюють тимчасові посилання на файли в S3 bucket. Той, у кого є таке посилання, може
+ * відкрити файл, поки воно не спливе, тому вони настільки короткі, наскільки дозволяє використання.
  */
 
-/** Pictures and documents are loaded right away. */
+/** Картинки й документи завантажуються одразу. */
 export const FILE_LINK_SECONDS = 10 * 60;
 
-/** A video keeps asking for its next part with the same link while it plays. */
+/** Відео під час відтворення просить наступну частину з тим самим посиланням. */
 export const VIDEO_LINK_SECONDS = 4 * 60 * 60;
 
-/** How long a browser may reuse the redirect; must stay well below the shortest link. */
+/** Як довго браузер може перевикористовувати redirect; має лишатися значно меншим за найкоротше посилання. */
 export const LINK_CACHE_SECONDS = 5 * 60;

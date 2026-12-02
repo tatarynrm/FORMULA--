@@ -2,7 +2,7 @@ import { nextConfig } from '@formula/config/eslint/next';
 
 const config = [
   ...nextConfig,
-  // shadcn/ui output is vendored; keep it lint-quiet.
+  // Вивід shadcn/ui вендорений; лінтер тут мовчить.
   { ignores: ['src/components/ui/**'] },
 ];
 

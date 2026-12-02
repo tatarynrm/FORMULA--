@@ -41,9 +41,9 @@ export class TestsService {
     private readonly catalog: CatalogService,
   ) {}
 
-  // ---- Admin ----
+  // ---- Адмін ----
 
-  /** Each collection is managed from its own admin section, so a "bases" editor cannot touch AMPS. */
+  /** Кожна колекція керується зі своєї секції адмінки, тож редактор "bases" не може чіпати AMPS. */
   private async assertCanManage(userId: string, collection: TestCollection): Promise<void> {
     const context = await this.access.getContext(userId);
     if (!this.access.canUseSection(context, COLLECTION_SECTIONS[collection])) {
@@ -91,7 +91,7 @@ export class TestsService {
         createdBy: userId,
       })
       .catch((error: unknown) => {
-        // A foreign key violation means the subtopic does not exist.
+        // Порушення зовнішнього ключа означає, що підтеми не існує.
         if (
           typeof error === 'object' &&
           error !== null &&
@@ -99,7 +99,7 @@ export class TestsService {
         ) {
           throw new NotFoundException('Subtopic not found');
         }
-        // The unique index allows one test per subtopic (its kind is chosen when it is created).
+        // Унікальний індекс дозволяє один тест на підтему (його вид обирається при створенні).
         if (isUniqueViolation(error)) {
           throw new ConflictException({
             code: ERROR_CODES.CONFLICT,
@@ -116,8 +116,8 @@ export class TestsService {
     const test = await this.requireTest(id);
     await this.assertCanManage(userId, test.collection);
 
-    // The kind decides how questions look (options or a written answer), so it is only free to
-    // change while there are none. Afterwards the admin removes the questions first.
+    // Вид визначає, які питання бувають (з варіантами чи з письмовою відповіддю), тому змінювати
+    // його вільно, лише поки питань немає. Потім адмін спершу видаляє питання.
     if (dto.kind && dto.kind !== test.kind && test.questionCount > 0) {
       throw new ConflictException({
         code: ERROR_CODES.CONFLICT,
@@ -146,7 +146,7 @@ export class TestsService {
     const questions: QuestionInput[] = dto.questions;
     const isChoice = test.kind === 'choice';
 
-    // Ids must belong to this test; otherwise one test could hijack the questions of another.
+    // Id мають належати цьому тесту, інакше один тест міг би загарбати питання іншого.
     const owned = await this.repository.findOwnedIds(id);
     for (const question of questions) {
       if (question.id && !owned.questions.has(question.id)) {
@@ -159,7 +159,7 @@ export class TestsService {
       }
     }
 
-    // Images must be uploaded images.
+    // Картинки мають бути завантаженими картинками.
     const imageIds = questions
       .flatMap((question) => [
         question.imageFileId,
@@ -183,8 +183,8 @@ export class TestsService {
       }
     }
 
-    // A published test must stay valid, and the check runs BEFORE anything is stored, so a rejected
-    // edit leaves the questions exactly as they were (unpublish the test first to save a draft state).
+    // Опублікований тест має лишатися валідним, а перевірка йде ДО будь-якого збереження, тож відхилена
+    // правка залишає питання як були (щоб зберегти чернетку, спершу зніміть тест з публікації).
     if (test.status === 'published') {
       this.assertPublishable(
         test.kind,
@@ -203,7 +203,7 @@ export class TestsService {
     return this.adminGet(userId, id);
   }
 
-  // ---- Student ----
+  // ---- Студент ----
 
   async listForStudent(userId: string, query: StudentTestQuery): Promise<StudentTestSummary[]> {
     const isAdmin = await this.isAdmin(userId);
@@ -235,7 +235,7 @@ export class TestsService {
     });
   }
 
-  /** Whether the student may (still) take the tests of a subtopic; an attempt checks it on every step. */
+  /** Чи може студент (ще) проходити тести підтеми; спроба перевіряє це на кожному кроці. */
   canTakeSubtopicTests(userId: string, subtopicId: string): Promise<boolean> {
     return this.catalog.canOpenSubtopic(userId, subtopicId);
   }
@@ -261,7 +261,7 @@ export class TestsService {
   }
 
   async addFavorite(userId: string, testId: string): Promise<void> {
-    // Only tests the student can see may be saved.
+    // Зберігати можна лише тести, які студент бачить.
     await this.getForStudent(userId, testId);
     await this.repository.addFavorite(userId, testId);
   }
@@ -270,7 +270,7 @@ export class TestsService {
     return this.repository.removeFavorite(userId, testId);
   }
 
-  // ---- helpers ----
+  // ---- допоміжні ----
 
   private async isAdmin(userId: string): Promise<boolean> {
     return (await this.access.getContext(userId))?.role === 'admin';
@@ -282,7 +282,7 @@ export class TestsService {
     return test;
   }
 
-  /** What a test needs before students may see it. */
+  /** Що потрібно тесту, щоб студенти могли його бачити. */
   private assertPublishable(
     kind: TestSummary['kind'],
     questions: {

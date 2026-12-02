@@ -1,14 +1,14 @@
-# Rendered by the nginx image (envsubst) into /etc/nginx/conf.d/default.conf.
-# ${DOMAIN} comes from compose, ${SERVER_NAMES} from deploy/nginx/start.sh (DOMAIN, API_DOMAIN, WWW_DOMAIN).
+# Рендериться образом nginx (envsubst) у /etc/nginx/conf.d/default.conf.
+# ${DOMAIN} приходить із compose, ${SERVER_NAMES} із deploy/nginx/start.sh (DOMAIN, API_DOMAIN, WWW_DOMAIN).
 
 server_tokens off;
 
-# Docker's DNS. Together with the variables in proxy_pass this makes nginx look the containers up
-# again after they were recreated; otherwise every redeploy would end in 502 until nginx restarts.
+# DNS Docker. Разом зі змінними в proxy_pass це змушує nginx заново шукати контейнери
+# після їх перестворення; інакше кожен редеплой закінчувався б 502, доки nginx не перезапустять.
 resolver 127.0.0.11 valid=10s ipv6=off;
 
-# A coarse per-address guard for the whole api; the api has its own, per-user throttler.
-# Generous on purpose: a whole classroom may sit behind one school address.
+# Груба перевірка по адресі для всього api; у самого api є своя, по користувачу (throttler).
+# Навмисно щедра: цілий клас може сидіти за однією шкільною адресою.
 limit_req_zone $binary_remote_addr zone=api_limit:10m rate=50r/s;
 limit_req_status 429;
 
@@ -17,7 +17,7 @@ map $http_upgrade $connection_upgrade {
   ''      '';
 }
 
-# Requests for an unknown host name (scanners, the bare IP address) are dropped.
+# Запити на невідоме ім'я хоста (сканери, голий IP) відкидаються.
 server {
   listen 80 default_server;
   listen [::]:80 default_server;
@@ -35,7 +35,7 @@ server {
   listen [::]:80;
   server_name ${SERVER_NAMES};
 
-  # Let's Encrypt HTTP-01 challenge
+  # Виклик HTTP-01 від Let's Encrypt
   location /.well-known/acme-challenge/ {
     root /var/www/certbot;
   }
@@ -79,12 +79,12 @@ server {
   proxy_set_header Upgrade $http_upgrade;
   proxy_set_header Connection $connection_upgrade;
 
-  # Next.js and the api send large headers (preload links, cookies).
+  # Next.js і api надсилають великі заголовки (preload-посилання, cookies).
   proxy_buffer_size 16k;
   proxy_buffers 8 16k;
 
-  # The API reference (Swagger) is a development tool, not for the public. Case-insensitive,
-  # because the api matches its routes that way.
+  # Довідник API (Swagger) це інструмент розробки, не для публіки. Без урахування регістру,
+  # бо api так само зіставляє свої маршрути.
   location ~* ^/api/docs {
     return 404;
   }
@@ -92,15 +92,15 @@ server {
   location /api/ {
     limit_req zone=api_limit burst=200 nodelay;
 
-    # Lesson videos are uploaded through the api (the limit matches UPLOADS.video in @formula/shared).
-    # Requests are streamed to the api instead of being buffered on the nginx disk first.
+    # Відео уроків вантажаться через api (ліміт відповідає UPLOADS.video у @formula/shared).
+    # Запити стрімляться в api, а не буферизуються спершу на диску nginx.
     client_max_body_size 1100m;
     proxy_request_buffering off;
-    # And downloads are not copied to temporary files: a video would fill the disk twice.
+    # І завантаження не копіюються у тимчасові файли: відео займало б диск двічі.
     proxy_max_temp_file_size 0;
-    # Live updates (GET /api/events) are a long Server-Sent Events response: the api sends a
-    # keepalive every 25 s (REALTIME.KEEPALIVE_MS) and the "X-Accel-Buffering: no" header, so the
-    # read timeout only needs to stay above that and nothing here buffers the stream.
+    # Живі оновлення (GET /api/events) це довга відповідь Server-Sent Events: api шле
+    # keepalive кожні 25 с (REALTIME.KEEPALIVE_MS) і заголовок "X-Accel-Buffering: no", тож
+    # read timeout має лише лишатися вищим за це, і ніщо тут не буферизує потік.
     proxy_read_timeout 900s;
     proxy_send_timeout 900s;
 
@@ -109,7 +109,7 @@ server {
   }
 
   location / {
-    # API_DOMAIN and WWW_DOMAIN only differ from DOMAIN for /api/: pages live on one address.
+    # API_DOMAIN і WWW_DOMAIN відрізняються від DOMAIN лише для /api/: сторінки живуть на одній адресі.
     if ($host != "${DOMAIN}") {
       return 301 https://${DOMAIN}$request_uri;
     }

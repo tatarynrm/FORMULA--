@@ -6,16 +6,16 @@ import type { ComponentProps } from 'react';
 import { Input } from '@/components/ui/input';
 
 type PhoneInputProps = Omit<ComponentProps<typeof Input>, 'value' | 'onChange' | 'type'> & {
-  /** Always written as `+380 98 938 55 85` as far as the digits go; `''` when empty. */
+  /** Завжди записується як `+380 98 938 55 85` у межах наявних цифр; `''` якщо порожньо. */
   value: string;
   onChange: (value: string) => void;
 };
 
 /**
- * A Ukrainian phone field. Whatever is typed or pasted (`0989385585`, `380989385585`,
- * `+380 (98) 938-55-85`) turns into `+380 98 938 55 85` right away, so the form never holds
- * another shape. There is no `maxLength` on purpose: a pasted number with brackets and dashes is
- * longer than the shaped one, and the formatter cuts the digits itself.
+ * Поле українського телефону. Що б не ввели чи не вставили (`0989385585`, `380989385585`,
+ * `+380 (98) 938-55-85`), одразу стає `+380 98 938 55 85`, тож форма ніколи не тримає
+ * іншого вигляду. `maxLength` навмисно немає: вставлений номер із дужками й дефісами
+ * довший за форматований, а цифри форматер обрізає сам.
  */
 export function PhoneInput({ value, onChange, ...props }: PhoneInputProps) {
   return (

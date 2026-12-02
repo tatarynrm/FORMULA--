@@ -1,5 +1,5 @@
 interface ExplanationBlockProps {
-  /** Letter of the option the explanation belongs to. Without it the block explains the whole question. */
+  /** Літера варіанта, до якого належить пояснення. Без неї блок пояснює все питання. */
   letter?: string;
   title?: string;
   text: string;
@@ -7,7 +7,7 @@ interface ExplanationBlockProps {
   srLabel?: string;
 }
 
-/** Pink note with the explanation of an option or of the whole question (Figma "answer explanation"). */
+/** Рожева примітка з поясненням варіанта або всього питання (Figma "answer explanation"). */
 export function ExplanationBlock({ letter, title, text, srLabel }: ExplanationBlockProps) {
   return (
     <div className="bg-primary/10 flex items-start gap-3 rounded-2xl p-4">

@@ -4,7 +4,7 @@ import { Injectable } from '@nestjs/common';
 import { AccessService } from '../access/access.service.js';
 import { ProgressRepository, type SubtopicProgressRow } from './progress.repository.js';
 
-/** A subtopic counts as done when it has tests and every one of them was finished at least once. */
+/** Підтема вважається пройденою, коли в неї є тести й кожен із них завершено хоча б раз. */
 function isDone(row: SubtopicProgressRow): boolean {
   return row.testCount > 0 && row.finishedTests >= row.testCount;
 }

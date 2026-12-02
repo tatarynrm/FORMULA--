@@ -4,7 +4,7 @@ import type { PolicyItem, PolicySectionData } from '../types';
 
 interface PolicySectionProps {
   section: PolicySectionData;
-  /** 1-based position shown in the number badge. */
+  /** Позиція з 1, що показується на бейджі з номером. */
   number: number;
 }
 
@@ -17,7 +17,7 @@ function PolicyListItem({ item }: { item: PolicyItem }) {
   );
 }
 
-/** One numbered policy section rendered as a card. The `id` doubles as the anchor target. */
+/** Один нумерований розділ політики у вигляді картки. `id` водночас є ціллю якоря. */
 export function PolicySection({ section, number }: PolicySectionProps) {
   const { id, title, paragraphs, items, closing } = section;
   const headingId = `${id}-title`;

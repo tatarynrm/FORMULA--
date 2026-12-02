@@ -60,7 +60,7 @@ interface StudentCardProps {
   onAccess: () => void;
 }
 
-/** One student of the list: who they are, whether they are online, their numbers, and the doors. */
+/** Один студент зі списку: хто він, чи онлайн, його цифри й «двері». */
 function StudentCard({ student, now, onAccess }: StudentCardProps) {
   const copy = t.adminContent.students;
   const fullName = `${student.name} ${student.surname}`.trim();
@@ -123,7 +123,7 @@ function StudentCard({ student, now, onAccess }: StudentCardProps) {
             {format(copy.registered, { date: formatDate(student.createdAt) })}
           </p>
         </div>
-        {/* Admins open every subtopic, so a grant only makes sense for students. */}
+        {/* Адміни відкривають усі підтеми, тож доступ має сенс лише для студентів. */}
         {student.role === 'student' ? (
           <Button
             type="button"
@@ -164,7 +164,7 @@ export function StudentsList() {
   const now = useNow();
   const filtered = q !== '' || scope === 'online';
 
-  // Any change of the search, the filter or the sort starts from the first page again.
+  // Будь-яка зміна пошуку, фільтра чи сортування починає знову з першої сторінки.
   const changeSearch = (value: string) => {
     setSearch(value);
     setPage(1);

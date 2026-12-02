@@ -1,23 +1,23 @@
 -- 0005_menu_and_permissions.sql
--- Navigation comes from the server, and subadmins get access section by section.
+-- Навігація приходить із сервера, а subadmin отримують доступ по розділах.
 
 CREATE TABLE menu_items (
   id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  -- Who sees the item: 'student' (cabinet) or 'admin' (admin panel).
+  -- Хто бачить пункт: 'student' (кабінет) або 'admin' (адмінка).
   audience         text NOT NULL,
-  -- Stable section key. For admin items it doubles as the permission key.
+  -- Стабільний ключ розділу. Для пунктів адмінки він же є ключем дозволу.
   key              text NOT NULL,
   label            text NOT NULL,
   href             text NOT NULL,
-  -- Name from the web icon registry (see MENU_ICONS in @formula/shared).
+  -- Назва з реєстру іконок вебу (див. MENU_ICONS у @formula/shared).
   icon             text NOT NULL,
-  -- Highlight the item only on the exact path (section roots such as /cabinet).
+  -- Підсвічувати пункт лише на точному шляху (корені розділів, як-от /cabinet).
   exact_match      boolean NOT NULL DEFAULT false,
   sort_order       integer NOT NULL DEFAULT 0,
   is_active        boolean NOT NULL DEFAULT true,
-  -- Built-in items cannot be deleted (they can be renamed, reordered or hidden).
+  -- Вбудовані пункти видаляти не можна (їх можна перейменувати, переставити чи сховати).
   is_system        boolean NOT NULL DEFAULT false,
-  -- Never granted to subadmins (team and menu management).
+  -- Subadmin цього ніколи не видається (керування командою та меню).
   superadmin_only  boolean NOT NULL DEFAULT false,
   created_at       timestamptz NOT NULL DEFAULT now(),
   updated_at       timestamptz NOT NULL DEFAULT now(),
@@ -30,7 +30,7 @@ CREATE TRIGGER menu_items_set_updated_at
   BEFORE UPDATE ON menu_items
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- Sections a subadmin may use. Superadmins need no rows: they can use everything.
+-- Розділи, якими може користуватися subadmin. Superadmin рядків не потребує: йому доступно все.
 CREATE TABLE admin_permissions (
   user_id     uuid NOT NULL REFERENCES users (id) ON DELETE CASCADE,
   section_key text NOT NULL,

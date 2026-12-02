@@ -12,8 +12,8 @@ type ResolvedRequest = StartTestRequest & { from: string };
 const StartTestContext = createContext<((request: StartTestRequest) => void) | null>(null);
 
 /**
- * Hosts the one start dialog of the cabinet. Any screen asks it to start a test; if the test already has
- * an unfinished attempt the student goes straight back to it instead of being asked again.
+ * Тримає єдиний діалог старту в кабінеті. Будь-який екран просить його запустити тест; якщо в тесту
+ * вже є незавершена спроба, студент одразу повертається до неї, і його не питають знову.
  */
 export function StartTestProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -43,7 +43,7 @@ export function StartTestProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/** Returns `startTest(request)`: opens the start dialog, or continues the unfinished attempt. */
+/** Повертає `startTest(request)`: відкриває діалог старту або продовжує незавершену спробу. */
 export function useStartTest(): (request: StartTestRequest) => void {
   const startTest = useContext(StartTestContext);
   if (!startTest) throw new Error('useStartTest must be used inside StartTestProvider');

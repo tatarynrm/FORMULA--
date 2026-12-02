@@ -8,9 +8,9 @@ import { retryOnServerError } from './chat-keys';
 import { STUDENT_THREAD_SCOPE, useAdminThreadScope } from './thread-scope';
 
 /**
- * The thread of a scope: the conversation and its latest messages. Live events keep the cache
- * current while the thread is on screen; a (re)mount asks the api again and merges the answer
- * with what was already loaded (older pages, messages still being sent).
+ * Тред області: розмова та її останні повідомлення. Живі події тримають кеш актуальним, поки
+ * тред на екрані; (пере)монтування запитує api знову й зливає відповідь з уже завантаженим
+ * (старіші сторінки, повідомлення, що ще надсилаються).
  */
 export function useThread(scope: ThreadScope) {
   const queryClient = useQueryClient();
@@ -28,12 +28,12 @@ export function useThread(scope: ThreadScope) {
   });
 }
 
-/** The student's own conversation with the support team. */
+/** Власна розмова студента з командою підтримки. */
 export function useStudentThread() {
   return useThread(STUDENT_THREAD_SCOPE);
 }
 
-/** An admin's view of one conversation. */
+/** Погляд адміна на одну розмову. */
 export function useConversationThread(conversationId: string) {
   return useThread(useAdminThreadScope(conversationId));
 }

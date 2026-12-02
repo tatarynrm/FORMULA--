@@ -13,8 +13,8 @@ import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service.js';
 
 /**
- * The test `t` may be shown to the user `$1` (`$2`: is an admin): published and, for a subtopic
- * test, with the whole chain published and the subtopic free or granted.
+ * Тест `t` можна показати користувачу `$1` (`$2`: чи він адмін): він опублікований, а для тесту
+ * підтеми ще й опублікований увесь ланцюжок, а підтема безкоштовна або надана.
  */
 const VISIBLE_TEST = `
   t.status = 'published' AND (t.collection <> 'subtopic' OR $2::boolean OR EXISTS (
@@ -40,12 +40,12 @@ const toFolder = (row: FolderRow): UserFolder => ({
   name: row.name,
 });
 
-/** Folders, saved items, and the lists the team manages. */
+/** Папки, збережені елементи та списки, якими керує команда. */
 @Injectable()
 export class StudyRepository {
   constructor(private readonly database: DatabaseService) {}
 
-  // ---- Folders ----
+  // ---- Папки ----
 
   async listFolders(userId: string): Promise<UserFolder[]> {
     const rows = await this.database.query<FolderRow>(
@@ -82,7 +82,7 @@ export class StudyRepository {
   }
 
   async createFolder(userId: string, group: FolderGroup, name: string): Promise<string> {
-    // Two quick clicks may race: the second one gets the folder of the first.
+    // Два швидкі кліки можуть змагатися: другий отримає папку першого.
     const row = await this.database.queryOne<{ id: string }>(
       `INSERT INTO user_folders (user_id, group_key, name) VALUES ($1, $2, $3)
        ON CONFLICT (user_id, group_key, name) DO UPDATE SET name = EXCLUDED.name
@@ -101,7 +101,7 @@ export class StudyRepository {
     return rows.length > 0;
   }
 
-  /** The items inside stay saved, just without a folder. */
+  /** Елементи всередині лишаються збереженими, просто без папки. */
   async deleteFolder(userId: string, folderId: string): Promise<void> {
     await this.database.query('DELETE FROM user_folders WHERE id = $1 AND user_id = $2', [
       folderId,
@@ -109,7 +109,7 @@ export class StudyRepository {
     ]);
   }
 
-  // ---- Saved items ----
+  // ---- Збережені елементи ----
 
   async saveTest(userId: string, testId: string, folderId: string | null): Promise<void> {
     await this.database.query(
@@ -127,7 +127,7 @@ export class StudyRepository {
     return Object.fromEntries(rows.map((row) => [row.test_id, row.folder_id]));
   }
 
-  /** The test a question belongs to. */
+  /** Тест, до якого належить питання. */
   async testOfQuestion(questionId: string): Promise<string | null> {
     const row = await this.database.queryOne<{ test_id: string }>(
       'SELECT test_id FROM questions WHERE id = $1',
@@ -181,7 +181,7 @@ export class StudyRepository {
     }));
   }
 
-  /** Whether the student has seen the answers of this test, and no exam of it is running now. */
+  /** Чи бачив студент відповіді цього тесту й чи немає зараз запущеного іспиту з нього. */
   async mayRevealAnswers(userId: string, testId: string): Promise<boolean> {
     const row = await this.database.queryOne<{ ok: boolean }>(
       `SELECT EXISTS (SELECT 1 FROM attempts WHERE user_id = $1 AND test_id = $2
@@ -243,7 +243,7 @@ export class StudyRepository {
     }));
   }
 
-  // ---- Folder names the team offers ----
+  // ---- Назви папок, які пропонує команда ----
 
   async listPresets(): Promise<FolderPreset[]> {
     const rows = await this.database.query<FolderRow>(
@@ -265,9 +265,9 @@ export class StudyRepository {
     await this.database.query('DELETE FROM folder_presets WHERE id = $1', [id]);
   }
 
-  // ---- Dictionary of the test forms ----
+  // ---- Словник форм тестів ----
 
-  /** Years newest first, everything else in the order it was added. */
+  /** Роки від найновішого, решта в порядку додавання. */
   async listDictionary(): Promise<DictionaryEntry[]> {
     return this.database.query<{ id: string; kind: DictionaryKind; value: string }>(
       `SELECT id, kind, value FROM test_dictionary
@@ -284,7 +284,7 @@ export class StudyRepository {
     );
   }
 
-  /** Tests keep the text they were given; only the choice in the forms goes away. */
+  /** Тести зберігають текст, який їм дали; зникає лише вибір у формах. */
   async deleteDictionaryEntry(id: string): Promise<void> {
     await this.database.query('DELETE FROM test_dictionary WHERE id = $1', [id]);
   }

@@ -11,17 +11,17 @@ import { ensureFreshSession } from '../utils/session';
 const RETRY_PAUSE_MS = 60_000;
 
 interface ProtectedVideoProps {
-  /** Id of an uploaded video. The api streams it with Range requests, so seeking works. */
+  /** Id завантаженого відео. Api віддає його з Range-запитами, тож перемотування працює. */
   fileId: string;
-  /** Accessible name of the player. */
+  /** Доступна назва плеєра. */
   title: string;
   className?: string;
 }
 
 /**
- * The video file itself in a native player. A long lesson can outlive the session cookie the browser
- * uses to fetch the next part: when playback fails, the session is renewed and the video is loaded
- * again from the same moment.
+ * Сам відеофайл у нативному плеєрі. Довгий урок може пережити cookie сесії, якою браузер
+ * тягне наступну частину: коли відтворення падає, сесію оновлюють, а відео вантажать
+ * знову з того самого моменту.
  */
 export function ProtectedVideo({ fileId, title, className }: ProtectedVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -32,7 +32,7 @@ export function ProtectedVideo({ fileId, title, className }: ProtectedVideoProps
 
   async function handleError() {
     const video = videoRef.current;
-    // A second failure right after a retry is a real one; much later it is an expired link again.
+    // Друга помилка відразу після повтору справжня; значно пізніше це знову прострочене посилання.
     if (!video || Date.now() - retriedAtRef.current < RETRY_PAUSE_MS) return;
     retriedAtRef.current = Date.now();
 

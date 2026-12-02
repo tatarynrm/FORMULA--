@@ -44,7 +44,7 @@ export class MenuService {
     private readonly access: AccessService,
   ) {}
 
-  /** The navigation of the signed-in user: students get theirs, admins only the sections they may use. */
+  /** Навігація користувача, що увійшов: студенти отримують свою, адміни лише секції, які їм дозволено. */
   async getForUser(userId: string): Promise<MenuItem[]> {
     const context = await this.access.getContext(userId);
     if (!context) throw new ForbiddenException();
@@ -53,8 +53,8 @@ export class MenuService {
       return (await this.repository.findByAudience('student', true)).map(toPublic);
     }
 
-    // `canUseSection` lets superadmins through everything and subadmins only through granted keys.
-    // Superadmin-only items are never granted, so subadmins cannot see them.
+    // `canUseSection` пропускає superadmin скрізь, а subadmin лише через надані ключі.
+    // Пункти лише для superadmin ніколи не надаються, тож subadmin їх не бачать.
     const items = await this.repository.findByAudience('admin', true);
     return items.filter((item) => this.access.canUseSection(context, item.key)).map(toPublic);
   }
@@ -67,7 +67,7 @@ export class MenuService {
     const id = randomUUID();
     const key = `custom-${id.slice(0, 8)}`;
 
-    // A page lives at an address built from its own id, inside the area of the menu it belongs to.
+    // Сторінка живе за адресою, побудованою з її власного id, всередині області того меню, якому вона належить.
     const href =
       dto.kind === 'page'
         ? `${dto.audience === 'admin' ? '/admin' : '/cabinet'}/pages/${id}`
@@ -91,11 +91,11 @@ export class MenuService {
     const existing = await this.repository.findById(id);
     if (!existing) throw new NotFoundException('Menu item not found');
 
-    // Hiding the team/menu editors would lock the superadmin out of their own tools.
+    // Якщо сховати редактори команди й меню, superadmin заблокує сам себе від власних інструментів.
     if (existing.superadminOnly && dto.isActive === false) {
       throw new BadRequestException('This section cannot be hidden');
     }
-    // The address of a page is fixed: its content is stored under the item id.
+    // Адреса сторінки зафіксована: її контент зберігається під id пункту.
     if (existing.kind === 'page' && dto.href !== undefined && dto.href !== existing.href) {
       throw new BadRequestException('The address of a page cannot be changed');
     }
@@ -120,8 +120,8 @@ export class MenuService {
   }
 
   /**
-   * A page of the menu for the person who opens it. Students see the pages of the student menu;
-   * an admin page needs the section of its menu item (superadmins pass). Anything else looks missing.
+   * Сторінка меню для того, хто її відкриває. Студенти бачать сторінки студентського меню;
+   * адмін-сторінці потрібна секція її пункту меню (superadmin проходять). Усе інше виглядає відсутнім.
    */
   async getPage(userId: string, itemId: string): Promise<MenuPage> {
     const item = await this.repository.findById(itemId);
@@ -141,7 +141,7 @@ export class MenuService {
     };
   }
 
-  /** The text of a page for the superadmin editor (works for hidden pages too). */
+  /** Текст сторінки для редактора superadmin (працює і для прихованих сторінок). */
   async getPageForEditor(itemId: string): Promise<{ bodyHtml: string }> {
     const item = await this.repository.findById(itemId);
     if (!item || item.kind !== 'page') throw new NotFoundException('Page not found');
@@ -157,7 +157,7 @@ export class MenuService {
     return { bodyHtml: clean };
   }
 
-  /** Keys that may be granted to subadmins. */
+  /** Ключі, які можна надавати subadmin. */
   listGrantableKeys(): Promise<string[]> {
     return this.repository.findGrantableAdminKeys();
   }

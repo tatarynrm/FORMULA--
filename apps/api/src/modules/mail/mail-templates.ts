@@ -1,10 +1,10 @@
 /**
- * The emails the platform sends. Plain HTML with inline styles (mail clients ignore stylesheets)
- * plus a text version. The texts are Ukrainian on purpose and live here, the same way the
- * notification texts live in the notifications module.
+ * Листи, які надсилає платформа. Простий HTML з inline-стилями (поштові клієнти ігнорують таблиці
+ * стилів) плюс текстова версія. Тексти навмисно українською і лежать тут, так само як тексти
+ * сповіщень лежать у модулі notifications.
  */
 
-// Email clients cannot read the site's CSS variables, so the brand colours are repeated here.
+// Поштові клієнти не читають CSS-змінні сайту, тому кольори бренду повторено тут.
 const COLORS = {
   page: '#d9e9f5',
   card: '#ffffff',
@@ -28,7 +28,7 @@ export function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;');
 }
 
-/** Plain text to paragraphs: a blank line starts a new one, a single line break stays. */
+/** Простий текст в абзаци: порожній рядок починає новий абзац, одинарний перенос лишається. */
 function paragraphs(text: string): string {
   return text
     .split(/\n{2,}/)
@@ -46,12 +46,12 @@ function button(label: string, url: string): string {
 }
 
 interface LayoutInput {
-  /** The grey line some clients show next to the subject. */
+  /** Сірий рядок, який деякі клієнти показують поруч із темою. */
   preheader: string;
   content: string;
-  /** Small print under the card. */
+  /** Дрібний шрифт під карткою. */
   footer: string;
-  /** A picture across the top of the card; it carries the logo, so the plain wordmark is skipped. */
+  /** Картинка на всю ширину згори картки; на ній є логотип, тож звичайний текстовий вордмарк пропускається. */
   banner?: { url: string; alt: string };
 }
 
@@ -112,7 +112,7 @@ function steps(): string {
 
 export function welcomeEmail(input: {
   name: string;
-  /** The address the person signed up with: it is their login. */
+  /** Адреса, з якою людина реєструвалась: це її логін. */
   email: string;
   cabinetUrl: string;
   bannerUrl: string;
@@ -168,7 +168,7 @@ ${paragraphs(help)}`;
 export function newsEmail(input: {
   title: string;
   body: string;
-  /** Full address the news leads to, if any. */
+  /** Повна адреса, куди веде новина, якщо є. */
   url: string | null;
   unsubscribeUrl: string;
 }): RenderedEmail {
@@ -186,10 +186,10 @@ export function newsEmail(input: {
   };
 }
 
-/** The small pages of the unsubscribe link (opened in a browser from the email). */
+/** Невеликі сторінки посилання відписки (відкриваються в браузері з листа). */
 export function unsubscribePage(input: {
   kind: 'confirm' | 'done' | 'invalid';
-  /** Where the confirm button posts to. */
+  /** Куди кнопка підтвердження робить POST. */
   action?: string;
   siteUrl: string;
 }): string {

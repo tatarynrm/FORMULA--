@@ -10,7 +10,7 @@ interface DashboardShellProps {
   children: ReactNode;
 }
 
-/** Page frame shared by the student cabinet and the admin panel: sidebar on `bg/page`, content on a raised surface. */
+/** Каркас сторінки, спільний для кабінету студента й адмінки: сайдбар на `bg/page`, контент на піднятій поверхні. */
 export function DashboardShell({ homeHref, children }: DashboardShellProps) {
   return (
     <div className="min-h-dvh lg:flex lg:py-6 lg:pr-6">

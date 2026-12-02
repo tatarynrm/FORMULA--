@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ReviewQueueStatus, reviewsApi } from '../api/reviews-api';
 import { adminKeys, adminQueryOptions, editorQueryOptions } from './query-keys';
 
-/** Attempts waiting for a grade (`pending_review`) or already graded (`reviewed`). */
+/** Спроби, що чекають на оцінку (`pending_review`), або вже оцінені (`reviewed`). */
 export function useReviewQueue(status: ReviewQueueStatus, enabled = true) {
   return useQuery({
     queryKey: adminKeys.reviews(status),
@@ -16,7 +16,7 @@ export function useReviewQueue(status: ReviewQueueStatus, enabled = true) {
   });
 }
 
-/** One attempt with the answers and the model answers. The grading form copies it once. */
+/** Одна спроба з відповідями й еталонними відповідями. Форма оцінювання копіює її один раз. */
 export function useReview(attemptId: string) {
   return useQuery({
     queryKey: adminKeys.review(attemptId),

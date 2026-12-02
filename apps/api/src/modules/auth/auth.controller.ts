@@ -40,10 +40,10 @@ import { RegisterDto } from './dto/register.dto.js';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 import { JwtRefreshGuard } from './guards/jwt-refresh.guard.js';
 
-// Credential endpoints get a tighter limit than the global one to slow down brute force.
+// Endpoints з обліковими даними мають суворіший ліміт, ніж глобальний, щоб гальмувати підбір паролів.
 const CREDENTIALS_THROTTLE = { default: { limit: 10, ttl: 60_000 } };
 
-/** Only a path inside the web app may follow a sign-in (never another site). */
+/** Після входу можна перейти лише на шлях усередині вебзастосунку (ніколи на інший сайт). */
 function safePath(value: unknown): string {
   return typeof value === 'string' && value.startsWith('/') && !value.startsWith('//')
     ? value
@@ -93,7 +93,7 @@ export class AuthController {
     this.cookies.clearOAuthState(response);
     const webUrl = this.webUrl();
 
-    // Anything unexpected (user cancelled, forged or stale state) ends on the login page with a hint.
+    // Усе неочікуване (користувач скасував, підроблений або застарілий state) закінчується на сторінці входу з підказкою.
     if (error || typeof code !== 'string' || !saved || saved.state !== state) {
       response.redirect(`${webUrl}/login?error=google`);
       return;
@@ -114,7 +114,7 @@ export class AuthController {
     }
   }
 
-  /** Where the web app lives: `WEB_URL`, or the first allowed CORS origin. */
+  /** Де живе вебзастосунок: `WEB_URL` або перше дозволене CORS-джерело. */
   private webUrl(): string {
     return (
       this.config.get('WEB_URL', { infer: true }) ??
@@ -165,7 +165,7 @@ export class AuthController {
       this.cookies.set(response, tokens);
       return { user };
     } catch (error) {
-      // A rejected refresh means the session is over, so do not leave dead cookies behind.
+      // Відхилений refresh означає, що сесія закінчилась, тож не лишаємо мертвих cookie.
       this.cookies.clear(response);
       throw error;
     }
@@ -218,7 +218,7 @@ export class AuthController {
     return { user: await this.authService.getCurrentUser(user.userId) };
   }
 
-  /** Logout must succeed with a broken or expired cookie, so verification errors are swallowed. */
+  /** Вихід має спрацьовувати і з пошкодженим або простроченим cookie, тому помилки перевірки ковтаємо. */
   private async readRefreshTokenId(request: Request): Promise<string | null> {
     const token: unknown = request.cookies?.[AUTH_COOKIES.REFRESH];
     if (typeof token !== 'string') return null;

@@ -30,13 +30,13 @@ const EMPTY_GRADE: GradeDraft = { score: '', comment: '' };
 interface ReviewQuestionProps {
   question: ResultQuestion;
   number: number;
-  /** Graded works are shown, not edited. */
+  /** Перевірені роботи показуються, а не редагуються. */
   readOnly: boolean;
   draft: GradeDraft;
   onChange: (changes: Partial<GradeDraft>) => void;
 }
 
-/** One question of a work: the question, the written answer next to the model answer, score and comment. */
+/** Одне питання роботи: питання, письмова відповідь поруч із зразковою, бал і коментар. */
 function ReviewQuestion({ question, number, readOnly, draft, onChange }: ReviewQuestionProps) {
   const copy = t.adminContent.reviews.detail;
   const id = useId();
@@ -282,7 +282,7 @@ function ReviewView({ review }: { review: ReviewDetail }) {
   );
 }
 
-/** One attempt of a situational test: written answers next to the model answers, with grading. */
+/** Одна спроба ситуативного тесту: письмові відповіді поруч зі зразковими, з оцінюванням. */
 export function ReviewEditor({ attemptId }: { attemptId: string }) {
   const copy = t.adminContent.reviews;
   const { data: review, isPending, isError, error } = useReview(attemptId);
@@ -307,6 +307,6 @@ export function ReviewEditor({ attemptId }: { attemptId: string }) {
 
   if (isPending) return <LogoLoader size="lg" fill />;
 
-  // Keyed by attempt: the form copies the stored grades once.
+  // Ключ за спробою: форма копіює збережені оцінки один раз.
   return <ReviewView key={review.attempt.id} review={review} />;
 }

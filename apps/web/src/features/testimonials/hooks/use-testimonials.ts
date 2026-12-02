@@ -17,18 +17,18 @@ import { testimonialKeys } from './query-keys';
 
 const ADMIN_PAGE_SIZE = 20;
 
-/** Published testimonials for the landing page (anyone, no sign-in). */
+/** Опубліковані відгуки для лендингу (доступні всім, без входу). */
 export function usePublicTestimonials(initialData?: PublicTestimonial[]) {
   return useQuery({
     queryKey: testimonialKeys.public,
     queryFn: testimonialsApi.listPublic,
     staleTime: 30_000,
-    // What the server put into the HTML; marked as old, so the browser still asks for news.
+    // Те, що сервер поклав у HTML; позначено як застаріле, тож браузер усе одно питає про новинки.
     ...(initialData ? { initialData, initialDataUpdatedAt: 0 } : {}),
   });
 }
 
-/** The signed-in author's own testimonials with their state. Pass `false` for a guest. */
+/** Власні відгуки автора, що увійшов, разом зі станом. Для гостя передай `false`. */
 export function useMyTestimonials(enabled: boolean) {
   return useQuery({
     queryKey: testimonialKeys.mine,
@@ -46,7 +46,7 @@ export function useSubmitTestimonial() {
   });
 }
 
-// ---- Moderation ----
+// ---- Модерація ----
 
 export function useAdminTestimonials(status: TestimonialStatus) {
   return useInfiniteQuery({
@@ -67,7 +67,7 @@ export function useTestimonialCounts() {
   });
 }
 
-/** The moderation lists, the tab counters and the pending number in the menu are all outdated. */
+/** Списки модерації, лічильники вкладок і кількість очікуваних у меню застаріли. */
 function refreshModeration(queryClient: QueryClient): Promise<unknown> {
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: testimonialKeys.admin }),
@@ -93,7 +93,7 @@ export function useDeleteTestimonial() {
   });
 }
 
-/** A testimonial arrived or another admin decided one: the open moderation page reloads. */
+/** Надійшов відгук або інший адмін ухвалив рішення: відкрита сторінка модерації оновлюється. */
 export function useModerationRealtime(): void {
   const queryClient = useQueryClient();
   const refresh = () => void queryClient.invalidateQueries({ queryKey: testimonialKeys.admin });

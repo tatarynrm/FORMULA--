@@ -9,10 +9,10 @@ import { MessengersRepository } from './messengers.repository.js';
 import { MessengersService } from './messengers.service.js';
 
 /**
- * Sends a notification to the messengers the person connected (Telegram, later others). Only a
- * person who finished the connection (shared the phone) and keeps notifications on gets it.
- * Delivery happens in the background: a slow messenger must never slow the request that caused
- * the notification.
+ * Надсилає сповіщення в месенджери, які підключила людина (Telegram, пізніше інші). Отримує його лише
+ * той, хто завершив підключення (поділився телефоном) і тримає сповіщення увімкненими.
+ * Доставка йде у фоні: повільний месенджер ніколи не має гальмувати запит, який спричинив
+ * сповіщення.
  */
 @Injectable()
 export class MessengerChannel implements NotificationChannel {

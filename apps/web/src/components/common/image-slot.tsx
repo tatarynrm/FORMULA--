@@ -2,11 +2,11 @@ import { cn } from '@/lib/utils';
 
 interface ImageSlotProps {
   className?: string;
-  /** Accessible label describing the image that will be placed here. */
+  /** Доступний підпис зображення, яке тут буде. */
   label?: string;
 }
 
-/** Empty frame that reserves space for a photo (the Figma design shows these as flat blocks). */
+/** Порожня рамка, що резервує місце під фото (у Figma це плоскі блоки). */
 export function ImageSlot({ className, label }: ImageSlotProps) {
   return (
     <div

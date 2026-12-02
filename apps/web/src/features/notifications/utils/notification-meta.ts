@@ -12,11 +12,11 @@ import {
 
 export interface NotificationMeta {
   icon: LucideIcon;
-  /** Classes of the icon bubble (text colour on a soft background), design tokens only. */
+  /** Класи бульбашки з іконкою (колір тексту на м'якому фоні), лише дизайн-токени. */
   accent: string;
 }
 
-/** How each notification type looks. A new type: add it to `NOTIFICATION_TYPES` in shared, then here. */
+/** Як виглядає кожен тип сповіщення. Новий тип: додай у `NOTIFICATION_TYPES` у shared, потім сюди. */
 const NOTIFICATION_META: Record<NotificationType, NotificationMeta> = {
   review_pending: { icon: ClipboardList, accent: 'bg-accent text-accent-blue' },
   review_done: { icon: CheckCircle2, accent: 'bg-success-soft text-success' },
@@ -28,7 +28,7 @@ const NOTIFICATION_META: Record<NotificationType, NotificationMeta> = {
   system: { icon: Info, accent: 'bg-muted text-muted-foreground' },
 };
 
-/** Icon and accent of a type; a type this build does not know yet looks like `system`. */
+/** Іконка й акцент типу; тип, якого ця збірка ще не знає, виглядає як `system`. */
 export function getNotificationMeta(type: string): NotificationMeta {
   return (
     (NOTIFICATION_META as Record<string, NotificationMeta | undefined>)[type] ??
@@ -36,7 +36,7 @@ export function getNotificationMeta(type: string): NotificationMeta {
   );
 }
 
-/** "99+" when the count does not fit on the badge. */
+/** "99+", коли число не вміщується на значок. */
 export function formatBadge(count: number, overflow: string): string {
   return count > 99 ? overflow : String(count);
 }

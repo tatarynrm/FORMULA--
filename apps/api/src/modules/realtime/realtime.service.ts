@@ -7,7 +7,7 @@ import type { Redis } from 'ioredis';
 
 import { RedisService } from '../redis/redis.service.js';
 
-/** One open `GET /events` response. */
+/** Одна відкрита відповідь `GET /events`. */
 interface Client {
   id: string;
   userId: string;
@@ -15,13 +15,13 @@ interface Client {
   response: Response;
 }
 
-/** Where an event goes: one user (all their tabs) or everyone subscribed to a channel. */
+/** Куди йде подія: до одного користувача (усі його вкладки) або до всіх, підписаних на канал. */
 export interface RealtimeTarget {
   kind: 'user' | 'channel';
   id: string;
 }
 
-/** What travels through Redis between api instances. */
+/** Що ходить через Redis між інстансами api. */
 interface Envelope {
   origin: string;
   target: RealtimeTarget;
@@ -31,10 +31,10 @@ interface Envelope {
 const REDIS_CHANNEL = 'realtime:events';
 
 /**
- * Server-Sent Events hub. Each tab of a signed-in user keeps one stream open; services push
- * `RealtimeEvent`s to a user or to a channel (`students`, `admins`, `support`, `reviews`). With Redis
- * the events are also published to the other api instances, so it does not matter which one holds
- * the connection; without Redis everything still works on a single instance.
+ * Хаб Server-Sent Events. Кожна вкладка авторизованого користувача тримає один потік відкритим;
+ * сервіси надсилають `RealtimeEvent` користувачу або в канал (`students`, `admins`, `support`,
+ * `reviews`). З Redis події також публікуються іншим інстансам api, тож неважливо, який із них
+ * тримає з'єднання; без Redis усе так само працює на одному інстансі.
  */
 @Injectable()
 export class RealtimeService implements OnModuleInit, OnModuleDestroy {
@@ -49,7 +49,7 @@ export class RealtimeService implements OnModuleInit, OnModuleDestroy {
   constructor(private readonly redis: RedisService) {}
 
   onModuleInit(): void {
-    // A comment line keeps proxies and browsers from closing an idle stream.
+    // Рядок-коментар не дає проксі й браузерам закрити неактивний потік.
     this.keepalive = setInterval(() => {
       for (const client of this.clients.values()) this.write(client, ': ping\n\n');
     }, REALTIME.KEEPALIVE_MS);
@@ -64,7 +64,7 @@ export class RealtimeService implements OnModuleInit, OnModuleDestroy {
     this.subscriber.on('message', (_channel: string, raw: string) => {
       try {
         const envelope = JSON.parse(raw) as Envelope;
-        // Own events were already delivered locally.
+        // Власні події вже доставлено локально.
         if (envelope.origin !== this.instanceId) this.deliver(envelope.target, envelope.event);
       } catch {
         this.logger.warn('Dropped a malformed realtime envelope');
@@ -79,7 +79,7 @@ export class RealtimeService implements OnModuleInit, OnModuleDestroy {
     await this.subscriber?.quit().catch(() => undefined);
   }
 
-  /** Turns the response into an event stream and keeps it until the client goes away. */
+  /** Перетворює відповідь на потік подій і тримає його, доки клієнт не піде. */
   connect(userId: string, channels: string[], response: Response): void {
     const client: Client = { id: randomUUID(), userId, channels: new Set(channels), response };
 
@@ -87,7 +87,7 @@ export class RealtimeService implements OnModuleInit, OnModuleDestroy {
     response.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
     response.setHeader('Cache-Control', 'no-cache, no-transform');
     response.setHeader('Connection', 'keep-alive');
-    // Tells nginx not to buffer this response.
+    // Каже nginx не буферизувати цю відповідь.
     response.setHeader('X-Accel-Buffering', 'no');
     response.flushHeaders();
     response.write(`retry: ${REALTIME.RETRY_MS}\n: connected\n\n`);
@@ -99,17 +99,17 @@ export class RealtimeService implements OnModuleInit, OnModuleDestroy {
     response.on('close', () => this.remove(client));
   }
 
-  /** Sends an event to every open tab of one user (on every api instance). */
+  /** Надсилає подію в усі відкриті вкладки одного користувача (на кожному інстансі api). */
   publishToUser(userId: string, event: RealtimeEvent): void {
     this.publish({ kind: 'user', id: userId }, event);
   }
 
-  /** Sends an event to everyone subscribed to a channel (on every api instance). */
+  /** Надсилає подію всім, хто підписаний на канал (на кожному інстансі api). */
   publishToChannel(channel: string, event: RealtimeEvent): void {
     this.publish({ kind: 'channel', id: channel }, event);
   }
 
-  /** How many streams are open on this instance (for health and tests). */
+  /** Скільки потоків відкрито на цьому інстансі (для health і тестів). */
   get connectionCount(): number {
     return this.clients.size;
   }

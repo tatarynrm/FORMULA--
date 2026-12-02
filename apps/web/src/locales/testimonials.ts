@@ -3,7 +3,7 @@
  * cabinet page «Мій відгук») and the moderation page of the admin. Registered as `t.testimonials`.
  */
 export const testimonials = {
-  /** The block on the landing page. */
+  /** Блок на лендингу. */
   section: {
     empty: 'Відгуків поки немає',
     emptyHint: 'Станьте першим, хто поділиться враженням про Formula.',
@@ -77,7 +77,7 @@ export const testimonials = {
     loadError: 'Не вдалося завантажити ваші відгуки',
   },
 
-  /** Moderation page of the admin. */
+  /** Сторінка модерації в адмінці. */
   admin: {
     title: 'Відгуки',
     description:
@@ -132,7 +132,7 @@ export const testimonials = {
     },
   },
 
-  /** Counter in the admin menu. */
+  /** Лічильник у меню адміна. */
   nav: {
     pending: 'Відгуків на перевірці: {count}',
   },

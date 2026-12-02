@@ -9,7 +9,7 @@ import { t } from '@/locales';
 import { useSortableItem } from './sortable-item-context';
 
 interface DragHandleProps {
-  /** Name of the item, when it differs from the one the list got from `getLabel`. */
+  /** Назва елемента, коли вона відрізняється від тієї, що список отримав із `getLabel`. */
   label?: string;
   className?: string;
 }
@@ -18,10 +18,10 @@ const LOOK =
   'text-muted-foreground flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors';
 
 /**
- * The grip that starts a drag: it is the ONLY place that reacts to the pointer, so links, buttons
- * and text inside a row keep working. A real button, so the keyboard can pick it up too (Space,
- * arrows, Space, or Esc). Outside a sortable item (inside the lifted copy) it is only a picture;
- * in a list of one item it is not shown at all.
+ * Ручка, що починає перетягування: лише вона реагує на вказівник, тож посилання, кнопки
+ * й текст усередині рядка працюють як раніше. Справжня кнопка, тож її можна взяти і з клавіатури
+ * (Пробіл, стрілки, Пробіл або Esc). Поза sortable-елементом (у піднятій копії) це лише картинка;
+ * у списку з одного елемента її взагалі не видно.
  */
 export function DragHandle({ label, className }: DragHandleProps) {
   const item = useSortableItem();
@@ -36,7 +36,7 @@ export function DragHandle({ label, className }: DragHandleProps) {
 
   const { label: itemLabel, attributes, listeners, setActivator, disabled, canReorder } = item;
 
-  // A list of one item has nothing to reorder, so it shows no grip.
+  // У списку з одного елемента нічого перевпорядковувати, тож ручки немає.
   if (!canReorder) return null;
 
   const name = format(t.adminContent.sortable.handleLabel, { title: label ?? itemLabel });
@@ -51,7 +51,7 @@ export function DragHandle({ label, className }: DragHandleProps) {
       title={name}
       className={cn(
         LOOK,
-        // `touch-none` keeps the page from scrolling while a finger drags the grip.
+        // `touch-none` не дає сторінці прокручуватись, поки палець тягне ручку.
         'hover:bg-accent hover:text-foreground focus-visible:ring-ring cursor-grab touch-none outline-none focus-visible:ring-3 active:cursor-grabbing',
         disabled && 'cursor-not-allowed opacity-50',
         className,

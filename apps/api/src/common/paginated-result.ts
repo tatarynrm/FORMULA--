@@ -1,6 +1,6 @@
 import type { PaginationMeta } from '@formula/shared';
 
-/** Return this from a controller to get `{ success, data: items, meta }` in the response. */
+/** Повертайте це з controller, щоб у відповіді отримати `{ success, data: items, meta }`. */
 export class PaginatedResult<T> {
   readonly meta: PaginationMeta;
 

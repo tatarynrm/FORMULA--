@@ -31,7 +31,7 @@ interface FilterFieldProps {
   onChange: (value: string | undefined) => void;
 }
 
-/** Labelled pill dropdown with an "all" entry (Figma "filter"). */
+/** Випадайка-пігулка з підписом і пунктом "усі" (Figma "filter"). */
 function FilterField({ id, label, value, options, onChange }: FilterFieldProps) {
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -74,8 +74,8 @@ const asOptions = (values: readonly string[]): FilterOption[] =>
 const toNumber = (value: string | undefined) => (value === undefined ? undefined : Number(value));
 
 /**
- * Filters of a test list, built from the values the published tests really have. Bases: subject,
- * then its topic. Booklets and AMPS: category, year, specialty and day.
+ * Фільтри списку тестів, зібрані зі значень, які справді є в опублікованих тестах. Бази: предмет,
+ * потім його тема. Буклети й AMPS: категорія, рік, спеціальність і день.
  */
 export function TestFilters({ collection, options, values, onChange }: TestFiltersProps) {
   const copy = t.learning.collections.filters;
@@ -91,7 +91,7 @@ export function TestFilters({ collection, options, values, onChange }: TestFilte
       label: collection === 'base' ? copy.subject : copy.category,
       value: values.category,
       options: asOptions(options.categories),
-      // A topic belongs to its subject, so it does not survive a change of subject.
+      // Тема належить своєму предмету, тому зі зміною предмета вона не переживає.
       set: (category) =>
         onChange({ ...values, category, ...(collection === 'base' ? { topic: undefined } : {}) }),
     },

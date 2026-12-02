@@ -14,10 +14,10 @@ interface GlobalErrorProps {
   reset: () => void;
 }
 
-/** Last resort: replaces the root layout when it fails, so it brings its own <html> and styles. */
+/** Остання інстанція: замінює кореневий layout, коли той падає, тому має власні <html> і стилі. */
 export default function GlobalError({ error, reset }: GlobalErrorProps) {
   useEffect(() => {
-    // TODO: report to the error tracking service once one is chosen.
+    // TODO: передавати помилки в сервіс відстеження, коли його оберемо.
     console.error(error);
   }, [error]);
 
@@ -33,7 +33,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
           actions={
             <>
               <Button onClick={reset}>{t.errors.retry}</Button>
-              {/* A full page load on purpose: the router may be the very thing that broke. */}
+              {/* Повне завантаження сторінки навмисно: зламатися міг саме router. */}
               <Button
                 variant="secondary"
                 // eslint-disable-next-line @next/next/no-location-assign-relative-destination

@@ -4,10 +4,10 @@ import { z } from 'zod';
 import { format } from '@/lib/format';
 import { t } from '@/locales';
 
-// The api limits, with Ukrainian messages from the dictionary.
+// Ліміти api з українськими повідомленнями зі словника.
 const copy = t.notifications.news.composer;
 
-/** A path inside the site: starts with one "/" (not "//", which browsers read as another host). */
+/** Шлях усередині сайту: починається з одного "/" (не "//", який браузери читають як інший хост). */
 const isSitePath = (value: string) => value.startsWith('/') && !value.startsWith('//');
 
 /** "Нова новина" on /admin/news. The link is typed as text: an empty field means "no link". */

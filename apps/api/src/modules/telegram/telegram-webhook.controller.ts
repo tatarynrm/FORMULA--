@@ -15,9 +15,9 @@ function sameSecret(received: string | undefined, expected: string): boolean {
 }
 
 /**
- * Where Telegram delivers updates in webhook mode. Closed (404) unless the bot runs in webhook
- * mode, and every call must carry the secret that was given to Telegram when the webhook was set.
- * It answers at once and handles the update in the background, as Telegram expects.
+ * Куди Telegram доставляє оновлення в режимі webhook. Закритий (404), якщо бот не в режимі
+ * webhook, і кожен виклик має містити secret, який передали Telegram під час встановлення webhook.
+ * Відповідає одразу, а оновлення обробляє у фоні, як цього чекає Telegram.
  */
 @ApiExcludeController()
 @SkipThrottle()

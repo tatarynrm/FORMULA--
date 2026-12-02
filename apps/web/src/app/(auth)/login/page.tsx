@@ -6,7 +6,7 @@ import { getSafeRedirect } from '@/features/auth/utils';
 import { createPageMetadata } from '@/lib/seo';
 import { t } from '@/locales';
 
-// Not indexed (see the auth layout), but people share these links, so the preview matters.
+// Не індексується (див. auth layout), але люди діляться цими посиланнями, тож прев'ю важливе.
 export const metadata: Metadata = createPageMetadata({
   title: t.auth.tabs.login,
   description: t.meta.login.description,
@@ -20,7 +20,7 @@ export default async function LoginPage({
   searchParams: Promise<{ next?: string; error?: string }>;
 }) {
   const { next, error } = await searchParams;
-  // The api sends the browser here with `?error=google` when a Google sign-in did not go through.
+  // Api відправляє браузер сюди з `?error=google`, коли вхід через Google не вдався.
   const notice = error === 'google' ? t.auth.errors.google : null;
 
   return (

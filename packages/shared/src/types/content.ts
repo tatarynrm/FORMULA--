@@ -1,18 +1,72 @@
-import type { ContentStatus, MaterialKind } from '../constants/content.js';
+import type { ContentStatus, MaterialKind, VideoStatus } from '../constants/content.js';
 
-/** A video or document attached to a subtopic. `fileId` is opened at `/api/files/:id`. */
-export interface Material {
+interface MaterialBase {
   id: string;
   kind: MaterialKind;
   title: string;
+  sortOrder: number;
+}
+
+/** Документ або відео, яке завантажили звичайним файлом. fileId відкривається на /api/files/:id. */
+export interface FileMaterial extends MaterialBase {
+  source: 'file';
   fileId: string;
   fileName: string;
   mimeType: string;
   sizeBytes: number;
-  sortOrder: number;
 }
 
-// ---- Admin side ----
+/** Стан відеолекції, що лежить у Bunny Stream. */
+export interface MaterialVideo {
+  id: string;
+  status: VideoStatus;
+  /** Прогрес обробки в Bunny, 0-100, поки status = processing. */
+  progress: number | null;
+  durationSeconds: number | null;
+  sizeBytes: number | null;
+}
+
+/** Відеолекція в Bunny Stream. Грається через GET /materials/:id/playback. */
+export interface StreamMaterial extends MaterialBase {
+  source: 'stream';
+  kind: 'video';
+  video: MaterialVideo;
+}
+
+/** Відео чи документ підтеми. */
+export type Material = FileMaterial | StreamMaterial;
+
+/** Усе, що потрібно браузеру, щоб відправити відео прямо в Bunny Stream (протокол TUS). */
+export interface VideoUploadTicket {
+  /** Адреса TUS. */
+  endpoint: string;
+  libraryId: string;
+  /** id відео в Bunny, створеного для цього завантаження. */
+  videoId: string;
+  signature: string;
+  /** Unix-секунди, після цього підпис не працює. */
+  expiresAt: number;
+}
+
+export interface VideoUploadSession {
+  material: StreamMaterial;
+  upload: VideoUploadTicket;
+}
+
+/** Недовга адреса плеєра для одного відео. */
+export interface VideoPlayback {
+  embedUrl: string;
+  expiresAt: string;
+}
+
+export interface VideoSettings {
+  /** false, поки не задані ключі Bunny Stream: тоді відео вантажаться звичайними файлами. */
+  enabled: boolean;
+  maxBytes: number;
+  mimeTypes: string[];
+}
+
+// ---- Для адмінки ----
 
 export interface AdminSubject {
   id: string;
@@ -43,7 +97,7 @@ export interface AdminTopic {
   subtopics: AdminSubtopicSummary[];
 }
 
-/** Subject with its whole tree, for the topics screen. */
+/** Предмет з усім деревом, для екрана тем. */
 export interface AdminSubjectTree extends AdminSubject {
   topics: AdminTopic[];
 }
@@ -56,13 +110,13 @@ export interface AdminSubtopic extends AdminSubtopicSummary {
   materials: Material[];
 }
 
-// ---- Student side ----
+// ---- Для студента ----
 
 export interface StudentSubtopicSummary {
   id: string;
   title: string;
   isFree: boolean;
-  /** Free, or the student has been granted access. Locked subtopics show a lock instead of content. */
+  /** Безкоштовна або студенту видали доступ. Закриті підтеми показують замок замість вмісту. */
   hasAccess: boolean;
   testCount: number;
 }
@@ -77,12 +131,12 @@ export interface StudentSubject {
   id: string;
   title: string;
   description: string | null;
-  /** The whole subject was opened for the student, so every subtopic (also future ones) is open. */
+  /** Студенту відкрито весь предмет, тож усі підтеми (і майбутні теж) доступні. */
   hasFullAccess: boolean;
   topics: StudentTopic[];
 }
 
-/** `descriptionHtml` and `materials` are empty while the student has no access. */
+/** `descriptionHtml` і `materials` порожні, поки в студента немає доступу. */
 export interface StudentSubtopic {
   id: string;
   title: string;
@@ -95,7 +149,7 @@ export interface StudentSubtopic {
   materials: Material[];
 }
 
-/** Access of one student to a whole subject (admin view): every subtopic of it, now and later. */
+/** Доступ одного студента до цілого предмета (вигляд для адміна): до кожної його підтеми, наявної й майбутньої. */
 export interface SubjectGrant {
   subjectId: string;
   subjectTitle: string;
@@ -103,7 +157,7 @@ export interface SubjectGrant {
   createdAt: string;
 }
 
-/** Access of one student to one subtopic (admin view). */
+/** Доступ одного студента до однієї підтеми (вигляд для адміна). */
 export interface SubtopicGrant {
   subtopicId: string;
   subtopicTitle: string;
@@ -113,7 +167,7 @@ export interface SubtopicGrant {
   createdAt: string;
 }
 
-/** A subtopic with its place in the tree: the "give access" picker lists these. */
+/** Підтема з її місцем у дереві: їх показує список вибору для видачі доступу. */
 export interface CatalogSubtopic {
   id: string;
   title: string;

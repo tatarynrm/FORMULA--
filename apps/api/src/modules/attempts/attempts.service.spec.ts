@@ -63,7 +63,7 @@ const situationalQuestions: FullQuestion[] = [
   },
 ];
 
-/** In-memory stand-in for the attempts tables. */
+/** Імітація таблиць спроб у пам'яті. */
 class FakeRepository {
   attempt: AttemptRecord;
   answers: AnswerRecord[] = [];
@@ -179,7 +179,7 @@ class FakeRepository {
   }
 }
 
-/** Notifications are a side effect of grading; here they are swallowed. */
+/** Сповіщення це побічний ефект оцінювання, тут їх просто ковтаємо. */
 const notifications = {
   notify: async () => null,
   notifySection: async () => undefined,
@@ -199,7 +199,7 @@ describe('AttemptsService (choice tests)', () => {
     const service = createService(repository);
 
     await service.saveAnswer(USER, 'attempt-1', 'q1', { optionIds: ['b'] });
-    await service.saveAnswer(USER, 'attempt-1', 'q2', { optionIds: ['d'] }); // one of two right options: wrong
+    await service.saveAnswer(USER, 'attempt-1', 'q2', { optionIds: ['d'] }); // одна з двох правильних опцій: неправильно
 
     const result = await service.finish(USER, 'attempt-1');
     expect(result.attempt).toMatchObject({

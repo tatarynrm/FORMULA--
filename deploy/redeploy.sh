@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
-# Rebuilds the whole monorepo (shared -> api -> web) and restarts every PM2 process in one go.
+# Перебудовує весь монорепо (shared -> api -> web) і разом перезапускає всі процеси PM2.
 #
-#   ./deploy/redeploy.sh                 build + pm2 restart all
-#   ./deploy/redeploy.sh --pull          git pull first
-#   ./deploy/redeploy.sh --install       npm ci first (after dependency changes)
-#   ./deploy/redeploy.sh --migrate       apply SQL migrations after the build, before the restart
-#   ./deploy/redeploy.sh -p -i -m        all of the above, in the right order
-#   ./deploy/redeploy.sh --dry-run       print the steps and change nothing
+#   ./deploy/redeploy.sh                 збірка + pm2 restart all
+#   ./deploy/redeploy.sh --pull          спершу git pull
+#   ./deploy/redeploy.sh --install       спершу npm ci (після змін залежностей)
+#   ./deploy/redeploy.sh --migrate       застосувати SQL-міграції після збірки, перед перезапуском
+#   ./deploy/redeploy.sh -p -i -m        усе вище, у правильному порядку
+#   ./deploy/redeploy.sh --dry-run       показати кроки й нічого не змінювати
 #
-# Also available as `npm run redeploy -- --pull`.
+# Також доступний як `npm run redeploy -- --pull`.
 #
-# If any step fails, nothing is restarted: the running site keeps serving the previous version.
-# NEXT_PUBLIC_* variables are baked into the web bundle at build time, so they must be present
-# (apps/web/.env.production or exported in the shell) when this script runs.
-# A 2 GB server may run out of memory while building Next.js; add swap or run with
+# Якщо будь-який крок падає, нічого не перезапускається: сайт, що працює, і далі віддає попередню версію.
+# Змінні NEXT_PUBLIC_* вшиваються в web-бандл під час збірки, тож вони мають бути присутні
+# (apps/web/.env.production або експортовані в shell), коли скрипт запускається.
+# На сервері з 2 ГБ під час збірки Next.js може не вистачити пам'яті; додай swap або запускай з
 # NODE_OPTIONS=--max-old-space-size=1536 ./deploy/redeploy.sh.
 
 set -euo pipefail
@@ -62,7 +62,7 @@ fail() {
   exit 1
 }
 
-# Prints the command first; in dry-run mode that is all it does.
+# Спершу друкує команду; у режимі dry-run це все, що він робить.
 run() {
   printf '%s$ %s%s\n' "$YELLOW" "$*" "$RESET"
   if [ "$DRY_RUN" -eq 0 ]; then
@@ -70,7 +70,7 @@ run() {
   fi
 }
 
-# The script lives in <repo>/deploy, everything below runs from the repo root.
+# Скрипт лежить у <repo>/deploy, усе нижче запускається з кореня репозиторію.
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 command -v node > /dev/null || fail "node is not installed"
@@ -92,12 +92,12 @@ fi
 
 if [ "$INSTALL" -eq 1 ]; then
   step "Installing dependencies"
-  # HUSKY=0: git hooks are for developers, the server must not install them.
+  # HUSKY=0: git-хуки для розробників, сервер не має їх ставити.
   HUSKY=0 run npm ci
 fi
 
 step "Building shared, api and web"
-# `turbo run build` orders the tasks: packages/shared first, then api and web.
+# `turbo run build` розставляє задачі по порядку: спершу packages/shared, потім api і web.
 run npm run build
 
 if [ "$MIGRATE" -eq 1 ]; then
@@ -107,7 +107,7 @@ fi
 
 step "Restarting PM2 processes"
 if [ "$DRY_RUN" -eq 0 ]; then
-  # Captured first: `grep -q` closing the pipe early would trip `pipefail`.
+  # Захоплюється заздалегідь: якби `grep -q` рано закрив pipe, спрацював би `pipefail`.
   processes="$(pm2 jlist 2> /dev/null || true)"
   case "$processes" in
     *'"name"'*) ;;

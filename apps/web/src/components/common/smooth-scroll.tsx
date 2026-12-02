@@ -4,12 +4,12 @@ import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { useEffect } from 'react';
 
-/** Distance kept above an anchor target so the sticky header does not cover it. */
+/** Відстань над ціллю якоря, щоб липкий хедер її не перекривав. */
 const ANCHOR_OFFSET = -112;
 
 /**
- * Inertial smooth scrolling for the public landing (Lenis). Also turns `/#section` links that
- * point at the current page into smooth scrolls. Does nothing for visitors who prefer reduced motion.
+ * Інерційна плавна прокрутка для публічного лендінгу (Lenis). Також перетворює посилання `/#section`,
+ * що ведуть на поточну сторінку, на плавні прокрутки. Нічого не робить для тих, хто просить менше руху.
  */
 export function SmoothScroll() {
   useEffect(() => {
@@ -17,7 +17,7 @@ export function SmoothScroll() {
 
     const lenis = new Lenis({ autoRaf: true, lerp: 0.1, wheelMultiplier: 0.9 });
 
-    // Radix locks the page (`data-scroll-locked`) while the mobile menu is open; pause Lenis meanwhile.
+    // Radix блокує сторінку (`data-scroll-locked`), поки відкрите мобільне меню; на цей час ставимо Lenis на паузу.
     const lockObserver = new MutationObserver(() => {
       if (document.body.hasAttribute('data-scroll-locked')) lenis.stop();
       else lenis.start();
@@ -27,7 +27,7 @@ export function SmoothScroll() {
       attributeFilter: ['data-scroll-locked'],
     });
 
-    // Capture phase: run before Next's <Link> handler, which skips navigation on defaultPrevented.
+    // Фаза capture: спрацьовує до обробника <Link> від Next, який пропускає навігацію при defaultPrevented.
     const onClick = (event: MouseEvent) => {
       if (
         event.defaultPrevented ||

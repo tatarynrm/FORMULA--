@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Run on the OLD (PM2) server, in the project folder: packs the database and the uploaded files
-# in the format deploy/restore.sh reads on the new Docker server. It changes nothing.
+# Запускати на СТАРОМУ (PM2) сервері, у теці проєкту: пакує базу й завантажені файли
+# у форматі, який читає deploy/restore.sh на новому Docker-сервері. Нічого не змінює.
 #
 #   bash deploy/export-from-old-server.sh
 #   DATABASE_URL=postgresql://... STORAGE_DIR=/path/to/storage OUT_DIR=/tmp/export bash deploy/export-from-old-server.sh
 #
-# For an exact copy stop the old api first (pm2 stop all), so nothing changes during the export.
+# Для точної копії спершу зупини старий api (pm2 stop all), щоб під час експорту нічого не змінювалось.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -25,7 +25,7 @@ DATABASE_URL="${DATABASE_URL:-$(env_value DATABASE_URL)}"
 [ -n "$DATABASE_URL" ] || fail "DATABASE_URL not found in $API_ENV; pass it as a variable"
 command -v pg_dump > /dev/null || fail "pg_dump is not installed (apt install postgresql-client)"
 
-# A relative STORAGE_DIR is relative to apps/api, where the api runs.
+# Відносний STORAGE_DIR рахується від apps/api, де працює api.
 STORAGE_DIR="${STORAGE_DIR:-$(env_value STORAGE_DIR)}"
 STORAGE_DIR="${STORAGE_DIR:-./storage}"
 case "$STORAGE_DIR" in

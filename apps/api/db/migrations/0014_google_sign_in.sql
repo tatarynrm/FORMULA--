@@ -1,6 +1,6 @@
 -- 0014_google_sign_in.sql
--- Sign in with Google. An account created by Google has no password until the user sets one,
--- so the hash becomes optional; the Google account id links the two sides.
+-- Вхід через Google. Акаунт, створений через Google, не має пароля, доки користувач його не задасть,
+-- тому хеш стає необов'язковим; id акаунта Google зв'язує обидві сторони.
 
 ALTER TABLE users ALTER COLUMN password_hash DROP NOT NULL;
 

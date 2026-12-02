@@ -7,21 +7,21 @@ import { t } from '@/locales';
 
 interface PageBackHeaderProps {
   title: string;
-  /** Muted line under the title (for example the topic the test belongs to). */
+  /** Приглушений рядок під заголовком (наприклад, тема, до якої належить тест). */
   subtitle?: string;
-  /** Shows a back arrow that links here. */
+  /** Показує стрілку назад, що веде сюди. */
   backHref?: string;
-  /** Shows a back arrow that runs this instead of navigating (used to confirm leaving a test). */
+  /** Показує стрілку назад, яка виконує це замість навігації (щоб підтверджувати вихід з тесту). */
   onBack?: () => void;
   backLabel?: string;
-  /** Right-aligned controls. */
+  /** Елементи керування праворуч. */
   actions?: ReactNode;
   className?: string;
 }
 
 const ARROW_CLASS = 'text-foreground hover:text-primary shrink-0 rounded-full transition-colors';
 
-/** Title row of the learning screens (Figma "title-bar"): back arrow, title, subtitle and actions. */
+/** Рядок заголовка екранів навчання (Figma "title-bar"): стрілка назад, заголовок, підзаголовок і дії. */
 export function PageBackHeader({
   title,
   subtitle,

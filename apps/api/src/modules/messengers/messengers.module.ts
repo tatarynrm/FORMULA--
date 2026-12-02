@@ -8,8 +8,8 @@ import { MessengersRepository } from './messengers.repository.js';
 import { MessengersService } from './messengers.service.js';
 
 /**
- * Messenger bots (Telegram first): who is connected, one-time links, and delivery of
- * notifications. A provider module (see `TelegramModule`) registers itself in `MessengerRegistry`.
+ * Боти месенджерів (спершу Telegram): хто підключений, одноразові посилання і доставка
+ * сповіщень. Модуль провайдера (див. `TelegramModule`) реєструється в `MessengerRegistry`.
  */
 @Module({
   imports: [ProfileModule],

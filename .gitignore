@@ -1,9 +1,9 @@
-# ── dependencies ────────────────────────────────────────────────
+# ── залежності ──────────────────────────────────────────────────
 node_modules/
 .npm/
 *.tgz
 
-# ── build output and caches ─────────────────────────────────────
+# ── результати збірки та кеші ───────────────────────────────────
 dist/
 .next/
 .turbo/
@@ -13,7 +13,7 @@ out/
 next-env.d.ts
 .eslintcache
 
-# ── environment and secrets ─────────────────────────────────────
+# ── середовище та секрети ───────────────────────────────────────
 .env
 .env.*
 !.env.example
@@ -21,10 +21,10 @@ next-env.d.ts
 *.pem
 *.key
 
-# ── runtime data (never commit) ─────────────────────────────────
-# uploaded videos, documents, images
+# ── дані часу виконання (ніколи не комітити) ────────────────────
+# завантажені відео, документи, зображення
 apps/api/storage/
-# local Redis dump, database dumps and the backup archives from README
+# локальний дамп Redis, дампи бази та архіви бекапів із README
 dump.rdb
 backups/
 *.sql.gz
@@ -32,11 +32,11 @@ backups/
 backup-*
 uploads-*.tar.gz
 
-# ── deploy secrets and certificates ─────────────────────────────
+# ── секрети деплою та сертифікати ───────────────────────────────
 deploy/certbot/
 docker-compose.override.yml
 
-# ── logs and temporary files ────────────────────────────────────
+# ── логи та тимчасові файли ─────────────────────────────────────
 *.log
 npm-debug.log*
 yarn-debug.log*
@@ -46,13 +46,13 @@ pnpm-debug.log*
 tmp/
 .tmp/
 
-# ── tests ───────────────────────────────────────────────────────
+# ── тести ───────────────────────────────────────────────────────
 coverage/
 .nyc_output/
 test-results/
 playwright-report/
 
-# ── OS and editors ──────────────────────────────────────────────
+# ── ОС та редактори ─────────────────────────────────────────────
 .DS_Store
 Thumbs.db
 ehthumbs.db
@@ -65,14 +65,14 @@ desktop.ini
 *.swo
 *~
 
-# ── AI assistants and tool state (kept out of the repository) ───
-# The instructions themselves live in noris/claude/ (mirrors the original paths);
-# these patterns keep them untracked if they are copied back for local work.
+# ── ШІ-асистенти та стан інструментів (не потрапляють у репозиторій) ───
+# Самі інструкції лежать у noris/claude/ (повторюють оригінальні шляхи);
+# ці шаблони не дають їм потрапити в git, якщо їх скопіюють назад для локальної роботи.
 .claude/
 CLAUDE.md
 CLAUDE.local.md
 AGENTS.md
 .turborepo-agent-guidance.lock
 
-# ── private documents: proposals, estimates, server notes ───────
+# ── приватні документи: пропозиції, кошториси, нотатки про сервер ───
 noris/

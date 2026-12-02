@@ -18,28 +18,28 @@ import { cn } from '@/lib/utils';
 import { format } from '@/lib/format';
 import { t } from '@/locales';
 
-/** The counter appears when this many characters are left. */
+/** Лічильник з'являється, коли лишається стільки символів. */
 const COUNTER_FROM = 300;
 
 interface Attachment {
   previewUrl: string;
   progress: number;
-  /** Set once the upload finished. */
+  /** Ставиться, коли завантаження завершилось. */
   fileId: string | null;
   error: string | null;
   controller: AbortController;
 }
 
 interface ComposerProps {
-  /** Until the thread is loaded nothing can be sent. */
+  /** Поки тред не завантажено, нічого не можна надіслати. */
   disabled?: boolean;
   onSend: (input: SendChatMessageInput) => void;
   onTyping: () => void;
 }
 
 /**
- * The message box: a text area that grows up to six lines, a picture (chosen or pasted, uploaded
- * at once with progress), Enter to send and Shift+Enter for a new line.
+ * Поле повідомлення: textarea, що росте до шести рядків, картинка (вибрана чи вставлена, вантажиться
+ * одразу з прогресом), Enter надсилає, Shift+Enter переносить рядок.
  */
 export function Composer({ disabled = false, onSend, onTyping }: ComposerProps) {
   const copy = t.chat.composer;
@@ -60,7 +60,7 @@ export function Composer({ disabled = false, onSend, onTyping }: ComposerProps) 
   const canSend = !disabled && !uploading && hasContent;
   const remaining = CHAT.MESSAGE_MAX_LENGTH - text.length;
 
-  // Browsers without `field-sizing: content` get the same growth from the scroll height.
+  // Браузери без `field-sizing: content` отримують такий самий ріст зі scroll height.
   const fitHeight = () => {
     const textarea = textareaRef.current;
     if (!textarea || CSS.supports('field-sizing', 'content')) return;
@@ -68,7 +68,7 @@ export function Composer({ disabled = false, onSend, onTyping }: ComposerProps) 
     textarea.style.height = `${textarea.scrollHeight}px`;
   };
 
-  // Drop the preview URL and any running upload when the composer goes away.
+  // Коли composer зникає, скидаємо URL прев'ю і всі завантаження, що ще йдуть.
   useEffect(
     () => () => {
       const current = attachmentRef.current;

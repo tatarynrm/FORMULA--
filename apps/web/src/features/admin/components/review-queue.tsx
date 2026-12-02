@@ -53,7 +53,7 @@ function ReviewTable({ items, reviewed }: ReviewTableProps) {
         </thead>
         <tbody>
           {items.map((item) => {
-            // The situational tests of all subtopics share a name, so the place tells them apart.
+            // Ситуативні тести всіх підтем мають однакову назву, тож їх розрізняє місце.
             const path = formatContentPath([
               item.subjectTitle,
               item.topicTitle,
@@ -111,11 +111,11 @@ function ReviewTable({ items, reviewed }: ReviewTableProps) {
   );
 }
 
-/** Queue of written answers waiting for a grade, with a switch to also list the ones already graded. */
+/** Черга письмових відповідей, що чекають оцінки, з перемикачем, щоб показати й уже оцінені. */
 export function ReviewQueue() {
   const copy = t.adminContent.reviews;
   const switchId = useId();
-  // Remembered, so a reload does not hide the graded works again.
+  // Запам'ятовується, щоб після перезавантаження оцінені роботи знову не ховались.
   const [showReviewed, setShowReviewed] = useStoredFlag(SHOW_REVIEWED_KEY);
   const pending = useReviewQueue('pending_review');
   const reviewed = useReviewQueue('reviewed', showReviewed);

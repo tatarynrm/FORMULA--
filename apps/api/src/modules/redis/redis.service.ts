@@ -5,9 +5,9 @@ import { Redis } from 'ioredis';
 import type { Env } from '../../config/env.js';
 
 /**
- * One Redis connection for the whole api. Redis is optional in development: when `REDIS_URL` is
- * missing or the server is down, `client` is `null` and the features built on it fall back to
- * PostgreSQL (slower, still correct). Nothing may throw because Redis is away.
+ * Одне з'єднання з Redis на весь api. У розробці Redis необов'язковий: якщо `REDIS_URL` не заданий
+ * або сервер не працює, `client` дорівнює `null`, а функції, що на ньому тримаються, переходять на
+ * PostgreSQL (повільніше, але коректно). Через відсутність Redis ніщо не має кидати помилку.
  */
 @Injectable()
 export class RedisService implements OnModuleDestroy {
@@ -25,7 +25,7 @@ export class RedisService implements OnModuleDestroy {
 
     this.connection = new Redis(url, {
       lazyConnect: true,
-      // A command must fail fast while Redis is away instead of queueing up forever.
+      // Поки Redis недоступний, команда має падати швидко, а не стояти в черзі вічно.
       enableOfflineQueue: false,
       maxRetriesPerRequest: 1,
       retryStrategy: (attempt: number) => Math.min(attempt * 500, 10_000),
@@ -46,14 +46,14 @@ export class RedisService implements OnModuleDestroy {
     });
   }
 
-  /** The connection when it is usable, otherwise `null` (callers then use their fallback). */
+  /** З'єднання, коли воно придатне до роботи, інакше `null` (тоді викликачі беруть свій fallback). */
   get client(): Redis | null {
     return this.connection && this.ready ? this.connection : null;
   }
 
   /**
-   * A second connection for Pub/Sub: a subscribed connection cannot run other commands. The caller
-   * subscribes on every `ready` (ioredis reconnects by itself). `null` when Redis is not configured.
+   * Друге з'єднання для Pub/Sub: підписане з'єднання не може виконувати інші команди. Викликач
+   * підписується на кожен `ready` (ioredis перепідключається сам). `null`, якщо Redis не налаштовано.
    */
   createSubscriber(): Redis | null {
     if (!this.connection) return null;

@@ -6,7 +6,7 @@ import { getSafeRedirect } from '@/features/auth/utils';
 import { createPageMetadata } from '@/lib/seo';
 import { t } from '@/locales';
 
-// Not indexed (see the auth layout), but people share these links, so the preview matters.
+// Не індексується (див. auth layout), але люди діляться цими посиланнями, тож прев'ю важливе.
 export const metadata: Metadata = createPageMetadata({
   title: t.auth.tabs.register,
   description: t.meta.register.description,

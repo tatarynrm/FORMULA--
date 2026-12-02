@@ -1,24 +1,24 @@
 /**
- * Row of the `users` table, joined with the profile. A user carries no privileges: whether someone
- * is an admin is answered by the `admins` table (see the access module), never by this row.
+ * Рядок таблиці `users` разом із профілем. Користувач не несе привілеїв: чи є хтось адміном,
+ * визначає таблиця `admins` (див. модуль access), а не цей рядок.
  */
 export interface UserRow {
   id: string;
   email: string;
   name: string;
   surname: string;
-  /** `null` for an account created with Google that has not set a password yet. */
+  /** `null` для акаунта, створеного через Google, який ще не задав пароль. */
   password_hash: string | null;
   google_id: string | null;
   last_login_at: Date | null;
   created_at: Date;
   updated_at: Date;
-  /** From `LEFT JOIN user_profiles`. */
+  /** З `LEFT JOIN user_profiles`. */
   onboarding_completed_at: Date | null;
   avatar_file_id: string | null;
 }
 
-/** Internal user model. Contains the password hash, so it must never be sent to clients. */
+/** Внутрішня модель користувача. Містить хеш пароля, тому її не можна віддавати клієнтам. */
 export interface UserRecord {
   id: string;
   email: string;
@@ -36,7 +36,7 @@ export interface CreateUserInput {
   email: string;
   name: string;
   surname: string;
-  /** `null` when the account is created with Google. */
+  /** `null`, коли акаунт створено через Google. */
   passwordHash: string | null;
   googleId?: string;
 }

@@ -7,7 +7,7 @@ import { t } from '@/locales';
 interface UploadOptions {
   file: File;
   purpose: FilePurpose;
-  /** 0-100, called while the bytes are sent (videos can be large). */
+  /** 0-100, викликається поки надсилаються байти (відео можуть бути великі). */
   onProgress?: (percent: number) => void;
   signal?: AbortSignal;
 }
@@ -25,7 +25,7 @@ function send({
   signal,
 }: UploadOptions): Promise<{ status: number; body: Envelope | null }> {
   return new Promise((resolve, reject) => {
-    // `fetch` cannot report upload progress, so XMLHttpRequest is used here.
+    // `fetch` не вміє показувати прогрес завантаження, тому тут XMLHttpRequest.
     const request = new XMLHttpRequest();
     request.open('POST', `${env.NEXT_PUBLIC_API_URL}/uploads?purpose=${purpose}`);
     request.withCredentials = true;
@@ -48,8 +48,8 @@ function send({
 }
 
 /**
- * Uploads one file to the api (`POST /uploads?purpose=...`) with progress. An expired session is
- * renewed once and the upload retried, like in `apiFetch`.
+ * Завантажує один файл в api (`POST /uploads?purpose=...`) з прогресом. Прострочену сесію оновлює
+ * один раз і повторює завантаження, як у `apiFetch`.
  */
 export async function uploadFile(options: UploadOptions): Promise<UploadedFile> {
   let result = await send(options);

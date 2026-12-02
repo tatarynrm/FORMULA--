@@ -38,7 +38,7 @@ interface RowActionsProps {
   label?: string;
 }
 
-/** Kebab menu of a content row. Actions with `confirm` open a confirmation modal before they run. */
+/** Kebab-меню рядка контенту. Дії з `confirm` перед запуском відкривають модалку підтвердження. */
 export function RowActions({ actions, label = t.admin.row.actions }: RowActionsProps) {
   const [asking, setAsking] = useState<RowAction | null>(null);
 

@@ -13,7 +13,7 @@ import { AccessService } from './access.service.js';
 export const SECTION_KEY = 'adminSection';
 export const SUPERADMIN_KEY = 'superadminOnly';
 
-/** Runs after `JwtAuthGuard`. Checks the database, not the token, so revoked rights stop working immediately. */
+/** Запускається після `JwtAuthGuard`. Перевіряє базу, а не token, тому відкликані права перестають діяти одразу. */
 @Injectable()
 export class SectionGuard implements CanActivate {
   constructor(

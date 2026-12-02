@@ -1,29 +1,29 @@
 import type { MessengerBot } from '../constants/index.js';
 
-/** How one messenger bot is connected for the signed-in user. */
+/** Як підключено одного бота-месенджера для поточного користувача. */
 export interface MessengerBotStatus {
   provider: MessengerBot;
-  /** The bot is set up on the server (it has a token); without it nothing can be connected yet. */
+  /** Бота налаштовано на сервері (є token). Без цього підключити поки нічого. */
   configured: boolean;
-  /** `Formula_bot` (without `@`) for the "open the bot" link, once known. */
+  /** `Formula_bot` (без `@`) для посилання "відкрити бота", коли вже відомо. */
   botUsername: string | null;
-  /** This account is tied to a person in the messenger. */
+  /** Цей акаунт прив'язано до людини в месенджері. */
   linked: boolean;
   /**
-   * Linked, but the phone number was not shared in the bot yet. The bot insists on it, and no
-   * notification is sent before it.
+   * Прив'язано, але номер телефону в боті ще не надіслано. Бот вимагає його, і без нього
+   * сповіщення не йдуть.
    */
   awaitingPhone: boolean;
-  /** The nickname the person has in the messenger (`@name`, without the at sign). */
+  /** Нікнейм людини в месенджері (`@name`, без значка @). */
   username: string | null;
-  /** The number shared in the bot (`+380 98 938 55 85` for Ukrainian ones). */
+  /** Номер, яким поділилися в боті (`+380 98 938 55 85` для українських). */
   phone: string | null;
-  /** Notifications go to the messenger (the person can switch them off). */
+  /** Сповіщення йдуть у месенджер (людина може їх вимкнути). */
   notificationsEnabled: boolean;
   linkedAt: string | null;
 }
 
-/** A one-time link that opens the bot and connects it to this account. */
+/** Одноразове посилання, що відкриває бота й підключає його до цього акаунта. */
 export interface MessengerBotLink {
   url: string;
   expiresAt: string;

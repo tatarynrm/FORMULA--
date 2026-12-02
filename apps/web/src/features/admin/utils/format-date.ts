@@ -12,12 +12,12 @@ const dateTimeFormatter = new Intl.DateTimeFormat('uk-UA', {
   minute: '2-digit',
 });
 
-/** ISO string -> "14.10.2026". */
+/** ISO-рядок -> "14.10.2026". */
 export function formatDate(iso: string): string {
   return dateFormatter.format(new Date(iso));
 }
 
-/** ISO string -> "14.10.2026, 19:34". */
+/** ISO-рядок -> "14.10.2026, 19:34". */
 export function formatDateTime(iso: string): string {
   return dateTimeFormatter.format(new Date(iso));
 }

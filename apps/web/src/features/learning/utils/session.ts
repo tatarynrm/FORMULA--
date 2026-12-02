@@ -1,14 +1,14 @@
 import { authApi } from '@/features/auth/api/auth-api';
 
 /**
- * Files (images, video, downloads) are fetched by the browser itself with the session cookie, which may
- * have expired while the page stayed open. Asking the api for the current user renews the cookie when
- * needed, so the file request that follows works again.
+ * Файли (картинки, відео, завантаження) браузер тягне сам, із session cookie, який міг
+ * протухнути, поки сторінка лишалась відкритою. Запит поточного користувача в api оновлює cookie,
+ * якщо треба, і наступний запит файлу знову працює.
  */
 export async function ensureFreshSession(): Promise<void> {
   try {
     await authApi.me();
   } catch {
-    // Nothing to do here: the file request that follows reports its own failure.
+    // Тут нічого робити: наступний запит файлу сам повідомить про свою помилку.
   }
 }

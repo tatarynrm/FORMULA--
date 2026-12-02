@@ -1,6 +1,6 @@
 /**
- * Smoothly brings an element on the page into view and moves the keyboard focus to it (the element
- * needs `tabIndex={-1}` to take focus). Respects the "reduce motion" setting of the visitor.
+ * Плавно прокручує елемент на сторінці в поле зору й переносить на нього фокус клавіатури (щоб
+ * елемент прийняв фокус, йому потрібен `tabIndex={-1}`). Враховує налаштування відвідувача "зменшити рух".
  */
 export function scrollToElement(id: string): void {
   const element = document.getElementById(id);

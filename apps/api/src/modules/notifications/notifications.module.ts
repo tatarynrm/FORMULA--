@@ -9,8 +9,8 @@ import { NotificationsRepository } from './notifications.repository.js';
 import { NotificationsService } from './notifications.service.js';
 
 /**
- * Global: attempts, catalog and chat notify without importing the module. A new channel (Telegram,
- * email) is one more provider in the `NOTIFICATION_CHANNELS` list.
+ * Глобальний: attempts, catalog і chat сповіщають без імпорту модуля. Новий канал (Telegram,
+ * email) це ще один provider у списку `NOTIFICATION_CHANNELS`.
  */
 @Global()
 @Module({
