@@ -20,10 +20,16 @@ const tiles = Array.from({ length: GRID * GRID }, (_, index) => {
   };
 });
 
-/** The image begins behind a molecular tile field; the tiles scatter once the section enters view. */
+/** Найбільша висота фото на сторінці: портрет не має займати кілька екранів. */
+const MAX_HEIGHT = 'min(42rem, 85vh)';
+/** Пропорції, поки фото ще не завантажилось: звичайний портрет. */
+const DEFAULT_RATIO = 4 / 5;
+
+/** Фото спершу ховається за полем молекул, а коли блок потрапляє на екран, плитки розлітаються. */
 export function MoleculeReveal({ label, src }: { label: string; src: string | null }) {
   const ref = useRef<HTMLDivElement>(null);
   const [revealed, setRevealed] = useState(false);
+  const [ratio, setRatio] = useState(DEFAULT_RATIO);
 
   useEffect(() => {
     const node = ref.current;
@@ -43,9 +49,17 @@ export function MoleculeReveal({ label, src }: { label: string; src: string | nu
   return (
     <div
       ref={ref}
-      className={`molecule-reveal relative isolate overflow-hidden rounded-[28px] ${revealed ? 'is-revealed' : ''}`}
+      className={`molecule-reveal relative isolate mx-auto w-full overflow-hidden rounded-[28px] ${revealed ? 'is-revealed' : ''}`}
+      // Ширину рахуємо від висоти: так рамка лягає точно по фото, без полів і обрізання.
+      style={src ? { maxWidth: `calc(${MAX_HEIGHT} * ${ratio})` } : undefined}
     >
-      <ImageSlot label={label} src={src ?? undefined} className="aspect-square md:aspect-10/9" />
+      <ImageSlot
+        label={label}
+        src={src ?? undefined}
+        onRatio={setRatio}
+        className={src ? undefined : 'aspect-square md:aspect-10/9'}
+        style={src ? { aspectRatio: ratio } : undefined}
+      />
       <svg
         aria-hidden="true"
         viewBox="0 0 100 100"

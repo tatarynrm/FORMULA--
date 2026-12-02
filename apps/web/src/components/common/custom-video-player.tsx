@@ -1,7 +1,7 @@
 'use client';
 
-import { Maximize, Pause, Play, Volume2, VolumeX } from 'lucide-react';
-import { type RefObject, useRef, useState } from 'react';
+import { Maximize, Minimize, Pause, Play, Volume1, Volume2, VolumeX } from 'lucide-react';
+import { type RefObject, useEffect, useRef, useState } from 'react';
 
 import { cn } from '@/lib/utils';
 
@@ -16,6 +16,18 @@ export function formatVideoTime(seconds: number): string {
     : `${minutes}:${String(remainder).padStart(2, '0')}`;
 }
 
+/** На iPhone гучність міняється лише кнопками телефона: присвоєння volume там нічого не робить. */
+function canSetVolume(video: HTMLVideoElement): boolean {
+  const before = video.volume;
+  const probe = before === 0.5 ? 0.4 : 0.5;
+  video.volume = probe;
+  const works = video.volume === probe;
+  video.volume = before;
+  return works;
+}
+
+const CONTROL = 'rounded p-1 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white';
+
 interface CustomVideoPlayerProps {
   src: string;
   title: string;
@@ -27,7 +39,10 @@ interface CustomVideoPlayerProps {
   onDurationChange?: (durationSeconds: number) => void;
 }
 
-/** Простий власний плеєр. Приховує системну кнопку завантаження, але не є DRM-захистом. */
+/**
+ * Простий власний плеєр: пауза, перемотування, гучність і повний екран (кнопкою або подвійним
+ * кліком по відео). Приховує системну кнопку завантаження, але не є DRM-захистом.
+ */
 export function CustomVideoPlayer({
   src,
   title,
@@ -45,6 +60,16 @@ export function CustomVideoPlayer({
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [muted, setMuted] = useState(false);
+  const [volume, setVolume] = useState(1);
+  const [volumeAvailable, setVolumeAvailable] = useState(true);
+  const [fullscreen, setFullscreen] = useState(false);
+
+  // З повного екрана виходять і клавішею Esc, тож стан беремо з події браузера.
+  useEffect(() => {
+    const sync = () => setFullscreen(document.fullscreenElement === containerRef.current);
+    document.addEventListener('fullscreenchange', sync);
+    return () => document.removeEventListener('fullscreenchange', sync);
+  }, []);
 
   function togglePlayback() {
     const video = videoRef.current;
@@ -61,19 +86,49 @@ export function CustomVideoPlayer({
     setCurrentTime(video.currentTime);
   }
 
+  function changeVolume(value: string) {
+    const video = videoRef.current;
+    if (!video) return;
+    const next = Number(value) / 100;
+    video.volume = next;
+    video.muted = next === 0;
+  }
+
+  function toggleMute() {
+    const video = videoRef.current;
+    if (!video) return;
+    const silent = video.muted || video.volume === 0;
+    video.muted = !silent;
+    // Увімкнули звук, а повзунок на нулі: ставимо половину, інакше нічого не зміниться.
+    if (silent && video.volume === 0) video.volume = 0.5;
+  }
+
   async function toggleFullscreen() {
     const container = containerRef.current;
     if (!container) return;
-    if (document.fullscreenElement) await document.exitFullscreen().catch(() => undefined);
-    else await container.requestFullscreen?.().catch(() => undefined);
+    if (document.fullscreenElement) {
+      await document.exitFullscreen().catch(() => undefined);
+    } else if (container.requestFullscreen) {
+      await container.requestFullscreen().catch(() => undefined);
+    } else {
+      // iPhone вміє розгортати лише сам елемент video.
+      (
+        videoRef.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null
+      )?.webkitEnterFullscreen?.();
+    }
   }
 
   const percentage = duration > 0 ? Math.min(1000, Math.round((currentTime / duration) * 1000)) : 0;
+  const level = muted ? 0 : Math.round(volume * 100);
+  const VolumeIcon = level === 0 ? VolumeX : level < 50 ? Volume1 : Volume2;
 
   return (
     <div
       ref={containerRef}
-      className={cn('group/video relative isolate overflow-hidden bg-black text-white', className)}
+      className={cn(
+        'group/video relative isolate overflow-hidden bg-black text-white [&:fullscreen]:rounded-none',
+        className,
+      )}
       onContextMenu={(event) => event.preventDefault()}
     >
       <video
@@ -87,15 +142,24 @@ export function CustomVideoPlayer({
         controlsList="nodownload noplaybackrate noremoteplayback"
         disablePictureInPicture
         aria-label={title}
+        onDoubleClick={() => void toggleFullscreen()}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
+        onVolumeChange={(event) => {
+          setVolume(event.currentTarget.volume);
+          setMuted(event.currentTarget.muted);
+        }}
         onLoadedMetadata={(event) => {
+          const video = event.currentTarget;
+          const available = canSetVolume(video);
+          setVolumeAvailable(available);
+          // Нове відео (наприклад, після оновлення сесії) не має скидати обрану гучність.
+          if (available) video.volume = volume;
+          video.muted = muted;
           setPlaying(false);
-          setCurrentTime(event.currentTarget.currentTime);
-          const seconds = Number.isFinite(event.currentTarget.duration)
-            ? event.currentTarget.duration
-            : 0;
+          setCurrentTime(video.currentTime);
+          const seconds = Number.isFinite(video.duration) ? video.duration : 0;
           setDuration(seconds);
           onDurationChange?.(seconds);
           onLoadedMetadata?.();
@@ -108,7 +172,8 @@ export function CustomVideoPlayer({
           onDurationChange?.(seconds);
         }}
         onError={onError}
-        className="absolute inset-0 size-full object-contain"
+        // touch-manipulation прибирає зум подвійним дотиком, щоб на телефоні спрацював повний екран.
+        className="absolute inset-0 size-full touch-manipulation object-contain"
       >
         Ваш браузер не підтримує відтворення відео.
       </video>
@@ -134,39 +199,47 @@ export function CustomVideoPlayer({
           onChange={(event) => seek(event.target.value)}
           className="accent-primary h-1 w-full cursor-pointer"
         />
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={togglePlayback}
             aria-label={playing ? 'Пауза' : 'Відтворити'}
-            className="rounded p-1 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white"
+            className={CONTROL}
           >
             {playing ? <Pause className="size-5" /> : <Play className="size-5" />}
           </button>
-          <span className="text-xs tabular-nums" aria-live="off">
+          <span className="text-xs whitespace-nowrap tabular-nums" aria-live="off">
             {formatVideoTime(currentTime)} / {formatVideoTime(duration)}
           </span>
           <span className="flex-1" />
           <button
             type="button"
-            onClick={() => {
-              const video = videoRef.current;
-              if (!video) return;
-              video.muted = !video.muted;
-              setMuted(video.muted);
-            }}
-            aria-label={muted ? 'Увімкнути звук' : 'Вимкнути звук'}
-            className="rounded p-1 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white"
+            onClick={toggleMute}
+            aria-label={level === 0 ? 'Увімкнути звук' : 'Вимкнути звук'}
+            className={CONTROL}
           >
-            {muted ? <VolumeX className="size-5" /> : <Volume2 className="size-5" />}
+            <VolumeIcon className="size-5" />
           </button>
+          {volumeAvailable ? (
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={level}
+              aria-label="Гучність"
+              aria-valuetext={`${level}%`}
+              onChange={(event) => changeVolume(event.target.value)}
+              className="accent-primary h-1 w-16 min-w-0 cursor-pointer sm:w-24"
+            />
+          ) : null}
           <button
             type="button"
             onClick={() => void toggleFullscreen()}
-            aria-label="На весь екран"
-            className="rounded p-1 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white"
+            aria-label={fullscreen ? 'Згорнути' : 'На весь екран'}
+            title={fullscreen ? 'Згорнути' : 'На весь екран'}
+            className={CONTROL}
           >
-            <Maximize className="size-5" />
+            {fullscreen ? <Minimize className="size-5" /> : <Maximize className="size-5" />}
           </button>
         </div>
       </div>

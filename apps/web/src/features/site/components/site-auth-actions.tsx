@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { authApi } from '@/features/auth/api/auth-api';
 import { useCurrentUser } from '@/features/auth/hooks/use-current-user';
+import { format } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { t } from '@/locales';
 
@@ -30,8 +31,9 @@ interface SiteAuthActionsProps {
 }
 
 /**
- * Кнопки авторизації публічного header. Гість бачить "увійти / зареєструватися"; користувач, що увійшов,
- * бачить вхід у свій кабінет (або адмінку) і кнопку виходу з підтвердженням, яка лишає його на сторінці.
+ * Кнопки авторизації публічного header. Гість бачить "увійти / зареєструватися", студент одну кнопку
+ * «Кабінет Прізвище І.» (вийти він може вже в кабінеті), а адмін вхід в адмінку й вихід із
+ * підтвердженням, який лишає його на сторінці.
  */
 export function SiteAuthActions({ layout, onNavigate, className }: SiteAuthActionsProps) {
   const { data: user, isPending } = useCurrentUser();
@@ -61,8 +63,26 @@ export function SiteAuthActions({ layout, onNavigate, className }: SiteAuthActio
     );
   }
 
+  if (user && user.role !== 'admin') {
+    const surname = user.surname.trim();
+    const initial = user.name.trim().charAt(0).toUpperCase();
+    // Після входу через Google прізвища може не бути, тоді лишаємо тільки ім'я.
+    const person = surname ? `${surname} ${initial ? `${initial}.` : ''}`.trim() : user.name;
+
+    return (
+      <div className={cn(row ? 'flex items-center' : 'flex flex-col', className)}>
+        <LinkButton
+          href="/cabinet"
+          onClick={onNavigate}
+          className={row ? 'max-w-80 px-7' : 'w-full'}
+        >
+          <span className="truncate">{format(copy.cabinetNamed, { name: person })}</span>
+        </LinkButton>
+      </div>
+    );
+  }
+
   if (user) {
-    const isAdmin = user.role === 'admin';
     return (
       <div className={cn(row ? 'flex items-center gap-2' : 'flex flex-col gap-2', className)}>
         {/* Вихід питає підтвердження, як і в кабінеті: випадковий клік не має розлогінювати. */}
@@ -90,8 +110,8 @@ export function SiteAuthActions({ layout, onNavigate, className }: SiteAuthActio
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
-        <LinkButton href={isAdmin ? '/admin' : '/cabinet'} onClick={onNavigate}>
-          {isAdmin ? copy.adminPanel : copy.cabinet}
+        <LinkButton href="/admin" onClick={onNavigate}>
+          {copy.adminPanel}
         </LinkButton>
       </div>
     );

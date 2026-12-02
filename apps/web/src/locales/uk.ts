@@ -45,7 +45,7 @@ export const uk = {
       contacts: 'Контакти',
       login: 'Увійти',
       register: 'Зареєструватись',
-      cabinet: 'Увійти в кабінет',
+      cabinetNamed: 'Кабінет {name}',
       adminPanel: 'Адмін-панель',
       logout: 'Вийти',
     },

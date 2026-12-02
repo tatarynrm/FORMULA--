@@ -55,14 +55,18 @@ export function TrialLessonCard({ item }: { item: TrialLesson }) {
         : item.duration
     : item.duration;
 
+  const frame = 'relative flex h-62.5 items-center justify-center overflow-hidden rounded-2xl';
+  const durationBadge = duration ? (
+    <span className="bg-primary text-primary-foreground text-body-sm pointer-events-none absolute top-4 right-4 z-30 rounded-3xl px-4 py-1.5 font-medium shadow-sm">
+      {duration}
+    </span>
+  ) : null;
+
   return (
     <article className="flex snap-start flex-col gap-4">
-      <FxCard
-        as="div"
-        tilt={3}
-        className="fx-slot relative flex h-62.5 items-center justify-center overflow-hidden rounded-2xl"
-      >
-        {item.videoFileId ? (
+      {item.videoFileId ? (
+        // Відео без нахилу й підсвітки картки: інакше вони лягають поверх кадру.
+        <div className={`${frame} bg-black`}>
           <CustomVideoPlayer
             src={siteMediaUrl(item.videoFileId)}
             poster={item.posterFileId ? siteMediaUrl(item.posterFileId) : undefined}
@@ -70,24 +74,21 @@ export function TrialLessonCard({ item }: { item: TrialLesson }) {
             onDurationChange={setVideoDuration}
             className="absolute inset-0 size-full rounded-[inherit]"
           />
-        ) : (
-          <>
-            {item.posterFileId ? (
-              <img
-                src={siteMediaUrl(item.posterFileId)}
-                alt=""
-                className="absolute inset-0 size-full object-cover"
-              />
-            ) : null}
-            <PlayButton videoUrl={item.videoUrl} title={item.title} />
-          </>
-        )}
-        {duration ? (
-          <span className="bg-primary text-primary-foreground text-body-sm pointer-events-none absolute top-4 right-4 z-30 rounded-3xl px-4 py-1.5 font-medium shadow-sm">
-            {duration}
-          </span>
-        ) : null}
-      </FxCard>
+          {durationBadge}
+        </div>
+      ) : (
+        <FxCard as="div" tilt={3} className={`fx-slot ${frame}`}>
+          {item.posterFileId ? (
+            <img
+              src={siteMediaUrl(item.posterFileId)}
+              alt=""
+              className="absolute inset-0 size-full object-cover"
+            />
+          ) : null}
+          <PlayButton videoUrl={item.videoUrl} title={item.title} />
+          {durationBadge}
+        </FxCard>
+      )}
       <div className="flex flex-col gap-2">
         <h3 className="text-h3 text-foreground">{item.title}</h3>
         <p className="text-body-md text-text-secondary whitespace-pre-line">{item.description}</p>
