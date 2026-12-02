@@ -4,7 +4,7 @@ import tseslint from 'typescript-eslint';
 
 /** Базова flat config, спільна для кожного workspace. */
 export const baseConfig = tseslint.config(
-  { ignores: ['dist/**', '.next/**', 'node_modules/**', 'coverage/**', 'next-env.d.ts'] },
+  { ignores: ['dist/**', 'tmp/**', '.next/**', 'node_modules/**', 'coverage/**', 'next-env.d.ts'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
