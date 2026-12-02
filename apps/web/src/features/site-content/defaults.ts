@@ -52,7 +52,13 @@ export const defaultSiteContent: SiteContent = {
   trialLessons: {
     title: landing.trialLessons.title,
     cta: landing.trialLessons.cta,
-    items: landing.trialLessons.items.map((item) => ({ ...item, videoUrl: '', videoFileId: '' })),
+    items: landing.trialLessons.items.map((item) => ({
+      ...item,
+      durationMode: 'auto' as const,
+      videoUrl: '',
+      videoFileId: '',
+      posterFileId: '',
+    })),
   },
   resultsReviews: {
     title: landing.resultsReviews.title,

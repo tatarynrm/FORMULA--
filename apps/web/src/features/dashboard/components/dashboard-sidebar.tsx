@@ -13,15 +13,18 @@ interface DashboardSidebarProps {
 
 export function DashboardSidebar({ homeHref, onNavigate, withBell = true }: DashboardSidebarProps) {
   return (
-    <div className="flex h-full flex-col justify-between gap-9">
-      <div className="flex flex-col gap-9">
-        <div className="flex items-center justify-between gap-3">
-          <Logo href={homeHref} size="xl" animated />
-          {withBell ? <NotificationBell /> : null}
-        </div>
+    // Логотип і картка користувача стоять на місці, а прокручується лише меню між ними.
+    <div className="flex h-full min-h-0 flex-col gap-6">
+      <div className="flex shrink-0 items-center justify-between gap-3">
+        <Logo href={homeHref} size="xl" animated />
+        {withBell ? <NotificationBell /> : null}
+      </div>
+      <div className="scrollbar-brand -mr-2 min-h-0 flex-1 overflow-y-auto overscroll-contain pr-2">
         <DashboardNav onNavigate={onNavigate} />
       </div>
-      <UserCard />
+      <div className="shrink-0">
+        <UserCard />
+      </div>
     </div>
   );
 }

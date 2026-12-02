@@ -7,6 +7,7 @@ import {
   type SiteField,
   type SiteListField,
   type SiteMediaField,
+  type SiteSelectField,
   type SiteStringsField,
 } from '@formula/shared';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
@@ -18,6 +19,7 @@ import { Label } from '@/components/ui/label';
 import { AdminTextarea } from '@/features/admin/components/admin-textarea';
 import { Field, FieldError, FieldHint } from '@/features/admin/components/field';
 import { FileUploadButton } from '@/features/files/components/file-upload-button';
+import { TrialLessonVideoEditor } from './trial-lesson-video-editor';
 import { format } from '@/lib/format';
 import { fileUrl } from '@/lib/files';
 import { t } from '@/locales';
@@ -236,7 +238,14 @@ function StringsEditor({
 /** Нова картка з порожніми полями. */
 function blankItem(fields: readonly SiteField[]): Values {
   return Object.fromEntries(
-    fields.map((field) => [field.key, field.kind === 'strings' || field.kind === 'list' ? [] : '']),
+    fields.map((field) => [
+      field.key,
+      field.kind === 'strings' || field.kind === 'list'
+        ? []
+        : field.kind === 'select'
+          ? field.defaultValue
+          : '',
+    ]),
   );
 }
 
@@ -363,6 +372,38 @@ export function FieldsEditor({
   errors: ErrorMap;
   onChange: (value: Values) => void;
 }) {
+  const trialLessonItem =
+    /^items\.\d+\.$/.test(prefix) &&
+    fields.some((field) => field.key === 'videoFileId') &&
+    fields.some((field) => field.key === 'posterFileId');
+  if (trialLessonItem) {
+    const videoFields = new Set(['videoFileId', 'posterFileId', 'durationMode', 'duration']);
+    const patchMedia = (next: {
+      videoFileId: string;
+      posterFileId: string;
+      durationMode: 'auto' | 'manual';
+      duration: string;
+    }) => onChange({ ...value, ...next });
+    return (
+      <div className="flex flex-col gap-5">
+        <FieldsEditor
+          fields={fields.filter((field) => !videoFields.has(field.key))}
+          value={value}
+          prefix={prefix}
+          errors={errors}
+          onChange={onChange}
+        />
+        <TrialLessonVideoEditor
+          videoFileId={(value.videoFileId as string | undefined) ?? ''}
+          posterFileId={(value.posterFileId as string | undefined) ?? ''}
+          durationMode={value.durationMode === 'manual' ? 'manual' : 'auto'}
+          duration={(value.duration as string | undefined) ?? ''}
+          onChange={patchMedia}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-5">
       {fields.map((field) => {
@@ -404,6 +445,16 @@ export function FieldsEditor({
             />
           );
         }
+        if (field.kind === 'select') {
+          return (
+            <SelectControl
+              key={field.key}
+              field={field}
+              value={(value[field.key] as string | undefined) ?? field.defaultValue}
+              onChange={set}
+            />
+          );
+        }
         const isLink = field.kind === 'link';
         return (
           <TextControl
@@ -421,5 +472,34 @@ export function FieldsEditor({
         );
       })}
     </div>
+  );
+}
+
+function SelectControl({
+  field,
+  value,
+  onChange,
+}: {
+  field: SiteSelectField;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const id = useId();
+  return (
+    <Field>
+      <Label htmlFor={id}>{field.label}</Label>
+      <select
+        id={id}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className="border-input bg-surface-raised text-body-md text-foreground focus-visible:ring-ring h-12 w-full rounded-full border px-4 outline-none focus-visible:ring-[3px]"
+      >
+        {field.options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </Field>
   );
 }

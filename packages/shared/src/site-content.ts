@@ -50,8 +50,10 @@ export interface SiteContent {
       title: string;
       description: string;
       duration: string;
+      durationMode: 'auto' | 'manual';
       videoUrl: string;
       videoFileId: string;
+      posterFileId: string;
     }[];
   };
   resultsReviews: {
@@ -109,6 +111,12 @@ export interface SiteMediaField extends BaseField {
   optional?: boolean;
 }
 
+export interface SiteSelectField extends BaseField {
+  kind: 'select';
+  options: { value: string; label: string }[];
+  defaultValue: string;
+}
+
 /** Список простих рядків (бейджі, абзаци, переваги). */
 export interface SiteStringsField extends BaseField {
   kind: 'strings';
@@ -129,7 +137,12 @@ export interface SiteListField extends BaseField {
 }
 
 export type SiteField =
-  SiteTextField | SiteLinkField | SiteMediaField | SiteStringsField | SiteListField;
+  | SiteTextField
+  | SiteLinkField
+  | SiteMediaField
+  | SiteSelectField
+  | SiteStringsField
+  | SiteListField;
 
 export interface SiteSection {
   key: SiteSectionKey;
@@ -167,6 +180,13 @@ const media = (
   mediaType: SiteMediaField['mediaType'],
   extra: Partial<SiteMediaField> = {},
 ): SiteMediaField => ({ kind: 'media', key, label, mediaType, optional: true, ...extra });
+
+const select = (
+  key: string,
+  label: string,
+  options: SiteSelectField['options'],
+  defaultValue: string,
+): SiteSelectField => ({ kind: 'select', key, label, options, defaultValue });
 
 const LINK_HINT = 'Адреса https://…, пошта mailto:…, телефон tel:… або розділ сайту /#faq';
 
@@ -317,12 +337,22 @@ export const SITE_SECTIONS: readonly SiteSection[] = [
         fields: [
           text('title', 'Назва уроку', 100),
           multiline('description', 'Опис', 300),
-          text('duration', 'Тривалість (наприклад «30 хв.»)', 20),
+          select(
+            'durationMode',
+            'Як визначати тривалість',
+            [
+              { value: 'auto', label: 'Автоматично з відео' },
+              { value: 'manual', label: 'Вказати вручну' },
+            ],
+            'auto',
+          ),
+          text('duration', 'Тривалість вручну (наприклад «30 хв.»)', 20, { optional: true }),
           link('videoUrl', 'Посилання на відео', {
             optional: true,
             hint: 'Наприклад, відео на YouTube. Якщо порожньо, кнопка нічого не відкриває.',
           }),
           media('videoFileId', 'Відео з файла', 'video'),
+          media('posterFileId', 'Фото-прев’ю', 'image'),
         ],
       },
     ],
@@ -556,6 +586,14 @@ function checkFields(
         errors.push({ path, message: 'Invalid file id' });
       }
       result[field.key] = checked;
+    } else if (field.kind === 'select') {
+      const selected = typeof value === 'string' ? value : field.defaultValue;
+      if (!field.options.some((option) => option.value === selected)) {
+        errors.push({ path, message: 'Оберіть значення зі списку' });
+        result[field.key] = field.defaultValue;
+      } else {
+        result[field.key] = selected;
+      }
     } else if (field.kind === 'strings') {
       result[field.key] = checkCount(value, field, path, errors).map((item, index) =>
         checkString(

@@ -2,9 +2,9 @@
 
 import { useRef, useState } from 'react';
 
+import { CustomVideoPlayer } from '@/components/common/custom-video-player';
 import { fileUrl } from '@/lib/files';
 import { cn } from '@/lib/utils';
-import { t } from '@/locales';
 
 import { ensureFreshSession } from '../utils/session';
 
@@ -19,7 +19,7 @@ interface ProtectedVideoProps {
 }
 
 /**
- * Сам відеофайл у нативному плеєрі. Довгий урок може пережити cookie сесії, якою браузер
+ * Сам відеофайл у власному плеєрі. Довгий урок може пережити cookie сесії, якою браузер
  * тягне наступну частину: коли відтворення падає, сесію оновлюють, а відео вантажать
  * знову з того самого моменту.
  */
@@ -52,18 +52,13 @@ export function ProtectedVideo({ fileId, title, className }: ProtectedVideoProps
   }
 
   return (
-    <video
-      ref={videoRef}
+    <CustomVideoPlayer
       src={attempt > 0 ? `${base}?retry=${attempt}` : base}
-      controls
-      playsInline
-      preload="metadata"
-      aria-label={title}
+      title={title}
       onError={() => void handleError()}
       onLoadedMetadata={handleLoadedMetadata}
       className={cn('bg-foreground aspect-video w-full rounded-2xl', className)}
-    >
-      {t.learning.subtopic.materials.videoFallback}
-    </video>
+      videoRef={videoRef}
+    />
   );
 }
