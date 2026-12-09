@@ -147,7 +147,17 @@ function createWorld(options: { configured?: boolean } = {}) {
           ? ['https://formula.test']
           : undefined,
   } as unknown as ConfigService<Env, true>;
-  const bot = new TelegramBotService(api, service, config);
+  const bot = new TelegramBotService(
+    api,
+    service,
+    {
+      listPublicCourses: async () => [],
+      beginLead: async () => undefined,
+      submitDraft: async () => false,
+    } as never,
+    { getContext: async () => null } as never,
+    config,
+  );
   const channel = new MessengerChannel(
     registry,
     repository as unknown as MessengersRepository,

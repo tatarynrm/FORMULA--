@@ -29,8 +29,11 @@ export const TELEGRAM_TEXTS = {
     `Щоб підключити бота, відкрийте свій профіль на сайті Formula й натисніть «Підключити Telegram»:\n${profileUrl}`,
   idle: 'Я надсилаю сповіщення Formula. Керувати ними можна командами /stop та /start або в профілі на сайті.',
   help: (profileUrl: string) =>
-    'Я бот Formula й надсилаю сповіщення з платформи.\n\n' +
-    '/start — підключити акаунт або знову увімкнути сповіщення\n' +
+    'Я бот Formula: допоможу переглянути курси, зв’язатися з менеджером або відкрити кабінет.\n\n' +
+    '/start — головне меню або керування сповіщеннями\n' +
+    '/catalog — каталог курсів\n' +
+    '/manager — залишити заявку\n' +
+    '/courses — відкрити кабінет Formula\n' +
     '/stop — вимкнути сповіщення\n' +
     '/help — ця підказка\n\n' +
     `Профіль на сайті: ${profileUrl}`,
@@ -42,6 +45,10 @@ export const TELEGRAM_TEXTS = {
 /** Команди меню біля поля повідомлення в Telegram. */
 export const TELEGRAM_COMMANDS = [
   { command: 'start', description: 'Підключити акаунт Formula' },
+  { command: 'catalog', description: 'Переглянути курси Formula' },
+  { command: 'about', description: 'Інформація про Formula' },
+  { command: 'manager', description: 'Залишити заявку менеджеру' },
+  { command: 'courses', description: 'Відкрити кабінет Formula' },
   { command: 'stop', description: 'Вимкнути сповіщення' },
   { command: 'help', description: 'Допомога' },
 ];

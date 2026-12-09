@@ -20,3 +20,4 @@ export * from './types/chat.js';
 export * from './types/realtime.js';
 export * from './types/testimonials.js';
 export * from './types/messengers.js';
+export * from './types/telegram.js';

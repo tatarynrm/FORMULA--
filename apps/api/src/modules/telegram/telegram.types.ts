@@ -30,6 +30,14 @@ export interface TelegramMessage {
 export interface TelegramUpdate {
   update_id: number;
   message?: TelegramMessage;
+  callback_query?: TelegramCallbackQuery;
+}
+
+export interface TelegramCallbackQuery {
+  id: string;
+  from: TelegramUser;
+  message?: TelegramMessage;
+  data?: string;
 }
 
 /** Клавіатура з однією кнопкою, що просить Telegram надіслати власний номер телефону людини. */
@@ -43,7 +51,18 @@ export interface TelegramRemoveKeyboard {
   remove_keyboard: true;
 }
 
-export type TelegramReplyMarkup = TelegramRequestContactKeyboard | TelegramRemoveKeyboard;
+export interface TelegramInlineButton {
+  text: string;
+  callback_data?: string;
+  url?: string;
+}
+
+export interface TelegramInlineKeyboard {
+  inline_keyboard: TelegramInlineButton[][];
+}
+
+export type TelegramReplyMarkup =
+  TelegramRequestContactKeyboard | TelegramRemoveKeyboard | TelegramInlineKeyboard;
 
 export interface TelegramBotCommand {
   command: string;

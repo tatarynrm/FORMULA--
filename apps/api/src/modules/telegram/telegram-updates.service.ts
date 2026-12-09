@@ -53,10 +53,9 @@ export class TelegramUpdatesService implements OnApplicationBootstrap, OnModuleD
       this.logger.log('Telegram bot is off (TELEGRAM_BOT_TOKEN is not set)');
       return;
     }
-    // Запуск бота ніколи не має затримувати чи ламати api.
-    void this.start().catch((error: Error) => {
-      this.logger.error(`Telegram bot did not start: ${error.message}`);
-    });
+    // Запуск бота ніколи не має затримувати чи ламати api. Тимчасова
+    // недоступність Telegram не повинна вимагати ручного перезапуску API.
+    void this.startWithRetry();
   }
 
   onModuleDestroy(): void {
@@ -86,6 +85,19 @@ export class TelegramUpdatesService implements OnApplicationBootstrap, OnModuleD
     await this.api.deleteWebhook();
     this.logger.log('Telegram bot: polling for updates');
     await this.poll();
+  }
+
+  private async startWithRetry(): Promise<void> {
+    while (!this.stopped) {
+      try {
+        await this.start();
+        return;
+      } catch (error) {
+        if (this.stopped) return;
+        this.logger.error(`Telegram bot did not start: ${(error as Error).message}`);
+        await new Promise((resolve) => setTimeout(resolve, RETRY_MS));
+      }
+    }
   }
 
   private async poll(): Promise<void> {

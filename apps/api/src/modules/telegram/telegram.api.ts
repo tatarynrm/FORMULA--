@@ -82,6 +82,10 @@ export class TelegramApi {
     return payload.result as T;
   }
 
+  answerCallbackQuery(callbackQueryId: string): Promise<unknown> {
+    return this.call('answerCallbackQuery', { callback_query_id: callbackQueryId });
+  }
+
   getMe(): Promise<TelegramMe> {
     return this.call<TelegramMe>('getMe');
   }
@@ -104,7 +108,7 @@ export class TelegramApi {
     return this.call('setWebhook', {
       url,
       secret_token: secretToken,
-      allowed_updates: ['message'],
+      allowed_updates: ['message', 'callback_query'],
     });
   }
 
@@ -120,7 +124,7 @@ export class TelegramApi {
   ): Promise<TelegramUpdate[]> {
     return this.call<TelegramUpdate[]>(
       'getUpdates',
-      { offset, timeout: timeoutSeconds, allowed_updates: ['message'] },
+      { offset, timeout: timeoutSeconds, allowed_updates: ['message', 'callback_query'] },
       { timeoutMs: (timeoutSeconds + 10) * 1000, signal },
     );
   }
