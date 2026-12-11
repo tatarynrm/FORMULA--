@@ -31,8 +31,8 @@ export interface VideoState {
 }
 
 const REQUEST_TIMEOUT_MS = 15_000;
-/** Підпис на завантаження живе довго: довга лекція на повільному інтернеті вантажиться годинами. */
-export const UPLOAD_LINK_SECONDS = 6 * 60 * 60;
+/** Довгі лекції на повільному інтернеті можуть вантажитися годинами. */
+export const UPLOAD_LINK_SECONDS = 24 * 60 * 60;
 /** Скільки діє підписане посилання на плеєр (довга лекція плюс перерва). */
 export const PLAYER_LINK_SECONDS = 4 * 60 * 60;
 
@@ -150,6 +150,9 @@ export class BunnyStreamClient {
       expires: String(expires),
       autoplay: 'false',
       preload: 'false',
+      lang: 'uk',
+      showSpeed: 'true',
+      rememberPosition: 'true',
     });
     return {
       url: `${this.embedUrl}/embed/${libraryId}/${guid}?${query}`,

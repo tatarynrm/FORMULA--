@@ -54,8 +54,8 @@ const envSchema = z.object({
   S3_SECRET_ACCESS_KEY: optionalText(),
   // Bucket у шляху замість імені хоста (потрібно для власних серверів, як-от MinIO).
   S3_FORCE_PATH_STYLE: z.preprocess((value) => value === 'true' || value === '1', z.boolean()),
-  // Відеолекції в Bunny Stream. Потрібні всі три ключі разом, без них відео вантажаться
-  // звичайними файлами (зручно для розробки). У веб їх не передавати: ключ api секретний.
+  // Відеолекції в Bunny Stream. Потрібні всі три ключі разом; без них уроки лишаються у звичайному сховищі.
+  // У веб їх не передавати: ключ api секретний.
   BUNNY_STREAM_LIBRARY_ID: optionalText(),
   BUNNY_STREAM_API_KEY: optionalText(),
   // Ключ "Embed View Token Authentication" бібліотеки (Stream -> бібліотека -> Security).
@@ -65,7 +65,7 @@ const envSchema = z.object({
     (value ?? 'https://video.bunnycdn.com').replace(/\/+$/, ''),
   ),
   BUNNY_STREAM_EMBED_URL: optionalText().transform((value) =>
-    (value ?? 'https://iframe.mediadelivery.net').replace(/\/+$/, ''),
+    (value ?? 'https://player.mediadelivery.net').replace(/\/+$/, ''),
   ),
   // Куди браузери звертаються до цього api (без слеша в кінці); Google надсилає сюди callback входу.
   API_PUBLIC_URL: z.string().url().default('http://localhost:4000'),

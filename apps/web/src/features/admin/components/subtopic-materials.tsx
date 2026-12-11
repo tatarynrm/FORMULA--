@@ -92,7 +92,7 @@ function detailsOf(material: Material, kindLabel: string): string {
 /**
  * Відео та документи (PDF, Word, Excel) підтеми. Відео йде з браузера прямо в Bunny Stream
  * зі смугою завантаження, далі має свій статус (завантажується, обробляється, готове).
- * Якщо на сервері нема ключів Bunny, відео вантажиться звичайним файлом, як документ.
+ * Якщо Bunny не налаштоване, завантаження відео вимкнене: відео не має йти через вебсервер.
  */
 export function SubtopicMaterials({ subtopic }: { subtopic: AdminSubtopic }) {
   const copy = t.adminContent.subtopicEditor.materials;
@@ -162,14 +162,10 @@ export function SubtopicMaterials({ subtopic }: { subtopic: AdminSubtopic }) {
               </Button>
             </>
           ) : (
-            <FileUploadButton
-              purpose="video"
-              disabled={addMaterial.isPending || settings.isPending}
-              onUploaded={(file) => attach('video', file)}
-            >
+            <Button type="button" variant="secondary" disabled>
               <Upload />
               {copy.uploadVideo}
-            </FileUploadButton>
+            </Button>
           )}
           <FileUploadButton
             purpose="document"

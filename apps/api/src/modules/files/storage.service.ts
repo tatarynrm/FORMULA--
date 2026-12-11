@@ -123,17 +123,15 @@ export class StorageService implements OnModuleInit {
     await unlink(tempPath).catch(() => undefined);
   }
 
-  /** Best effort: залишений файл нешкідливий, а `files:cleanup` знайде його пізніше. */
+  /** Видалення кидає помилку, щоб outbox-воркер повторив операцію, якщо сховище недоступне. */
   async remove(storageKey: string): Promise<void> {
     if (this.remoteStore) {
-      await this.remoteStore
-        .remove(storageKey)
-        .catch((error: Error) =>
-          this.logger.warn(`Could not delete ${storageKey} from remote storage: ${error.message}`),
-        );
+      await this.remoteStore.remove(storageKey);
       return;
     }
-    await unlink(this.resolveKey(storageKey)).catch(() => undefined);
+    await unlink(this.resolveKey(storageKey)).catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== 'ENOENT') throw error;
+    });
   }
 
   /** Ключі приходять із бази, але шлях, що виходить за корінь, усе одно відхиляється. */

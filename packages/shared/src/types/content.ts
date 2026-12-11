@@ -62,7 +62,7 @@ export interface VideoPlayback {
 }
 
 export interface VideoSettings {
-  /** false, поки не задані ключі Bunny Stream: тоді відео вантажаться звичайними файлами. */
+  /** false, поки не задані ключі Bunny Stream: тоді відео вантажаться у звичайне сховище. */
   enabled: boolean;
   maxBytes: number;
   mimeTypes: string[];

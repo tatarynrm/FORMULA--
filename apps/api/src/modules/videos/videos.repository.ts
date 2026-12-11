@@ -1,7 +1,7 @@
 import type { MaterialVideo, StreamMaterial, VideoStatus } from '@formula/shared';
 import { Injectable } from '@nestjs/common';
 
-import { DatabaseService } from '../database/database.service.js';
+import { DatabaseService, type Queryable } from '../database/database.service.js';
 
 export interface VideoRow {
   id: string;
@@ -178,6 +178,84 @@ export class VideosRepository {
       `DELETE FROM videos v
        WHERE v.id = ANY($1::uuid[]) AND NOT EXISTS (SELECT 1 FROM materials m WHERE m.video_id = v.id)`,
       [ids],
+    );
+  }
+
+  /** Enqueue remote cleanup before the catalog row is removed. */
+  async enqueueDeletion(bunnyVideoIds: string[]): Promise<void> {
+    if (bunnyVideoIds.length === 0) return;
+    await this.database.transaction(async (tx) => {
+      await this.enqueueDeletions(tx, bunnyVideoIds);
+    });
+  }
+
+  async claimDeletions(
+    limit: number,
+    leaseSeconds: number,
+  ): Promise<{ id: string; bunnyVideoId: string; attempts: number }[]> {
+    const rows = await this.database.query<{
+      id: string;
+      bunny_video_id: string;
+      attempts: number;
+    }>(
+      `WITH due AS (
+         SELECT id FROM bunny_video_deletion_queue
+         WHERE available_at <= now() AND (locked_until IS NULL OR locked_until < now())
+         ORDER BY available_at, created_at FOR UPDATE SKIP LOCKED LIMIT $1
+       )
+       UPDATE bunny_video_deletion_queue q
+       SET attempts = q.attempts + 1,
+           locked_until = now() + ($2::int * interval '1 second')
+       FROM due WHERE q.id = due.id
+       RETURNING q.id, q.bunny_video_id, q.attempts`,
+      [limit, leaseSeconds],
+    );
+    return rows.map((row) => ({
+      id: row.id,
+      bunnyVideoId: row.bunny_video_id,
+      attempts: row.attempts,
+    }));
+  }
+
+  async isReferenced(bunnyVideoId: string): Promise<boolean> {
+    const row = await this.database.queryOne<{ referenced: boolean }>(
+      `SELECT EXISTS (
+         SELECT 1 FROM videos v
+         LEFT JOIN materials m ON m.video_id = v.id
+         WHERE v.bunny_video_id = $1 AND m.id IS NOT NULL
+       ) AS referenced`,
+      [bunnyVideoId],
+    );
+    return row?.referenced ?? false;
+  }
+
+  async deleteRecordIfUnused(bunnyVideoId: string): Promise<void> {
+    await this.database.query(
+      `DELETE FROM videos v WHERE v.bunny_video_id = $1
+       AND NOT EXISTS (SELECT 1 FROM materials m WHERE m.video_id = v.id)`,
+      [bunnyVideoId],
+    );
+  }
+
+  async completeDeletion(id: string): Promise<void> {
+    await this.database.query('DELETE FROM bunny_video_deletion_queue WHERE id = $1', [id]);
+  }
+
+  async retryDeletion(id: string, error: string, delaySeconds: number): Promise<void> {
+    await this.database.query(
+      `UPDATE bunny_video_deletion_queue
+       SET available_at = now() + ($2::int * interval '1 second'),
+           locked_until = NULL, last_error = $3 WHERE id = $1`,
+      [id, delaySeconds, error.slice(0, 1000)],
+    );
+  }
+
+  private async enqueueDeletions(tx: Queryable, bunnyVideoIds: string[]): Promise<void> {
+    await tx.query(
+      `INSERT INTO bunny_video_deletion_queue (bunny_video_id)
+       SELECT DISTINCT video_id FROM unnest($1::text[]) AS ids(video_id)
+       ON CONFLICT (bunny_video_id) DO NOTHING`,
+      [bunnyVideoIds],
     );
   }
 }

@@ -53,7 +53,8 @@ export class AdmToolsObjectStore {
   async remove(key: string): Promise<void> {
     const url = new URL('/~/api/file', this.baseUrl);
     url.searchParams.set('path', this.storagePath(key));
-    await this.api(url.pathname + url.search, { method: 'DELETE' });
+    // Deletion is idempotent: an object removed before a worker crash counts as completed.
+    await this.api(url.pathname + url.search, { method: 'DELETE' }, true);
   }
 
   async size(key: string): Promise<number> {

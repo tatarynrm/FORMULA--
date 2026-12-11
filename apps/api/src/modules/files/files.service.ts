@@ -5,6 +5,7 @@ import {
   BadRequestException,
   ForbiddenException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 
@@ -42,6 +43,8 @@ export type { FileRecord };
 
 @Injectable()
 export class FilesService {
+  private readonly logger = new Logger(FilesService.name);
+
   constructor(
     private readonly repository: FilesRepository,
     private readonly storage: StorageService,
@@ -93,15 +96,24 @@ export class FilesService {
           storageKey,
         })
         .catch(async (error: unknown) => {
-          // Без запису збережені байти лише займали б місце.
-          await this.storage.remove(storageKey);
+          // Persist cleanup even when the DB insert outcome was ambiguous.
+          try {
+            await this.repository.enqueueStorageDeletion(storageKey);
+          } catch (queueError) {
+            // Best effort only when Postgres itself cannot accept the outbox row.
+            try {
+              await this.storage.remove(storageKey);
+            } catch (storageError) {
+              this.logger.error(
+                `Could not clean up unregistered object ${storageKey}; queue error: ${messageOf(queueError)}; storage error: ${messageOf(storageError)}`,
+              );
+            }
+          }
           throw error;
         });
 
       if (purpose === 'avatar') {
-        for (const key of await this.repository.deleteUnusedAvatars(userId, record.id)) {
-          await this.storage.remove(key);
-        }
+        await this.repository.deleteUnusedAvatars(userId, record.id);
       }
 
       return {
@@ -116,10 +128,9 @@ export class FilesService {
     }
   }
 
-  /** Видаляє файл (запис і байти), коли на нього більше ніщо не посилається. Best effort: залишок нешкідливий. */
+  /** Видаляє запис і атомарно ставить байти в чергу, коли на них більше ніщо не посилається. */
   async deleteIfUnused(fileId: string): Promise<void> {
-    const storageKey = await this.repository.deleteIfUnused(fileId);
-    if (storageKey) await this.storage.remove(storageKey);
+    await this.repository.deleteIfUnused(fileId);
   }
 
   async assertSiteMedia(fileId: string, purpose: 'site-image' | 'site-video'): Promise<void> {
@@ -139,10 +150,9 @@ export class FilesService {
     return this.repository.isAvatarOwnedBy(fileId, userId);
   }
 
-  /** Видаляє замінений аватар (запис і байти). Best effort: залишений файл нешкідливий. */
+  /** Видаляє замінений аватар і атомарно ставить його байти в чергу очищення. */
   async deleteOwnAvatar(userId: string, fileId: string): Promise<void> {
-    const storageKey = await this.repository.deleteOwnedAvatar(fileId, userId);
-    if (storageKey) await this.storage.remove(storageKey);
+    await this.repository.deleteOwnedAvatar(fileId, userId);
   }
 
   /** Запис файлу аватара (для картинок, що публічно показуються поруч з опублікованим відгуком). */
@@ -180,4 +190,8 @@ export class FilesService {
 
     throw new NotFoundException();
   }
+}
+
+function messageOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
 }

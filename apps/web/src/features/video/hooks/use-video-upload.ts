@@ -2,7 +2,7 @@
 
 import { VIDEO_UPLOAD, type VideoUploadSession } from '@formula/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Upload } from 'tus-js-client';
+import { type DetailedError, Upload } from 'tus-js-client';
 
 import { useBeforeUnload } from '@/features/learning/hooks/use-before-unload';
 import { formatFileSize } from '@/lib/files';
@@ -12,9 +12,9 @@ import { t } from '@/locales';
 import { videoApi } from '../api/video-api';
 
 /** Файл шлемо шматками: якщо обірветься зв'язок, втрачаємо шматок, а не всю лекцію. */
-const CHUNK_BYTES = 50 * 1024 * 1024;
+const CHUNK_BYTES = 16 * 1024 * 1024;
 /** Паузи перед новою спробою після помилки (мс), потім здаємось. */
-const RETRY_DELAYS_MS = [0, 3_000, 5_000, 10_000, 20_000, 60_000];
+const RETRY_DELAYS_MS = [0, 3_000, 5_000, 10_000, 20_000, 60_000, 120_000, 300_000, 600_000];
 
 export type VideoUploadState =
   | { phase: 'idle' }
@@ -48,6 +48,16 @@ export function videoMimeType(file: File): string | null {
 function titleOf(name: string): string {
   const dot = name.lastIndexOf('.');
   return (dot > 0 ? name.slice(0, dot) : name).slice(0, 200) || name.slice(0, 200);
+}
+
+/** Bunny's response explains auth failures; never include the signed request headers here. */
+function uploadFailureDetail(error: Error): string | null {
+  const response = (error as DetailedError).originalResponse;
+  if (!response) return null;
+
+  const status = response.getStatus();
+  const body = response.getBody().replace(/\s+/g, ' ').trim().slice(0, 180);
+  return body ? `Bunny HTTP ${status}: ${body}` : `Bunny HTTP ${status}`;
 }
 
 interface Options {
@@ -168,10 +178,15 @@ export function useVideoUpload({
           setState({ phase: 'done', fileName: file.name });
           onFinished();
         },
-        onError: () => {
+        onError: (error) => {
           if (cancelledRef.current) return;
+          const detail = uploadFailureDetail(error);
+          if (detail) console.error('Bunny TUS upload failed:', detail);
           void discard().then(() => {
-            setState({ phase: 'error', message: copy.failed });
+            setState({
+              phase: 'error',
+              message: detail ? `${copy.failed} (${detail})` : copy.failed,
+            });
             onFinished();
           });
         },

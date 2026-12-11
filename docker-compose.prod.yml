@@ -123,7 +123,6 @@ services:
       THROTTLE_LIMIT: ${THROTTLE_LIMIT:-100}
       # Коренева тека лишається для сумісності й міграції; нові файли зберігаються у віддаленому сховищі.
       STORAGE_DIR: /app/storage
-      SITE_MEDIA_DIR: /app/storage/uploads
       STORAGE_DRIVER: ${STORAGE_DRIVER:-local}
       ADM_STORAGE_HOST: ${ADM_STORAGE_HOST:-}
       ADM_STORAGE_USER: ${ADM_STORAGE_USER:-}
@@ -134,13 +133,12 @@ services:
       S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
       S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
       S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-false}
-      # Необов'язково: лише для відтворення старих відео, раніше завантажених у Bunny Stream.
+      # Коли задані всі три ключі, нові відеолекції йдуть напряму до Bunny Stream.
       BUNNY_STREAM_LIBRARY_ID: ${BUNNY_STREAM_LIBRARY_ID:-}
       BUNNY_STREAM_API_KEY: ${BUNNY_STREAM_API_KEY:-}
       BUNNY_STREAM_TOKEN_KEY: ${BUNNY_STREAM_TOKEN_KEY:-}
     volumes:
       - uploads:/app/storage
-      - ./uploads:/app/storage/uploads
     healthcheck:
       test:
         - CMD

@@ -1,7 +1,7 @@
 'use client';
 
 import { Maximize, Minimize, Pause, Play, Volume1, Volume2, VolumeX } from 'lucide-react';
-import { type RefObject, useEffect, useRef, useState } from 'react';
+import { type RefObject, useEffect, useId, useRef, useState } from 'react';
 
 import { cn } from '@/lib/utils';
 
@@ -55,6 +55,7 @@ export function CustomVideoPlayer({
 }: CustomVideoPlayerProps) {
   const localRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const playbackRateId = useId();
   const videoRef = forwardedRef ?? localRef;
   const [playing, setPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -63,6 +64,7 @@ export function CustomVideoPlayer({
   const [volume, setVolume] = useState(1);
   const [volumeAvailable, setVolumeAvailable] = useState(true);
   const [fullscreen, setFullscreen] = useState(false);
+  const [playbackRate, setPlaybackRate] = useState(1);
 
   // З повного екрана виходять і клавішею Esc, тож стан беремо з події браузера.
   useEffect(() => {
@@ -150,6 +152,7 @@ export function CustomVideoPlayer({
           setVolume(event.currentTarget.volume);
           setMuted(event.currentTarget.muted);
         }}
+        onRateChange={(event) => setPlaybackRate(event.currentTarget.playbackRate)}
         onLoadedMetadata={(event) => {
           const video = event.currentTarget;
           const available = canSetVolume(video);
@@ -212,6 +215,26 @@ export function CustomVideoPlayer({
             {formatVideoTime(currentTime)} / {formatVideoTime(duration)}
           </span>
           <span className="flex-1" />
+          <label className="sr-only" htmlFor={playbackRateId}>
+            Швидкість відтворення
+          </label>
+          <select
+            id={playbackRateId}
+            aria-label="Швидкість відтворення"
+            value={playbackRate}
+            onChange={(event) => {
+              const rate = Number(event.target.value);
+              if (videoRef.current) videoRef.current.playbackRate = rate;
+              setPlaybackRate(rate);
+            }}
+            className="rounded bg-black/30 px-1.5 py-1 text-xs text-white focus-visible:outline-2 focus-visible:outline-white"
+          >
+            {[0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].map((rate) => (
+              <option key={rate} value={rate} className="bg-black text-white">
+                {rate}×
+              </option>
+            ))}
+          </select>
           <button
             type="button"
             onClick={toggleMute}

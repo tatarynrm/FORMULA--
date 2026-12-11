@@ -52,6 +52,7 @@ function setup(options: { enabled?: boolean; admin?: boolean; canWatch?: boolean
     studentCanWatch: vi.fn().mockResolvedValue(canWatch),
     listUnder: vi.fn(),
     deleteUnused: vi.fn().mockResolvedValue(undefined),
+    enqueueDeletion: vi.fn().mockResolvedValue(undefined),
   };
   const bunny = {
     enabled,
@@ -93,20 +94,22 @@ describe('starting an upload', () => {
     expect(bunny.deleteVideo).not.toHaveBeenCalled();
   });
 
-  it('does not leave a video at Bunny when the subtopic does not exist', async () => {
+  it('queues cleanup if the subtopic does not exist', async () => {
     const { service, repository, bunny } = setup();
     repository.createStreamMaterial.mockResolvedValue(null);
 
     await expect(service.startUpload(USER, 'missing', dto)).rejects.toThrow(NotFoundException);
-    expect(bunny.deleteVideo).toHaveBeenCalledWith('bunny-1');
+    expect(repository.enqueueDeletion).toHaveBeenCalledWith(['bunny-1']);
+    expect(bunny.deleteVideo).not.toHaveBeenCalled();
   });
 
-  it('does not leave a video at Bunny when the database fails', async () => {
+  it('queues cleanup if the database fails', async () => {
     const { service, repository, bunny } = setup();
     repository.createStreamMaterial.mockRejectedValue(new Error('db down'));
 
     await expect(service.startUpload(USER, 'subtopic-1', dto)).rejects.toThrow('db down');
-    expect(bunny.deleteVideo).toHaveBeenCalledWith('bunny-1');
+    expect(repository.enqueueDeletion).toHaveBeenCalledWith(['bunny-1']);
+    expect(bunny.deleteVideo).not.toHaveBeenCalled();
   });
 
   it('refuses without the Bunny keys', async () => {
@@ -226,24 +229,24 @@ describe('watching', () => {
 });
 
 describe('removing videos', () => {
-  it('forgets only the videos that Bunny really deleted', async () => {
-    const { service, repository, bunny } = setup();
-    bunny.deleteVideo.mockRejectedValueOnce(new Error('503')).mockResolvedValueOnce(undefined);
+  it('queues remote deletion and removes only unused database records', async () => {
+    const { service, repository } = setup();
 
     await service.removeMany([
       { id: 'a', bunnyVideoId: 'bunny-a' },
       { id: 'b', bunnyVideoId: 'bunny-b' },
     ]);
 
-    expect(repository.deleteUnused).toHaveBeenCalledWith(['b']);
+    expect(repository.enqueueDeletion).toHaveBeenCalledWith(['bunny-a', 'bunny-b']);
+    expect(repository.deleteUnused).toHaveBeenCalledWith(['a', 'b']);
   });
 
-  it('keeps everything while Bunny is not set up', async () => {
-    const { service, repository, bunny } = setup({ enabled: false });
+  it('keeps remote cleanup queued until Bunny is configured', async () => {
+    const { service, repository } = setup({ enabled: false });
 
     await service.removeMany([{ id: 'a', bunnyVideoId: 'bunny-a' }]);
 
-    expect(bunny.deleteVideo).not.toHaveBeenCalled();
-    expect(repository.deleteUnused).toHaveBeenCalledWith([]);
+    expect(repository.enqueueDeletion).toHaveBeenCalledWith(['bunny-a']);
+    expect(repository.deleteUnused).toHaveBeenCalledWith(['a']);
   });
 });

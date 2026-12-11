@@ -47,12 +47,10 @@ export class VideosService {
     private readonly access: AccessService,
   ) {}
 
-  /** Адмінка питає, що показувати: завантаження в Bunny чи (без ключів) звичайні файли. */
+  /** Нові відео потребують налаштованої Bunny бібліотеки; інші файли йдуть у файлове сховище. */
   settings(): VideoSettings {
     return {
-      // New videos use the normal file upload path, which stores them in the configured storage.
-      // Bunny stays available only for playback of legacy stream materials.
-      enabled: false,
+      enabled: this.bunny.enabled,
       maxBytes: VIDEO_UPLOAD.maxBytes,
       mimeTypes: [...VIDEO_UPLOAD.mimeTypes],
     };
@@ -64,11 +62,43 @@ export class VideosService {
    * "завантажується", і його можна видалити.
    */
   async startUpload(
-    _userId: string,
-    _subtopicId: string,
-    _dto: StartVideoUploadDto,
+    userId: string,
+    subtopicId: string,
+    dto: StartVideoUploadDto,
   ): Promise<VideoUploadSession> {
-    throw new ServiceUnavailableException('Upload videos through the configured file storage');
+    if (!this.bunny.enabled) {
+      throw new ServiceUnavailableException('Video streaming is not set up (BUNNY_STREAM_*)');
+    }
+
+    // Bunny signs an upload for a single video. The browser then sends TUS chunks directly to Bunny.
+    const { guid } = await this.bunny.createVideo(dto.title);
+    const upload = this.bunny.uploadTicket(guid);
+
+    try {
+      const material = await this.repository.createStreamMaterial({
+        subtopicId,
+        title: dto.title,
+        bunnyVideoId: guid,
+        createdBy: userId,
+      });
+      if (!material) throw new NotFoundException('Topic not found');
+      return { material, upload };
+    } catch (error) {
+      // Don't leave an orphan in Bunny when the DB transaction fails or the topic was removed.
+      try {
+        await this.repository.enqueueDeletion([guid]);
+      } catch (cleanupError) {
+        try {
+          await this.bunny.deleteVideo(guid);
+        } catch (deleteError) {
+          this.logger.error(
+            `Could not enqueue or immediately delete unlinked Bunny video ${guid}: ${String(deleteError)}`,
+          );
+        }
+        this.logger.error(`Could not enqueue Bunny video cleanup: ${String(cleanupError)}`);
+      }
+      throw error;
+    }
   }
 
   /**
@@ -126,27 +156,11 @@ export class VideosService {
     return this.repository.listUnder(scope, id);
   }
 
-  /**
-   * Видаляє відео з Bunny і забуває його. Без гарантій: якщо Bunny не видалив, запис лишається
-   * в таблиці (без матеріалу), а npm run videos:cleanup пізніше спробує ще раз.
-   */
+  /** Queue remote deletion; the worker retries until Bunny confirms removal. */
   async removeMany(videos: { id: string; bunnyVideoId: string }[]): Promise<void> {
-    const gone: string[] = [];
-    for (const video of videos) {
-      if (!this.bunny.enabled) {
-        this.logger.warn(`Bunny Stream is not set up: video ${video.bunnyVideoId} stays there`);
-        continue;
-      }
-      try {
-        await this.bunny.deleteVideo(video.bunnyVideoId);
-        gone.push(video.id);
-      } catch (error) {
-        this.logger.warn(
-          `Could not delete video ${video.bunnyVideoId} from Bunny: ${(error as Error).message}`,
-        );
-      }
-    }
-    await this.repository.deleteUnused(gone);
+    if (videos.length === 0) return;
+    await this.repository.enqueueDeletion(videos.map((video) => video.bunnyVideoId));
+    await this.repository.deleteUnused(videos.map((video) => video.id));
   }
 
   /** Читає стан з Bunny, якщо відео ще не фінальне і його не читали щойно. */
