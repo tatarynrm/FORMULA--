@@ -39,6 +39,7 @@ interface SubtopicRow {
   title: string;
   description_html: string;
   is_free: boolean;
+  description_is_free: boolean;
   status: ContentStatus;
   sort_order: number;
   material_count: string;
@@ -58,6 +59,7 @@ interface MaterialRow {
   kind: MaterialKind;
   title: string;
   sort_order: number;
+  is_free: boolean;
   // Збережений файл (документи, старі відеофайли)...
   file_id: string | null;
   original_name: string | null;
@@ -77,6 +79,7 @@ export interface StudentSubtopicRow {
   title: string;
   is_free: boolean;
   has_access: boolean;
+  has_free_content: boolean;
   test_count: string;
 }
 
@@ -86,6 +89,7 @@ export interface SubtopicContext {
   title: string;
   descriptionHtml: string;
   isFree: boolean;
+  descriptionIsFree: boolean;
   status: ContentStatus;
   topicTitle: string;
   subjectId: string;
@@ -102,6 +106,7 @@ function toMaterial(row: MaterialRow): Material {
       kind: 'video',
       title: row.title,
       sortOrder: row.sort_order,
+      isFree: row.is_free,
       video: {
         id: row.video_id,
         status: row.video_status,
@@ -118,6 +123,7 @@ function toMaterial(row: MaterialRow): Material {
     kind: row.kind,
     title: row.title,
     sortOrder: row.sort_order,
+    isFree: row.is_free,
     fileId: row.file_id ?? '',
     fileName: row.original_name ?? '',
     mimeType: row.mime_type ?? '',
@@ -143,7 +149,7 @@ const SUBTOPIC_COUNTS = `
   (SELECT count(*) FROM tests t WHERE t.subtopic_id = s.id) AS test_count`;
 
 const MATERIAL_SELECT = `
-  SELECT m.id, m.kind, m.title, m.sort_order,
+  SELECT m.id, m.kind, m.title, m.sort_order, m.is_free,
          m.file_id, f.original_name, f.mime_type, f.size_bytes,
          v.id AS video_id, v.status AS video_status, v.progress AS video_progress,
          v.duration_seconds AS video_duration, v.size_bytes AS video_size
@@ -283,14 +289,21 @@ export class CatalogRepository {
 
   async updateSubtopic(
     id: string,
-    patch: { title?: string; descriptionHtml?: string; isFree?: boolean; status?: ContentStatus },
+    patch: {
+      title?: string;
+      descriptionHtml?: string;
+      descriptionIsFree?: boolean;
+      isFree?: boolean;
+      status?: ContentStatus;
+    },
   ): Promise<boolean> {
     const rows = await this.database.query(
       `UPDATE subtopics SET
          title = COALESCE($2, title),
          description_html = COALESCE($3, description_html),
          is_free = COALESCE($4, is_free),
-         status = COALESCE($5, status)
+         status = COALESCE($5, status),
+         description_is_free = COALESCE($6, description_is_free)
        WHERE id = $1 RETURNING id`,
       [
         id,
@@ -298,6 +311,7 @@ export class CatalogRepository {
         patch.descriptionHtml ?? null,
         patch.isFree ?? null,
         patch.status ?? null,
+        patch.descriptionIsFree ?? null,
       ],
     );
     return rows.length > 0;
@@ -332,6 +346,7 @@ export class CatalogRepository {
       title: row.title,
       descriptionHtml: row.description_html,
       isFree: row.is_free,
+      descriptionIsFree: row.description_is_free,
       status: row.status,
       topicTitle: row.topic_title,
       subjectId: row.subject_id,
@@ -361,16 +376,17 @@ export class CatalogRepository {
     kind: MaterialKind;
     title: string;
     fileId: string;
+    isFree?: boolean;
   }): Promise<Material | null> {
     const row = await this.database.queryOne<{ id: string }>(
-      `INSERT INTO materials (subtopic_id, kind, title, file_id, sort_order)
+      `INSERT INTO materials (subtopic_id, kind, title, file_id, sort_order, is_free)
        SELECT $1, $2, $3, f.id,
-              COALESCE((SELECT max(sort_order) FROM materials WHERE subtopic_id = $1), 0) + 10
+              COALESCE((SELECT max(sort_order) FROM materials WHERE subtopic_id = $1), 0) + 10, $5
        FROM files f
        WHERE f.id = $4 AND f.purpose = $2
          AND EXISTS (SELECT 1 FROM subtopics WHERE id = $1)
        RETURNING id`,
-      [input.subtopicId, input.kind, input.title, input.fileId],
+      [input.subtopicId, input.kind, input.title, input.fileId, input.isFree ?? false],
     );
     if (!row) return null;
 
@@ -381,13 +397,13 @@ export class CatalogRepository {
     return created ? toMaterial(created) : null;
   }
 
-  async renameMaterial(id: string, title: string): Promise<boolean> {
+  async renameMaterial(id: string, title: string, isFree?: boolean): Promise<boolean> {
     return (
       (
-        await this.database.query('UPDATE materials SET title = $2 WHERE id = $1 RETURNING id', [
-          id,
-          title,
-        ])
+        await this.database.query(
+          'UPDATE materials SET title = $2, is_free = COALESCE($3, is_free) WHERE id = $1 RETURNING id',
+          [id, title, isFree ?? null],
+        )
       ).length > 0
     );
   }
@@ -483,7 +499,10 @@ export class CatalogRepository {
     );
     const subtopics = await this.database.query<StudentSubtopicRow & { subject_id: string }>(
       `SELECT s.id, s.topic_id, s.title, s.is_free, t.subject_id,
-              ($3::boolean OR has_subtopic_access($2, s.id)) AS has_access,
+              ($3::boolean OR s.is_free OR has_subtopic_access($2, s.id)) AS has_access,
+              ($3::boolean OR has_subtopic_access($2, s.id) OR s.description_is_free
+                OR EXISTS (SELECT 1 FROM materials m WHERE m.subtopic_id = s.id AND m.is_free)
+                OR EXISTS (SELECT 1 FROM tests x WHERE x.subtopic_id = s.id AND x.status = 'published' AND x.is_free)) AS has_free_content,
               (SELECT count(*) FROM tests x WHERE x.subtopic_id = s.id AND x.status = 'published') AS test_count
        FROM subtopics s
        JOIN topics t ON t.id = s.topic_id AND t.status = 'published'
@@ -499,6 +518,21 @@ export class CatalogRepository {
     const row = await this.database.queryOne<{ ok: boolean }>(
       `SELECT has_subtopic_access($2, s.id) AS ok
        FROM subtopics s WHERE s.id = $1`,
+      [subtopicId, userId],
+    );
+    return row?.ok ?? false;
+  }
+
+  async hasAnyContentAccess(userId: string, subtopicId: string): Promise<boolean> {
+    const row = await this.database.queryOne<{ ok: boolean }>(
+      `SELECT EXISTS (
+         SELECT 1 FROM subtopics s
+         WHERE s.id = $1 AND (
+           has_subtopic_access($2, s.id) OR s.description_is_free
+           OR EXISTS (SELECT 1 FROM materials m WHERE m.subtopic_id = s.id AND m.is_free)
+           OR EXISTS (SELECT 1 FROM tests x WHERE x.subtopic_id = s.id AND x.status = 'published' AND x.is_free)
+         )
+       ) AS ok`,
       [subtopicId, userId],
     );
     return row?.ok ?? false;

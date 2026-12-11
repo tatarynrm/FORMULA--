@@ -6,7 +6,11 @@ export const LISTED_COLLECTIONS = [
   'amps',
 ] as const satisfies readonly ListedCollection[];
 
-export const SUBTOPIC_TABS = ['materials', 'tests'] as const satisfies readonly SubtopicTab[];
+export const SUBTOPIC_TABS = [
+  'materials',
+  'tests',
+  'additional',
+] as const satisfies readonly SubtopicTab[];
 
 /** Фільтри, які пропонує кожен список. Бази: предмет (категорія) -> тема. */
 export const COLLECTION_FILTERS: Record<ListedCollection, readonly TestFilterField[]> = {

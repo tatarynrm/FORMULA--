@@ -32,6 +32,7 @@ interface TestRow {
   exam_day: number | null;
   status: ContentStatus;
   time_limit_seconds: number | null;
+  is_free: boolean;
   sort_order: number;
   updated_at: Date;
   question_count: string;
@@ -70,6 +71,7 @@ interface StudentTestRow {
   topic: string | null;
   exam_day: number | null;
   time_limit_seconds: number | null;
+  is_free: boolean;
   question_count: string;
   is_favorite: boolean;
   attempt_count: string;
@@ -99,6 +101,7 @@ export interface TestInsert {
   topic: string | null;
   examDay: number | null;
   timeLimitSeconds: number | null;
+  isFree?: boolean;
   createdBy: string;
 }
 
@@ -113,6 +116,7 @@ export interface TestPatch {
   examDay?: number | null;
   status?: ContentStatus;
   timeLimitSeconds?: number | null;
+  isFree?: boolean;
 }
 
 export interface StudentTestFilter {
@@ -145,6 +149,7 @@ function toSummary(row: TestRow): TestSummary {
     examDay: row.exam_day,
     status: row.status,
     timeLimitSeconds: row.time_limit_seconds,
+    isFree: row.is_free,
     questionCount: Number(row.question_count),
     sortOrder: row.sort_order,
     updatedAt: row.updated_at.toISOString(),
@@ -165,7 +170,7 @@ const ACCESSIBLE = `
      JOIN topics tp ON tp.id = s.topic_id AND tp.status = 'published'
      JOIN subjects sj ON sj.id = tp.subject_id AND sj.status = 'published'
      WHERE s.id = t.subtopic_id AND s.status = 'published'
-       AND has_subtopic_access($2, s.id)
+       AND (s.is_free OR t.is_free OR has_subtopic_access($2, s.id))
   ))`;
 
 @Injectable()
@@ -192,9 +197,10 @@ export class TestsRepository {
   async create(input: TestInsert): Promise<string | null> {
     const row = await this.database.queryOne<{ id: string }>(
       `INSERT INTO tests (kind, collection, subtopic_id, title, description, category, year, specialty,
-                          time_limit_seconds, created_by, topic, exam_day, sort_order)
+                          time_limit_seconds, created_by, topic, exam_day, sort_order, is_free)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12,
-         COALESCE((SELECT max(sort_order) FROM tests WHERE collection = $2 AND subtopic_id IS NOT DISTINCT FROM $3), 0) + 10)
+         COALESCE((SELECT max(sort_order) FROM tests WHERE collection = $2 AND subtopic_id IS NOT DISTINCT FROM $3), 0) + 10,
+         COALESCE((SELECT is_free FROM subtopics WHERE id = $3), false))
        RETURNING id`,
       [
         input.kind,
@@ -227,7 +233,8 @@ export class TestsRepository {
          topic = CASE WHEN $15::boolean THEN $16 ELSE topic END,
          exam_day = CASE WHEN $17::boolean THEN $18 ELSE exam_day END,
          status = COALESCE($11, status),
-         time_limit_seconds = CASE WHEN $12::boolean THEN $13 ELSE time_limit_seconds END
+         time_limit_seconds = CASE WHEN $12::boolean THEN $13 ELSE time_limit_seconds END,
+         is_free = COALESCE($19, is_free)
        WHERE id = $1 RETURNING id`,
       [
         id,
@@ -248,6 +255,7 @@ export class TestsRepository {
         patch.topic ?? null,
         patch.examDay !== undefined,
         patch.examDay ?? null,
+        patch.isFree ?? null,
       ],
     );
     return rows.length > 0;
@@ -407,7 +415,7 @@ export class TestsRepository {
   async listForStudent(filter: StudentTestFilter): Promise<StudentTestSummary[]> {
     const rows = await this.database.query<StudentTestRow>(
       `SELECT t.id, t.kind, t.collection, t.title, t.description, t.category, t.year, t.specialty,
-              t.topic, t.exam_day, t.time_limit_seconds, t.subtopic_id,
+              t.topic, t.exam_day, t.time_limit_seconds, t.is_free, t.subtopic_id,
               (SELECT s.title FROM subtopics s WHERE s.id = t.subtopic_id) AS subtopic_title,
               (SELECT count(*) FROM questions q WHERE q.test_id = t.id) AS question_count,
               EXISTS (SELECT 1 FROM favorites f WHERE f.test_id = t.id AND f.user_id = $2) AS is_favorite,
@@ -469,6 +477,7 @@ export class TestsRepository {
       topic: row.topic,
       examDay: row.exam_day,
       timeLimitSeconds: row.time_limit_seconds,
+      isFree: row.is_free,
       questionCount: Number(row.question_count),
       isFavorite: row.is_favorite,
       attemptCount: Number(row.attempt_count),
@@ -509,6 +518,17 @@ export class TestsRepository {
       [testId, userId, isAdmin],
     );
     return row ? toSummary(row) : null;
+  }
+
+  async canAccessTest(testId: string, userId: string, isAdmin: boolean): Promise<boolean> {
+    const row = await this.database.queryOne<{ ok: boolean }>(
+      `SELECT EXISTS (
+         SELECT 1 FROM tests t
+         WHERE t.id = $1 AND t.collection = 'subtopic' AND ${ACCESSIBLE}
+       ) AS ok`,
+      [testId, userId, isAdmin],
+    );
+    return row?.ok ?? false;
   }
 
   async filterOptions(collection: TestCollection, category?: string): Promise<TestFilterOptions> {

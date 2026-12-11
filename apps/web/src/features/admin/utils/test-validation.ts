@@ -41,7 +41,7 @@ export function validateTest({
   const copy = t.adminContent.validation;
   const problems: ValidationProblem[] = [];
 
-  if (scope === 'collection' && settings.title.trim() === '') {
+  if ((scope === 'collection' || scope === 'subtopic') && settings.title.trim() === '') {
     problems.push({ id: 'title', message: copy.name, blocksSave: true });
   }
   if (settings.timeLimitEnabled && parseTimeLimitSeconds(settings.timeLimitMinutes) === null) {

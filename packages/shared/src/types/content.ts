@@ -5,6 +5,8 @@ interface MaterialBase {
   kind: MaterialKind;
   title: string;
   sortOrder: number;
+  /** Доступний усім без купівлі теми. */
+  isFree: boolean;
 }
 
 /** Документ або відео, яке завантажили звичайним файлом. fileId відкривається на /api/files/:id. */
@@ -104,6 +106,7 @@ export interface AdminSubjectTree extends AdminSubject {
 
 export interface AdminSubtopic extends AdminSubtopicSummary {
   descriptionHtml: string;
+  descriptionIsFree: boolean;
   subjectId: string;
   subjectTitle: string;
   topicTitle: string;
@@ -118,6 +121,8 @@ export interface StudentSubtopicSummary {
   isFree: boolean;
   /** Безкоштовна або студенту видали доступ. Закриті підтеми показують замок замість вмісту. */
   hasAccess: boolean;
+  /** Хоч один опис, матеріал або тест доступний без відкриття всього розділу. */
+  hasFreeContent: boolean;
   testCount: number;
 }
 
@@ -136,16 +141,18 @@ export interface StudentSubject {
   topics: StudentTopic[];
 }
 
-/** `descriptionHtml` і `materials` порожні, поки в студента немає доступу. */
+/** Закритий опис і платні матеріали приховані, якщо студент ще не має повного доступу. */
 export interface StudentSubtopic {
   id: string;
   title: string;
   isFree: boolean;
   hasAccess: boolean;
+  hasFreeContent: boolean;
   subjectId: string;
   subjectTitle: string;
   topicTitle: string;
   descriptionHtml: string;
+  descriptionIsFree: boolean;
   materials: Material[];
 }
 

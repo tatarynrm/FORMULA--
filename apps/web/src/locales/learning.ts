@@ -17,12 +17,12 @@ export const learning = {
     back: 'Назад',
     questions: ['питання', 'питання', 'питань'],
     tests: ['тест', 'тести', 'тестів'],
-    subtopics: ['підтема', 'підтеми', 'підтем'],
+    subtopics: ['тема', 'теми', 'тем'],
     attempts: ['спроба', 'спроби', 'спроб'],
     count: '{count} {word}',
     minutes: '{minutes} хв',
     seconds: '{seconds} с',
-    subtopicOf: 'Підтема: {subtopic}',
+    subtopicOf: 'Тема: {subtopic}',
   },
 
   home: {
@@ -31,17 +31,17 @@ export const learning = {
     statsHeading: 'Твій прогрес',
     stats: {
       testsPassed: 'тестів пройдено',
-      subtopicsDone: 'підтем вивчено',
+      subtopicsDone: 'тем вивчено',
       averageScore: 'середній результат',
       mistakes: 'помилок до опрацювання',
     },
     course: {
-      subtopicsBadge: '{done}/{total} підтем',
+      subtopicsBadge: '{done}/{total} тем',
       progressLabel: 'Прогрес вивчення',
       goToStudy: 'Перейти до вивчення',
-      accessible: 'Відкрито {accessible} з {total} підтем',
+      accessible: 'Відкрито {accessible} з {total} тем',
       allOpen: 'Весь предмет відкрито',
-      noAccess: 'Доступ до підтем відкриває адміністратор',
+      noAccess: 'Доступ до тем відкриває адміністратор',
     },
     empty: {
       title: 'Предметів поки немає',
@@ -55,26 +55,26 @@ export const learning = {
 
   subject: {
     pageTitle: 'Предмет',
-    searchPlaceholder: 'Пошук за темою...',
+    searchPlaceholder: 'Пошук за модулем...',
     backLabel: 'На головну',
     fullAccess: 'Весь предмет відкрито',
-    noSubtopics: 'У цій темі ще немає підтем',
-    emptyTitle: 'У цьому предметі ще немає тем',
-    emptyDescription: 'Щойно адміністратор додасть теми, вони з’являться тут.',
+    noSubtopics: 'У цьому модулі ще немає тем',
+    emptyTitle: 'У цьому предметі ще немає модулів',
+    emptyDescription: 'Щойно адміністратор додасть модулі, вони з’являться тут.',
     noResultsTitle: 'За цим запитом нічого не знайдено',
-    noResultsDescription: 'Спробуйте іншу назву теми чи підтеми.',
+    noResultsDescription: 'Спробуйте іншу назву модуля чи теми.',
     notFoundTitle: 'Предмет не знайдено',
     notFoundDescription: 'Такого предмета немає або його ще не опубліковано.',
   },
 
   subtopic: {
-    pageTitle: 'Підтема',
-    topicLabel: 'Тема: {topic}',
-    tabsLabel: 'Розділи підтеми',
-    tabs: { materials: 'Матеріали', tests: 'Тести' },
+    pageTitle: 'Тема',
+    topicLabel: 'Модуль: {topic}',
+    tabsLabel: 'Розділи теми',
+    tabs: { materials: 'Матеріали', tests: 'Тести', additional: 'Додаткові матеріали' },
     materials: {
       emptyTitle: 'Матеріалів поки немає',
-      emptyDescription: 'Адміністратор ще не додав опис, відео чи документи до цієї підтеми.',
+      emptyDescription: 'Адміністратор ще не додав опис або відео до цієї теми.',
       videosHeading: 'Відео',
       documentsHeading: 'Документи',
       videoFallback: 'Ваш браузер не підтримує відтворення відео.',
@@ -84,7 +84,7 @@ export const learning = {
     },
     tests: {
       emptyTitle: 'Тестів поки немає',
-      emptyDescription: 'Адміністратор ще не додав тести до цієї підтеми.',
+      emptyDescription: 'Адміністратор ще не додав тести до цієї теми.',
       // У підтеми дві категорії тестів, завжди показуються в цьому порядку.
       categories: {
         choice: {
@@ -98,13 +98,13 @@ export const learning = {
       },
     },
     locked: {
-      title: 'Підтема закрита',
+      title: 'Тема закрита',
       description:
-        'Доступ до цієї підтеми відкриває адміністратор. Після цього тут з’являться матеріали й тести.',
+        'Щоб переглядати платні матеріали, потрібен доступ. Безкоштовні блоки теми відкриті всім.',
       backToSubject: 'До предмета',
     },
-    notFoundTitle: 'Підтему не знайдено',
-    notFoundDescription: 'Такої підтеми немає або її ще не опубліковано.',
+    notFoundTitle: 'Тему не знайдено',
+    notFoundDescription: 'Такої теми немає або її ще не опубліковано.',
   },
 
   tests: {
@@ -286,15 +286,15 @@ export const learning = {
     notFoundTitle: 'Спробу не знайдено',
     notFoundDescription: 'Такої спроби немає або вона належить іншому акаунту.',
     accessWithdrawn: {
-      title: 'Доступ до підтеми закрито',
+      title: 'Доступ до теми закрито',
       description:
-        'Адміністратор закрив доступ до цієї підтеми, тому продовжити тест зараз не можна. Якщо доступ відкриють знову, спроба продовжиться з того ж місця.',
+        'До цього тесту потрібен доступ. Якщо його відкриють знову, спроба продовжиться з того ж місця.',
     },
   },
 
   result: {
     pageTitle: 'Результат тесту',
-    pageSubtitleSubtopic: 'Результат тесту · Підтема: {subtopic}',
+    pageSubtitleSubtopic: 'Результат тесту · Тема: {subtopic}',
     title: 'Твій результат',
     correctOf: '{correct} з {total} правильно',
     counters: {
@@ -338,7 +338,7 @@ export const learning = {
     },
     actions: {
       again: 'Пройти ще раз',
-      toSubtopic: 'До підтеми',
+      toSubtopic: 'До теми',
       toBases: 'До баз',
       toBooklets: 'До буклетів',
       toAmps: 'До АМПС',

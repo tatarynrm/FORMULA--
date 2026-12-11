@@ -6,6 +6,7 @@ import { useState } from 'react';
 
 import { LinkButton } from '@/components/common/link-button';
 import { ProgressRing } from '@/components/common/progress-ring';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { format, pluralizeUk } from '@/lib/format';
@@ -135,6 +136,7 @@ export function TestCard({ test, origin, variant = 'list', heading, hint }: Test
           ) : null}
 
           <div className="text-body-sm text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1">
+            {test.isFree ? <Badge variant="brand">Безкоштовно</Badge> : null}
             {heading ? null : <KindBadge kind={test.kind} />}
             <span>{questionsText}</span>
             {test.timeLimitSeconds ? <TimeLimitLabel seconds={test.timeLimitSeconds} /> : null}

@@ -179,6 +179,11 @@ export class UpdateTestDto {
   @Min(10)
   @Max(24 * 3600)
   timeLimitSeconds?: number | null;
+
+  @ApiPropertyOptional({ description: 'Whether students can take this test without course access' })
+  @IsOptional()
+  @IsBoolean()
+  isFree?: boolean;
 }
 
 export class OptionDto {

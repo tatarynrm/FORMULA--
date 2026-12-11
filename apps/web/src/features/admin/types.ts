@@ -31,6 +31,7 @@ export interface DraftQuestion {
 /** Поля форми тесту (усе, крім питань). Усі значення це сирі рядки з полів вводу. */
 export interface TestSettingsDraft {
   title: string;
+  isFree: boolean;
   description: string;
   timeLimitEnabled: boolean;
   /** Хвилини в тому вигляді, як їх ввели, наприклад "30" або "1,5". */

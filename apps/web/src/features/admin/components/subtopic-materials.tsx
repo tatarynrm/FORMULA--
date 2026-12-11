@@ -233,6 +233,25 @@ export function SubtopicMaterials({ subtopic }: { subtopic: AdminSubtopic }) {
                   <p className="text-body-sm text-muted-foreground wrap-anywhere">
                     {detailsOf(material, copy.kinds[material.kind])}
                   </p>
+                  <Button
+                    type="button"
+                    variant={material.isFree ? 'secondary' : 'ghost'}
+                    size="sm"
+                    disabled={renameMaterial.isPending}
+                    onClick={() =>
+                      void run(
+                        () =>
+                          renameMaterial.mutateAsync({
+                            id: material.id,
+                            title: material.title,
+                            isFree: !material.isFree,
+                          }),
+                        copy.renameError,
+                      )
+                    }
+                  >
+                    {material.isFree ? 'Безкоштовний доступ' : 'Платний доступ'}
+                  </Button>
                   {material.source === 'stream' && material.video.status !== 'ready' ? (
                     <p className="text-body-xs text-muted-foreground">
                       {

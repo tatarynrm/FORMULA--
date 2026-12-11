@@ -84,11 +84,11 @@ export class VideosRepository {
         `INSERT INTO videos (bunny_video_id, created_by) VALUES ($1, $2) RETURNING id`,
         [input.bunnyVideoId, input.createdBy],
       );
-      const material = await tx.queryOne<{ id: string; sort_order: number }>(
-        `INSERT INTO materials (subtopic_id, kind, title, video_id, sort_order)
+      const material = await tx.queryOne<{ id: string; sort_order: number; is_free: boolean }>(
+        `INSERT INTO materials (subtopic_id, kind, title, video_id, sort_order, is_free)
          VALUES ($1, 'video', $2, $3,
-                 COALESCE((SELECT max(sort_order) FROM materials WHERE subtopic_id = $1), 0) + 10)
-         RETURNING id, sort_order`,
+                 COALESCE((SELECT max(sort_order) FROM materials WHERE subtopic_id = $1), 0) + 10, false)
+         RETURNING id, sort_order, is_free`,
         [input.subtopicId, input.title, video?.id],
       );
       if (!video || !material) throw new Error('The video material was not stored');
@@ -99,6 +99,7 @@ export class VideosRepository {
         kind: 'video',
         title: input.title,
         sortOrder: material.sort_order,
+        isFree: material.is_free,
         video: {
           id: video.id,
           status: 'uploading',
@@ -154,7 +155,7 @@ export class VideosRepository {
          JOIN topics t ON t.id = s.topic_id AND t.status = 'published'
          JOIN subjects sj ON sj.id = t.subject_id AND sj.status = 'published'
          WHERE m.id = $1 AND m.video_id IS NOT NULL
-           AND has_subtopic_access($2, s.id)
+           AND (m.is_free OR s.is_free OR has_subtopic_access($2, s.id))
        ) AS ok`,
       [materialId, userId],
     );

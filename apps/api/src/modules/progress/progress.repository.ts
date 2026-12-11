@@ -54,12 +54,16 @@ export class ProgressRepository {
                    AND (sa.expires_at IS NULL OR sa.expires_at > now())
               )) AS has_full_access,
               s.id AS subtopic_id,
-              ($2::boolean OR has_subtopic_access($1, s.id)) AS has_access,
+              ($2::boolean OR has_subtopic_access($1, s.id) OR s.description_is_free
+                OR EXISTS (SELECT 1 FROM materials m WHERE m.subtopic_id = s.id AND m.is_free)
+                OR EXISTS (SELECT 1 FROM tests x WHERE x.subtopic_id = s.id AND x.status = 'published' AND x.is_free)) AS has_access,
               (SELECT count(*) FROM tests t
                  WHERE t.subtopic_id = s.id AND t.status = 'published'
+                   AND (has_subtopic_access($1, s.id) OR t.is_free)
                    AND EXISTS (SELECT 1 FROM questions q WHERE q.test_id = t.id)) AS test_count,
               (SELECT count(*) FROM tests t
                  WHERE t.subtopic_id = s.id AND t.status = 'published'
+                   AND (has_subtopic_access($1, s.id) OR t.is_free)
                    AND EXISTS (SELECT 1 FROM questions q WHERE q.test_id = t.id)
                    AND EXISTS (SELECT 1 FROM attempts a
                                WHERE a.test_id = t.id AND a.user_id = $1 AND a.status <> 'in_progress')

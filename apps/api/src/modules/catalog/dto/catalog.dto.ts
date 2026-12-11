@@ -116,6 +116,13 @@ export class UpdateSubtopicDto {
   @MaxLength(HTML_MAX)
   descriptionHtml?: string;
 
+  @ApiPropertyOptional({
+    description: 'Allow everyone to read the description without course access',
+  })
+  @IsOptional()
+  @IsBoolean()
+  descriptionIsFree?: boolean;
+
   @ApiPropertyOptional()
   @IsOptional()
   @IsBoolean()
@@ -142,6 +149,11 @@ export class CreateMaterialDto {
   @ApiProperty({ description: 'Id returned by POST /uploads (purpose must match the kind)' })
   @IsUUID()
   fileId!: string;
+
+  @ApiPropertyOptional({ description: 'Allow everyone to access this material' })
+  @IsOptional()
+  @IsBoolean()
+  isFree?: boolean;
 }
 
 export class RenameMaterialDto {
@@ -151,6 +163,11 @@ export class RenameMaterialDto {
   @MinLength(1)
   @MaxLength(TITLE_MAX)
   title!: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  isFree?: boolean;
 }
 
 /** Новий порядок дочірніх елементів одного батька: id від першого до останнього. */

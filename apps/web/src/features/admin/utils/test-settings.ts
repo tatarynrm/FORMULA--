@@ -44,11 +44,12 @@ export function parseYear(value: string): number | null | undefined {
  * власної назви). `collection`: назва, опис, загальний час та категорія, рік і
  * спеціальність тесту бази, буклета чи AMPS.
  */
-export type SettingsScope = 'time-limit' | 'collection';
+export type SettingsScope = 'time-limit' | 'subtopic' | 'collection';
 
 export function settingsFromTest(test: AdminTest): TestSettingsDraft {
   return {
     title: test.title,
+    isFree: test.isFree,
     description: test.description ?? '',
     timeLimitEnabled: test.timeLimitSeconds !== null,
     timeLimitMinutes:
@@ -70,6 +71,8 @@ export function timeLimitOf(settings: TestSettingsDraft): number | null {
 export function settingsSnapshot(settings: TestSettingsDraft, scope: SettingsScope): string {
   const timeLimit = settings.timeLimitEnabled ? settings.timeLimitMinutes.trim() : null;
   if (scope === 'time-limit') return JSON.stringify({ timeLimit });
+  if (scope === 'subtopic')
+    return JSON.stringify({ title: settings.title.trim(), timeLimit, isFree: settings.isFree });
 
   return JSON.stringify({
     title: settings.title.trim(),
@@ -94,6 +97,8 @@ export function settingsToPatch(
 ): UpdateTestInput {
   const timeLimitSeconds = timeLimitOf(settings);
   if (scope === 'time-limit') return { timeLimitSeconds };
+  if (scope === 'subtopic')
+    return { title: settings.title.trim(), timeLimitSeconds, isFree: settings.isFree };
 
   return {
     title: settings.title.trim(),

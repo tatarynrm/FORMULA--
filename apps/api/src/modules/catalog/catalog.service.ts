@@ -106,6 +106,7 @@ export class CatalogService {
       materialCount: subtopic.materialCount,
       testCount: subtopic.testCount,
       descriptionHtml: subtopic.descriptionHtml,
+      descriptionIsFree: subtopic.descriptionIsFree,
       subjectId: subtopic.subjectId,
       subjectTitle: subtopic.subjectTitle,
       topicTitle: subtopic.topicTitle,
@@ -144,8 +145,8 @@ export class CatalogService {
     return material;
   }
 
-  async renameMaterial(id: string, title: string): Promise<void> {
-    if (!(await this.repository.renameMaterial(id, title)))
+  async renameMaterial(id: string, title: string, isFree?: boolean): Promise<void> {
+    if (!(await this.repository.renameMaterial(id, title, isFree)))
       throw new NotFoundException('Material not found');
   }
 
@@ -288,22 +289,23 @@ export class CatalogService {
       throw new NotFoundException('Subtopic not found');
 
     const hasAccess = isAdmin || (await this.repository.hasAccess(userId, id));
+    const allMaterials = await this.videos.syncPending(await this.repository.listMaterials(id));
+    const materials = allMaterials
+      .filter((material) => material.source === 'file' || material.video.status === 'ready')
+      .filter((material) => hasAccess || material.isFree);
 
     return {
       id: subtopic.id,
       title: subtopic.title,
       isFree: subtopic.isFree,
       hasAccess,
+      hasFreeContent: hasAccess || (await this.repository.hasAnyContentAccess(userId, id)),
       subjectId: subtopic.subjectId,
       subjectTitle: subtopic.subjectTitle,
       topicTitle: subtopic.topicTitle,
-      descriptionHtml: hasAccess ? subtopic.descriptionHtml : '',
-      // Студент бачить відео лише коли його можна грати, а адмінка показує все.
-      materials: hasAccess
-        ? (await this.videos.syncPending(await this.repository.listMaterials(id))).filter(
-            (material) => material.source === 'file' || material.video.status === 'ready',
-          )
-        : [],
+      descriptionHtml: hasAccess || subtopic.descriptionIsFree ? subtopic.descriptionHtml : '',
+      descriptionIsFree: subtopic.descriptionIsFree,
+      materials,
     };
   }
 
@@ -311,7 +313,7 @@ export class CatalogService {
   async canOpenSubtopic(userId: string, subtopicId: string): Promise<boolean> {
     const context = await this.access.getContext(userId);
     if (context?.role === 'admin') return true;
-    return this.repository.hasAccess(userId, subtopicId);
+    return this.repository.hasAnyContentAccess(userId, subtopicId);
   }
 
   private async buildStudentTree(userId: string, subjectId?: string): Promise<StudentSubject[]> {
@@ -339,6 +341,7 @@ export class CatalogService {
               title: subtopic.title,
               isFree: subtopic.is_free,
               hasAccess: subtopic.has_access,
+              hasFreeContent: subtopic.has_free_content,
               testCount: Number(subtopic.test_count),
             })),
         })),

@@ -12,7 +12,7 @@ export interface StartTestRequest {
 /** Колекції, що показуються пласкими списками (бази, буклети, AMPS). Тести підтем живуть усередині своєї підтеми. */
 export type ListedCollection = Exclude<TestCollection, 'subtopic'>;
 
-export type SubtopicTab = 'materials' | 'tests';
+export type SubtopicTab = 'materials' | 'tests' | 'additional';
 
 /** Фільтри, які може пропонувати список колекції. */
 export type TestFilterField = 'category' | 'topic' | 'year' | 'specialty' | 'day';

@@ -5,6 +5,7 @@ import { type KeyboardEvent, useRef } from 'react';
 
 import { t } from '@/locales';
 
+import { ExplanationBlock } from './explanation-block';
 import { type OptionVisualState, OptionButton } from './option-item';
 
 interface OptionGroupProps {
@@ -99,22 +100,26 @@ export function OptionGroup({
       className="flex flex-col gap-3"
     >
       {question.options.map((option, index) => (
-        <OptionButton
-          key={option.id}
-          buttonRef={(element) => {
-            refs.current[index] = element;
-          }}
-          role={multiple ? 'checkbox' : 'radio'}
-          checked={selected.includes(option.id)}
-          locked={locked}
-          tabbable={multiple || index === tabbableIndex}
-          onSelect={() => onToggle(option.id)}
-          letter={option.letter}
-          body={option.body}
-          imageFileId={option.imageFileId}
-          state={visualState(option.id)}
-          srText={screenReaderText(option.id)}
-        />
+        <div key={option.id} className="flex flex-col gap-2">
+          <OptionButton
+            buttonRef={(element) => {
+              refs.current[index] = element;
+            }}
+            role={multiple ? 'checkbox' : 'radio'}
+            checked={selected.includes(option.id)}
+            locked={locked}
+            tabbable={multiple || index === tabbableIndex}
+            onSelect={() => onToggle(option.id)}
+            letter={option.letter}
+            body={option.body}
+            imageFileId={option.imageFileId}
+            state={visualState(option.id)}
+            srText={screenReaderText(option.id)}
+          />
+          {feedback?.optionExplanations[option.id] ? (
+            <ExplanationBlock text={feedback.optionExplanations[option.id] ?? ''} />
+          ) : null}
+        </div>
       ))}
     </div>
   );

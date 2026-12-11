@@ -5,6 +5,7 @@ import { Download, FileSpreadsheet, FileText } from 'lucide-react';
 import type { MouseEvent } from 'react';
 
 import { EmptyState } from '@/components/common/empty-state';
+import { Badge } from '@/components/ui/badge';
 import { RichTextContent } from '@/components/common/rich-text/rich-text-content';
 import { formatFileSize, fileUrl } from '@/lib/files';
 import { cn } from '@/lib/utils';
@@ -22,7 +23,7 @@ const DOCUMENT_ICONS: Record<DocumentKind, typeof FileText> = {
   other: FileText,
 };
 
-function DocumentCard({ material }: { material: FileMaterial }) {
+export function DocumentCard({ material }: { material: FileMaterial }) {
   const copy = t.learning.subtopic.materials;
   const kind = getDocumentKind(material.mimeType);
   const Icon = DOCUMENT_ICONS[kind];
@@ -68,13 +69,9 @@ function DocumentCard({ material }: { material: FileMaterial }) {
 export function SubtopicMaterials({ subtopic }: { subtopic: StudentSubtopic }) {
   const copy = t.learning.subtopic.materials;
   const videos = subtopic.materials.filter((material) => material.kind === 'video');
-  const documents = subtopic.materials.filter(
-    (material): material is FileMaterial =>
-      material.kind === 'document' && material.source === 'file',
-  );
   const hasDescription = subtopic.descriptionHtml.trim() !== '';
 
-  if (!hasDescription && videos.length === 0 && documents.length === 0) {
+  if (!hasDescription && videos.length === 0) {
     return <EmptyState title={copy.emptyTitle} description={copy.emptyDescription} />;
   }
 
@@ -105,21 +102,11 @@ export function SubtopicMaterials({ subtopic }: { subtopic: StudentSubtopic }) {
                 <p className="text-body-md text-foreground font-semibold break-words">
                   {video.title}
                 </p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      {documents.length > 0 ? (
-        <section aria-labelledby="materials-documents" className="flex flex-col gap-4">
-          <h2 id="materials-documents" className="text-h3 text-foreground">
-            {copy.documentsHeading}
-          </h2>
-          <ul className="grid gap-3 md:grid-cols-2">
-            {documents.map((document) => (
-              <li key={document.id}>
-                <DocumentCard material={document} />
+                {video.isFree ? (
+                  <Badge variant="brand" className="w-fit">
+                    Безкоштовно
+                  </Badge>
+                ) : null}
               </li>
             ))}
           </ul>

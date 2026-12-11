@@ -45,18 +45,6 @@ function FeedbackPanel({ question, feedback }: FeedbackPanelProps) {
         )}
       </p>
 
-      {question.options.map((option) => {
-        const text = feedback.optionExplanations[option.id];
-        return text ? (
-          <ExplanationBlock
-            key={option.id}
-            letter={option.letter}
-            text={text}
-            srLabel={format(copy.optionExplanation, { letter: option.letter })}
-          />
-        ) : null;
-      })}
-
       {feedback.explanation ? (
         <ExplanationBlock title={copy.explanation} text={feedback.explanation} />
       ) : null}

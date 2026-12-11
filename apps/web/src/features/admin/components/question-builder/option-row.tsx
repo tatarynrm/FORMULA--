@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { RichTextEditor } from '@/components/common/rich-text/rich-text-editor';
 import { format } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { t } from '@/locales';
@@ -152,13 +153,11 @@ export const OptionRow = memo(function OptionRow({
         <Label htmlFor={`${id}-explanation`} className="text-body-sm text-text-secondary">
           {copy.optionExplanation}
         </Label>
-        <AdminTextarea
-          id={`${id}-explanation`}
+        <RichTextEditor
           value={option.explanation}
           placeholder={copy.optionExplanationPlaceholder}
-          maxLength={TESTS.BODY_MAX_LENGTH}
-          className="min-h-16"
-          onChange={(event) => patch({ explanation: event.target.value })}
+          label={copy.optionExplanation}
+          onChange={(html) => patch({ explanation: html })}
         />
       </div>
 

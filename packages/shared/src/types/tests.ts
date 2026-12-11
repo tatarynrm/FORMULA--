@@ -24,6 +24,8 @@ export interface TestSummary {
   examDay: number | null;
   status: ContentStatus;
   timeLimitSeconds: number | null;
+  /** Доступний усім, навіть якщо інші частини теми платні. */
+  isFree: boolean;
   questionCount: number;
   sortOrder: number;
   updatedAt: string;
@@ -104,6 +106,7 @@ export interface StudentTestSummary {
   topic: string | null;
   examDay: number | null;
   timeLimitSeconds: number | null;
+  isFree: boolean;
   questionCount: number;
   isFavorite: boolean;
   attemptCount: number;

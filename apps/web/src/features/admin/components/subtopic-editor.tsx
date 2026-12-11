@@ -124,6 +124,18 @@ function SubtopicView({ subtopic }: { subtopic: AdminSubtopic }) {
             void run(() => update.mutateAsync({ isFree }), copy.subtopicEditor.updateError)
           }
         />
+        <FreeSubtopicSwitch
+          checked={subtopic.descriptionIsFree}
+          disabled={update.isPending}
+          label="Безкоштовний опис"
+          hint="Опис і зображення в ньому доступні всім студентам."
+          onCheckedChange={(descriptionIsFree) =>
+            void run(
+              () => update.mutateAsync({ descriptionIsFree }),
+              copy.subtopicEditor.updateError,
+            )
+          }
+        />
       </SectionCard>
 
       <SubtopicDescription subtopic={subtopic} />

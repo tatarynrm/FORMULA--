@@ -30,6 +30,7 @@ function stream(video: VideoRecord): StreamMaterial {
     kind: 'video',
     title: 'Lecture',
     sortOrder: 10,
+    isFree: false,
     video: {
       id: video.id,
       status: video.status,
@@ -168,6 +169,7 @@ describe('following a video', () => {
       kind: 'document',
       title: 'PDF',
       sortOrder: 20,
+      isFree: false,
       fileId: 'f',
       fileName: 'a.pdf',
       mimeType: 'application/pdf',

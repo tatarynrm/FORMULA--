@@ -120,6 +120,8 @@ export class FilesRepository {
          AND NOT EXISTS (SELECT 1 FROM materials m WHERE m.file_id = f.id)
          AND NOT EXISTS (SELECT 1 FROM questions q WHERE q.image_file_id = f.id)
          AND NOT EXISTS (SELECT 1 FROM question_options o WHERE o.image_file_id = f.id)
+         AND NOT EXISTS (SELECT 1 FROM questions q WHERE position(f.id::text in q.explanation) > 0)
+         AND NOT EXISTS (SELECT 1 FROM question_options o WHERE position(f.id::text in o.explanation) > 0)
          AND NOT EXISTS (SELECT 1 FROM user_profiles p WHERE p.avatar_file_id = f.id)
          AND NOT EXISTS (SELECT 1 FROM chat_messages cm WHERE cm.image_file_id = f.id)
          AND NOT EXISTS (SELECT 1 FROM subtopics s WHERE position(f.id::text in s.description_html) > 0)
@@ -180,6 +182,7 @@ export class FilesRepository {
          JOIN subjects sj ON sj.id = t.subject_id AND sj.status = 'published'
          WHERE m.file_id = $1
            AND (
+             m.is_free OR s.is_free OR
              has_subtopic_access($2, s.id)
            )
        ) AS ok`,

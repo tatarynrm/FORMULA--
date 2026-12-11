@@ -1,3 +1,5 @@
+import { RichTextContent } from '@/components/common/rich-text/rich-text-content';
+
 interface ExplanationBlockProps {
   /** Літера варіанта, до якого належить пояснення. Без неї блок пояснює все питання. */
   letter?: string;
@@ -21,10 +23,10 @@ export function ExplanationBlock({ letter, title, text, srLabel }: ExplanationBl
       ) : null}
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         {title ? <p className="text-body-sm text-foreground font-semibold">{title}</p> : null}
-        <p className="text-body-md text-foreground break-words whitespace-pre-wrap">
+        <div className="text-body-md text-foreground break-words">
           {srLabel ? <span className="sr-only">{srLabel}. </span> : null}
-          {text}
-        </p>
+          <RichTextContent html={text} />
+        </div>
       </div>
     </div>
   );

@@ -189,7 +189,7 @@ export class CatalogAdminController {
     @Param('id', UUID) id: string,
     @Body() dto: RenameMaterialDto,
   ): Promise<{ updated: true }> {
-    await this.catalog.renameMaterial(id, dto.title);
+    await this.catalog.renameMaterial(id, dto.title, dto.isFree);
     return { updated: true };
   }
 

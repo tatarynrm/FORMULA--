@@ -32,6 +32,7 @@ export interface SubtopicPatch {
   title?: string;
   /** Rich text з редактора; api його санітизує. */
   descriptionHtml?: string;
+  descriptionIsFree?: boolean;
   isFree?: boolean;
   status?: ContentStatus;
 }
@@ -41,6 +42,7 @@ export interface MaterialInput {
   title: string;
   /** Id, який повертає `POST /uploads` (purpose має відповідати типу). */
   fileId: string;
+  isFree?: boolean;
 }
 
 /** Предмети, теми, підтеми та їхні матеріали. Api потребує секції `subjects`. */
@@ -99,8 +101,11 @@ export const catalogApi = {
       method: 'POST',
       body: input,
     }),
-  renameMaterial: (id: string, title: string) =>
-    apiFetch<{ updated: true }>(`/admin/materials/${id}`, { method: 'PATCH', body: { title } }),
+  renameMaterial: (id: string, title: string, isFree?: boolean) =>
+    apiFetch<{ updated: true }>(`/admin/materials/${id}`, {
+      method: 'PATCH',
+      body: { title, ...(isFree === undefined ? {} : { isFree }) },
+    }),
   deleteMaterial: (id: string) =>
     apiFetch<{ deleted: true }>(`/admin/materials/${id}`, { method: 'DELETE' }),
 };

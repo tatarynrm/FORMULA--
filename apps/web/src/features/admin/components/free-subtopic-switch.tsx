@@ -12,6 +12,7 @@ interface FreeSubtopicSwitchProps {
   disabled?: boolean;
   /** Текст підказки; за замовчуванням той, що в діалозі «додати підтему». */
   hint?: string;
+  label?: string;
 }
 
 /** "Безкоштовна підтема" switch: free subtopics are open to everyone, paid ones need an access grant. */
@@ -20,6 +21,7 @@ export function FreeSubtopicSwitch({
   onCheckedChange,
   disabled,
   hint,
+  label,
 }: FreeSubtopicSwitchProps) {
   const copy = t.adminContent.subtopics;
   const id = useId();
@@ -36,7 +38,7 @@ export function FreeSubtopicSwitch({
         className="mt-0.5"
       />
       <div className="flex min-w-0 flex-col gap-1">
-        <Label htmlFor={id}>{copy.freeLabel}</Label>
+        <Label htmlFor={id}>{label ?? copy.freeLabel}</Label>
         <p id={hintId} className="text-body-xs text-muted-foreground">
           {hint ?? copy.freeHint}
         </p>

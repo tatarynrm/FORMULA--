@@ -17,6 +17,7 @@ import { LoadErrorState, NotFoundState, PageLoading } from '../state-views';
 import { LockedPanel } from './locked-panel';
 import { SubtopicMaterials } from './subtopic-materials';
 import { SubtopicTests } from './subtopic-tests';
+import { SubtopicAdditionalMaterials } from './subtopic-additional-materials';
 
 /**
  * One subtopic: breadcrumb, then the "Матеріали" and "Тести" tabs, or the locked state when the student
@@ -39,7 +40,7 @@ export function SubtopicScreen({
     window.history.replaceState(
       null,
       '',
-      next === 'tests' ? '?tab=tests' : window.location.pathname,
+      next === 'materials' ? window.location.pathname : `?tab=${next}`,
     );
   }
 
@@ -81,7 +82,7 @@ export function SubtopicScreen({
         }
       />
 
-      {data.hasAccess ? (
+      {data.hasFreeContent ? (
         <PillTabs
           value={tab}
           onValueChange={changeTab}
@@ -89,6 +90,7 @@ export function SubtopicScreen({
           items={[
             { id: 'materials', label: copy.tabs.materials },
             { id: 'tests', label: copy.tabs.tests },
+            { id: 'additional', label: copy.tabs.additional },
           ]}
         >
           <PillTabPanel value="materials">
@@ -96,6 +98,9 @@ export function SubtopicScreen({
           </PillTabPanel>
           <PillTabPanel value="tests">
             <SubtopicTests subtopicId={data.id} subjectId={data.subjectId} />
+          </PillTabPanel>
+          <PillTabPanel value="additional">
+            <SubtopicAdditionalMaterials subtopic={data} />
           </PillTabPanel>
         </PillTabs>
       ) : (

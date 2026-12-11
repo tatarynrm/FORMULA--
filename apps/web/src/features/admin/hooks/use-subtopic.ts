@@ -50,8 +50,8 @@ export function useSubtopicMutations(subtopicId: string) {
       onSuccess: refresh,
     }),
     renameMaterial: useMutation({
-      mutationFn: ({ id, title }: { id: string; title: string }) =>
-        catalogApi.renameMaterial(id, title),
+      mutationFn: ({ id, title, isFree }: { id: string; title: string; isFree?: boolean }) =>
+        catalogApi.renameMaterial(id, title, isFree),
       onSuccess: refresh,
     }),
     removeMaterial: useMutation({

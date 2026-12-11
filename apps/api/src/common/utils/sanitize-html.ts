@@ -34,14 +34,36 @@ export function sanitizeRichText(html: string): string {
       'blockquote',
       'a',
       'img',
+      'span',
     ],
     allowedAttributes: {
       a: ['href', 'target', 'rel'],
-      img: ['src', 'alt', 'width', 'height'],
+      img: ['src', 'alt', 'width', 'height', 'data-align', 'data-width'],
+      span: ['data-color', 'data-size'],
     },
     allowedSchemes: ['http', 'https', 'mailto'],
     allowedSchemesAppliedToAttributes: ['href'],
     transformTags: {
+      img: (tagName, attributes) => {
+        const clean = { ...attributes };
+        if (!['left', 'center', 'right'].includes(clean['data-align'] ?? '')) {
+          delete clean['data-align'];
+        }
+        if (!['30', '40', '50', '60', '70', '100'].includes(clean['data-width'] ?? '')) {
+          delete clean['data-width'];
+        }
+        return { tagName, attribs: clean };
+      },
+      span: (tagName, attributes) => {
+        const clean = { ...attributes };
+        if (!['primary', 'blue', 'success', 'ink'].includes(clean['data-color'] ?? '')) {
+          delete clean['data-color'];
+        }
+        if (!['small', 'large', 'xlarge'].includes(clean['data-size'] ?? '')) {
+          delete clean['data-size'];
+        }
+        return { tagName, attribs: clean };
+      },
       a: sanitizeHtml.simpleTransform('a', {
         target: '_blank',
         rel: 'noopener noreferrer nofollow',

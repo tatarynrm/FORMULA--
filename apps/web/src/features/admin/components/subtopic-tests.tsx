@@ -1,19 +1,18 @@
 'use client';
 
 import type { AdminTest, TestKind } from '@formula/shared';
-import { useQueryClient } from '@tanstack/react-query';
 import { ArrowLeftRight } from 'lucide-react';
 import { useState } from 'react';
 
 import { LogoLoader } from '@/components/common/logo-loader';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { format } from '@/lib/format';
 import { t } from '@/locales';
 
 import { useAdminTest, useAdminTests, useTestMutations } from '../hooks/use-admin-tests';
 import { useTestEditor } from '../hooks/use-test-editor';
-import { adminKeys } from '../hooks/query-keys';
-import { describeApiError, isApiStatus } from '../utils/api-error';
+import { describeApiError } from '../utils/api-error';
 import { ConfirmDialog } from './confirm-dialog';
 import { ErrorNotice } from './error-notice';
 import { QuestionBuilder } from './question-builder/question-builder';
@@ -24,15 +23,16 @@ import { TestActionBar } from './test-action-bar';
 import { TestKindBadge } from './test-kind-badge';
 import { TestKindPicker } from './test-kind-picker';
 import { TimeLimitFields } from './time-limit-fields';
+import { FreeSubtopicSwitch } from './free-subtopic-switch';
 
 const otherKind = (kind: TestKind): TestKind => (kind === 'choice' ? 'situational' : 'choice');
 
 /** "Тестування" without a test yet: the admin picks the kind, and the test is created as a draft. */
 function SubtopicTestChooser({ subtopicId }: { subtopicId: string }) {
   const copy = t.adminContent.subtopicEditor.testing;
-  const queryClient = useQueryClient();
   const { create } = useTestMutations();
   const [kind, setKind] = useState<TestKind>('choice');
+  const [title, setTitle] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   async function createTest() {
@@ -42,20 +42,25 @@ function SubtopicTestChooser({ subtopicId }: { subtopicId: string }) {
         kind,
         collection: 'subtopic',
         subtopicId,
-        title: copy.kinds[kind].title,
+        title: title.trim() || copy.kinds[kind].title,
       });
     } catch (caught) {
-      // Хтось інший тим часом створив тест: список показує той, незалежно від його типу.
-      if (isApiStatus(caught, 409)) {
-        await queryClient.invalidateQueries({ queryKey: adminKeys.tests('subtopic', subtopicId) });
-        return;
-      }
       setError(describeApiError(caught, copy.createError));
     }
   }
 
   return (
     <SectionCard title={copy.title} description={copy.chooseHint}>
+      <label className="text-body-sm text-text-secondary block" htmlFor={`new-test-${subtopicId}`}>
+        Назва тесту
+      </label>
+      <Input
+        id={`new-test-${subtopicId}`}
+        value={title}
+        maxLength={120}
+        placeholder="Наприклад: КРОК або кафедральний тест"
+        onChange={(event) => setTitle(event.target.value)}
+      />
       <TestKindPicker value={kind} onChange={setKind} />
       <ErrorNotice message={error} />
       <div>
@@ -73,7 +78,7 @@ function SubtopicTestChooser({ subtopicId }: { subtopicId: string }) {
  */
 function SubtopicTestEditor({ test }: { test: AdminTest }) {
   const copy = t.adminContent.subtopicEditor.testing;
-  const editor = useTestEditor({ initial: test, scope: 'time-limit' });
+  const editor = useTestEditor({ initial: test, scope: 'subtopic' });
   const { update } = useTestMutations();
   const [confirmKind, setConfirmKind] = useState(false);
   const [kindError, setKindError] = useState<string | null>(null);
@@ -126,6 +131,24 @@ function SubtopicTestEditor({ test }: { test: AdminTest }) {
       {/* Поки виконується запит, усе заблоковано, тож збережена копія завжди збігається з тим, що на екрані. */}
       <fieldset disabled={editor.busy || update.isPending} className="contents">
         <div id={`${editor.anchor}-settings`} tabIndex={-1} className="scroll-mt-6 outline-none">
+          <label
+            className="text-body-sm text-text-secondary mb-2 block"
+            htmlFor={`${editor.anchor}-title`}
+          >
+            Назва тесту
+          </label>
+          <Input
+            id={`${editor.anchor}-title`}
+            value={editor.settings.title}
+            maxLength={120}
+            onChange={(event) => editor.changeSettings({ title: event.target.value })}
+          />
+          <FreeSubtopicSwitch
+            checked={editor.settings.isFree}
+            label="Безкоштовний тест"
+            hint="Цей тест можна проходити без оплати інших матеріалів теми."
+            onCheckedChange={(isFree) => editor.changeSettings({ isFree })}
+          />
           <TimeLimitFields
             settings={editor.settings}
             onChange={editor.changeSettings}
@@ -195,8 +218,7 @@ function SubtopicTestLoader({ id }: { id: string }) {
 }
 
 /**
- * "Тестування" of a subtopic: it has one test, whose kind the admin picks when creating it (with
- * answer options, or a written answer that is reviewed). The questions are entered right here.
+ * Тести підтеми: можна створити кілька тестів кожного типу й редагувати їх на цій сторінці.
  */
 export function SubtopicTests({ subtopicId }: { subtopicId: string }) {
   const copy = t.adminContent.subtopicEditor.testing;
@@ -219,12 +241,12 @@ export function SubtopicTests({ subtopicId }: { subtopicId: string }) {
     );
   }
 
-  // Api тримає один тест на підтему; якщо в старішої підтеми все ще два, редагується перший
-  // (api їх сортує).
-  const test = tests[0];
-  return test ? (
-    <SubtopicTestLoader id={test.id} />
-  ) : (
-    <SubtopicTestChooser subtopicId={subtopicId} />
+  return (
+    <div className="flex flex-col gap-5">
+      {tests.map((test) => (
+        <SubtopicTestLoader key={test.id} id={test.id} />
+      ))}
+      <SubtopicTestChooser subtopicId={subtopicId} />
+    </div>
   );
 }

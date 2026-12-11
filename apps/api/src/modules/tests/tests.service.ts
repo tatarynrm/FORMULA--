@@ -17,9 +17,9 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
-import { isUniqueViolation } from '../../common/utils/pg-errors.js';
 import { AccessService } from '../access/access.service.js';
 import { CatalogService } from '../catalog/catalog.service.js';
+import { sanitizeRichText } from '../../common/utils/sanitize-html.js';
 import type { CreateTestDto, SaveQuestionsDto, UpdateTestDto } from './dto/tests.dto.js';
 import { TestsRepository } from './tests.repository.js';
 
@@ -99,13 +99,6 @@ export class TestsService {
         ) {
           throw new NotFoundException('Subtopic not found');
         }
-        // Унікальний індекс дозволяє один тест на підтему (його вид обирається при створенні).
-        if (isUniqueViolation(error)) {
-          throw new ConflictException({
-            code: ERROR_CODES.CONFLICT,
-            message: 'This subtopic already has a test',
-          });
-        }
         throw error;
       });
     if (!id) throw new BadRequestException('Test was not created');
@@ -143,7 +136,14 @@ export class TestsService {
     const test = await this.requireTest(id);
     await this.assertCanManage(userId, test.collection);
 
-    const questions: QuestionInput[] = dto.questions;
+    const questions: QuestionInput[] = dto.questions.map((question) => ({
+      ...question,
+      explanation: question.explanation ? sanitizeRichText(question.explanation) : null,
+      options: (question.options ?? []).map((option) => ({
+        ...option,
+        explanation: option.explanation ? sanitizeRichText(option.explanation) : null,
+      })),
+    }));
     const isChoice = test.kind === 'choice';
 
     // Id мають належати цьому тесту, інакше один тест міг би загарбати питання іншого.
@@ -160,12 +160,21 @@ export class TestsService {
     }
 
     // Картинки мають бути завантаженими картинками.
-    const imageIds = questions
+    const explanationImageIds = questions
       .flatMap((question) => [
+        question.explanation,
+        ...(question.options ?? []).map((o) => o.explanation),
+      ])
+      .flatMap((html) =>
+        html ? [...html.matchAll(/\/api\/files\/([0-9a-f-]{36})/gi)].map((match) => match[1]) : [],
+      );
+    const imageIds = [
+      ...questions.flatMap((question) => [
         question.imageFileId,
         ...(question.options ?? []).map((option) => option.imageFileId),
-      ])
-      .filter((value): value is string => Boolean(value));
+      ]),
+      ...explanationImageIds,
+    ].filter((value): value is string => Boolean(value));
     const knownImages = await this.repository.findImageIds([...new Set(imageIds)]);
     if (imageIds.some((imageId) => !knownImages.has(imageId))) {
       throw new BadRequestException('An image was not found (upload it with purpose "image")');
@@ -238,6 +247,10 @@ export class TestsService {
   /** Чи може студент (ще) проходити тести підтеми; спроба перевіряє це на кожному кроці. */
   canTakeSubtopicTests(userId: string, subtopicId: string): Promise<boolean> {
     return this.catalog.canOpenSubtopic(userId, subtopicId);
+  }
+
+  async canTakeSubtopicTest(userId: string, testId: string): Promise<boolean> {
+    return this.repository.canAccessTest(testId, userId, await this.isAdmin(userId));
   }
 
   async getForStudent(userId: string, testId: string): Promise<StudentTestSummary> {

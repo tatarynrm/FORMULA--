@@ -25,6 +25,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
+import { sanitizeRichText } from '../../common/utils/sanitize-html.js';
 import { NOTIFICATION_TEXTS } from '../notifications/notification-texts.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { TestsService } from '../tests/tests.service.js';
@@ -84,11 +85,11 @@ function feedbackFor(question: FullQuestion, selected: string[]): AnswerFeedback
   return {
     isCorrect: sameSet(correctOptionIds, selected),
     correctOptionIds,
-    explanation: question.explanation,
+    explanation: question.explanation ? sanitizeRichText(question.explanation) : null,
     optionExplanations: Object.fromEntries(
       question.options
         .filter((option) => option.explanation)
-        .map((option) => [option.id, option.explanation as string]),
+        .map((option) => [option.id, sanitizeRichText(option.explanation as string)]),
     ),
   };
 }
@@ -415,7 +416,7 @@ export class AttemptsService {
    */
   private async assertStillAllowed(userId: string, attempt: AttemptRecord): Promise<void> {
     if (attempt.testCollection !== 'subtopic' || !attempt.testSubtopicId) return;
-    if (await this.tests.canTakeSubtopicTests(userId, attempt.testSubtopicId)) return;
+    if (await this.tests.canTakeSubtopicTest(userId, attempt.testId)) return;
     throw new ForbiddenException({
       code: ERROR_CODES.FORBIDDEN,
       message: 'Access to this subtopic has been withdrawn',
@@ -543,7 +544,8 @@ export class AttemptsService {
         position: question.position,
         body: question.body,
         imageFileId: question.imageFileId,
-        explanation: revealModel ? question.explanation : null,
+        explanation:
+          revealModel && question.explanation ? sanitizeRichText(question.explanation) : null,
         answered: Boolean(answer && (answer.optionIds.length > 0 || answer.textAnswer)),
         isCorrect: situational ? null : (answer?.isCorrect ?? false),
         options: question.options.map((option) => ({
@@ -552,7 +554,7 @@ export class AttemptsService {
           body: option.body,
           imageFileId: option.imageFileId,
           isCorrect: option.isCorrect,
-          explanation: option.explanation,
+          explanation: option.explanation ? sanitizeRichText(option.explanation) : null,
           selected: selected.includes(option.id),
         })),
         textAnswer: answer?.textAnswer ?? null,

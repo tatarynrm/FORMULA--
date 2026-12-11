@@ -400,16 +400,16 @@ export const uk = {
       },
     },
     nav: {
-      subjects: 'Предмети і теми',
+      subjects: 'Предмети і модулі',
       bases: 'Бази',
       booklets: 'Буклети',
       amps: 'АМПС',
       students: 'Студенти',
     },
     subjects: {
-      title: 'Предмети і теми',
+      title: 'Предмети і модулі',
       add: 'Додати предмет',
-      manageTopics: 'Керувати темами',
+      manageTopics: 'Керувати модулями',
       newTitle: 'Новий предмет',
     },
     // Тексти тем, підтем, тестів, перевірок і доступів: див. `adminContent`.

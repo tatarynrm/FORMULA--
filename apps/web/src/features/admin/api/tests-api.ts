@@ -37,6 +37,7 @@ export interface UpdateTestInput {
   examDay?: number | null;
   status?: ContentStatus;
   timeLimitSeconds?: number | null;
+  isFree?: boolean;
 }
 
 /**

@@ -21,7 +21,8 @@ const VISIBLE_TEST = `
     SELECT 1 FROM subtopics s
     JOIN topics tp ON tp.id = s.topic_id AND tp.status = 'published'
     JOIN subjects sj ON sj.id = tp.subject_id AND sj.status = 'published'
-    WHERE s.id = t.subtopic_id AND s.status = 'published' AND has_subtopic_access($1, s.id)
+    WHERE s.id = t.subtopic_id AND s.status = 'published'
+      AND (s.is_free OR t.is_free OR has_subtopic_access($1, s.id))
   ))`;
 
 const TOPIC_TESTS = `
